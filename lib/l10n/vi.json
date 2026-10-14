@@ -51,6 +51,9 @@
   "settings_light": "Sáng",
   "settings_dark": "Tối",
   "settings_app_language": "Ngôn Ngữ Ứng Dụng",
+  "settings_app_info": "Thông Tin Ứng Dụng",
+  "settings_app_version": "Phiên bản ứng dụng",
+  "settings_version_loading": "Đang tải...",
 
   "nav_home": "Trang chủ",
   "nav_timesheet": "Bảng công",

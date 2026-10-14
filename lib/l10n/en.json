@@ -51,6 +51,9 @@
   "settings_light": "Light",
   "settings_dark": "Dark",
   "settings_app_language": "App Language",
+  "settings_app_info": "App Information",
+  "settings_app_version": "App version",
+  "settings_version_loading": "Loading...",
 
   "nav_home": "Home",
   "nav_timesheet": "Timesheet",

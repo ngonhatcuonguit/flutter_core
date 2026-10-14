@@ -15,7 +15,11 @@ void main() {
       receiveTimeout: const Duration(seconds: 15),
     ));
     addTearDown(() => dio.close());
-    final api = FestivalApiService(dio);
+    final api = FestivalApiService(
+      dio,
+      seatingTlsBaseUrl: 'https://b2b.thp.com.vn',
+      seatingHostHeader: 'event_checkin.thp.com.vn',
+    );
 
     final guest = await api.searchGuestForSeating(
       accessToken: 'read-only-smoke',

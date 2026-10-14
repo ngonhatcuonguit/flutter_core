@@ -186,6 +186,8 @@ Future<void> initializeDependencies() async {
     () => FestivalApiService(
       _buildFestivalDio(),
       seatingBaseUrl: AppConfig.festivalSeatingBaseUrl,
+      seatingTlsBaseUrl: AppConfig.festivalSeatingTlsBaseUrl,
+      seatingHostHeader: AppConfig.festivalSeatingHostHeader,
     ),
   );
   _registerIfAbsent<FestivalTokenStore>(SecureFestivalTokenStore.new);

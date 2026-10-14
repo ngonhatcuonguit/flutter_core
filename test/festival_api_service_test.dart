@@ -329,16 +329,16 @@ void main() {
                 }
               ],
             });
-          case '/api/mobile/HotlineZonesAndTables':
+          case '/Table/HotlineGetZonesAndTables':
             return _jsonResponse({
-              'Success': true,
-              'Zones': [
+              'success': true,
+              'zones': [
                 {
-                  'ZoneName': 'A10',
+                  'Name': 'A10',
                   'Color': '#ec4899',
                   'Tables': [
                     {
-                      'TableId': 1342,
+                      'Id': 1342,
                       'TableName': 'A10-01',
                       'Zone': 'A10',
                       'Capacity': 10,
@@ -357,7 +357,9 @@ void main() {
           default:
             throw StateError('Unexpected request: ${request.uri}');
         }
-      });
+      },
+          seatingTlsBaseUrl: 'https://b2b.thp.com.vn',
+          seatingHostHeader: 'event_checkin.thp.com.vn');
       addTearDown(harness.close);
 
       final guest = await harness.service.searchGuestForSeating(
@@ -416,8 +418,16 @@ void main() {
       expect(harness.adapter.requests[2].queryParameters, {'eventId': 2});
       expect(harness.adapter.requests[3].queryParameters,
           {'eventId': 2, 'zone': 'A10'});
-      expect(harness.adapter.requests[2].uri.host, 'event_checkin.thp.com.vn');
-      expect(harness.adapter.requests[3].uri.host, 'event_checkin.thp.com.vn');
+      expect(harness.adapter.requests[2].uri.path,
+          '/Table/HotlineGetZonesAndTables');
+      expect(harness.adapter.requests[3].uri.path,
+          '/Table/HotlineGetZonesAndTables');
+      expect(harness.adapter.requests[2].uri.host, 'b2b.thp.com.vn');
+      expect(harness.adapter.requests[3].uri.host, 'b2b.thp.com.vn');
+      expect(harness.adapter.requests[2].headers['Host'],
+          'event_checkin.thp.com.vn');
+      expect(harness.adapter.requests[3].headers['Host'],
+          'event_checkin.thp.com.vn');
       expect(
         harness.adapter.requests[0].uri.host,
         'mobile-test.thp.com.vn',
@@ -479,13 +489,20 @@ void main() {
 typedef _RequestHandler = ResponseBody Function(RequestOptions request);
 
 class _FestivalApiHarness {
-  _FestivalApiHarness(_RequestHandler handler)
-      : adapter = _FakeHttpClientAdapter(handler),
+  _FestivalApiHarness(
+    _RequestHandler handler, {
+    String? seatingTlsBaseUrl,
+    String? seatingHostHeader,
+  })  : adapter = _FakeHttpClientAdapter(handler),
         dio = Dio(
           BaseOptions(baseUrl: 'https://mobile-test.thp.com.vn'),
         ) {
     dio.httpClientAdapter = adapter;
-    service = FestivalApiService(dio);
+    service = FestivalApiService(
+      dio,
+      seatingTlsBaseUrl: seatingTlsBaseUrl,
+      seatingHostHeader: seatingHostHeader,
+    );
   }
 
   final Dio dio;

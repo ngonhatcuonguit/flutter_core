@@ -1,7 +1,7 @@
 name: flutter_core_project
 description: A new Flutter project.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-version: 1.0.11+1011
+version: 1.0.13+1013
 
 environment:
   sdk: '>=3.1.4 <4.0.0'
@@ -52,6 +52,8 @@ dependencies:
   mobile_scanner: 5.1.1
   # Store Festival tokens and remembered login credentials securely.
   flutter_secure_storage: 9.2.4
+  # Read the installed app version/build number for the Settings screen.
+  package_info_plus: ^8.0.2
 
   # Firebase — versions compatible with Flutter 3.19 / Dart 3.3
   firebase_core: ^2.32.0

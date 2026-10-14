@@ -9,11 +9,16 @@ const String _festivalLogTag = '[THP_FESTIVAL_API]';
 class FestivalApiService {
   final Dio _dio;
   final String _seatingBaseUrl;
+  final String? _seatingHostHeader;
 
   FestivalApiService(
     this._dio, {
     String seatingBaseUrl = 'https://event_checkin.thp.com.vn',
-  }) : _seatingBaseUrl = seatingBaseUrl.replaceFirst(RegExp(r'/+$'), '');
+    String? seatingTlsBaseUrl,
+    String? seatingHostHeader,
+  })  : _seatingBaseUrl = (seatingTlsBaseUrl ?? seatingBaseUrl)
+            .replaceFirst(RegExp(r'/+$'), ''),
+        _seatingHostHeader = _normalizedOptionalHeader(seatingHostHeader);
 
   Future<FestivalSession> login({
     required String username,
@@ -205,8 +210,11 @@ class FestivalApiService {
     String? zone,
   }) async {
     final root = await _requestJson(
-      '$_seatingBaseUrl/api/mobile/HotlineZonesAndTables',
+      '$_seatingBaseUrl/Table/HotlineGetZonesAndTables',
       accessToken: _requiredToken(accessToken),
+      headers: {
+        if (_seatingHostHeader != null) 'Host': _seatingHostHeader,
+      },
       queryParameters: {
         'eventId': eventId,
         if (zone != null && zone.trim().isNotEmpty) 'zone': zone.trim(),
@@ -342,6 +350,7 @@ class FestivalApiService {
     Map<String, dynamic>? data,
     Map<String, dynamic>? queryParameters,
     String? accessToken,
+    Map<String, dynamic>? headers,
   }) async {
     if (kDebugMode) debugPrint('$_festivalLogTag ▶ $method $path');
 
@@ -357,6 +366,7 @@ class FestivalApiService {
             'Accept': Headers.jsonContentType,
             if (accessToken != null)
               'Authorization': 'Bearer ${accessToken.trim()}',
+            ...?headers,
           },
           validateStatus: (status) => status != null && status < 500,
         ),
@@ -386,6 +396,13 @@ class FestivalApiService {
       if (kDebugMode) {
         debugPrint(
           '$_festivalLogTag ✗ $path – ${error.type}: ${error.message}',
+        );
+        debugPrint(
+          '$_festivalLogTag   cause=${error.error.runtimeType}: ${error.error}',
+        );
+        debugPrint(
+          '$_festivalLogTag   status=${error.response?.statusCode} '
+          'responseType=${error.response?.data.runtimeType}',
         );
       }
       throw FestivalApiException(
@@ -469,6 +486,11 @@ class FestivalApiService {
             'Unable to complete the Festival request.';
     }
   }
+}
+
+String? _normalizedOptionalHeader(String? value) {
+  final normalized = value?.trim();
+  return normalized == null || normalized.isEmpty ? null : normalized;
 }
 
 class FestivalApiException implements Exception {

@@ -33,6 +33,15 @@ class AppConfig {
       _readEnv('FESTIVAL_SEATING_API_BASE_URL') ??
       'https://event_checkin.thp.com.vn';
 
+  /// TLS-safe DNS alias for the seating web host. The documented host contains
+  /// an underscore, which Android correctly rejects during hostname
+  /// verification. HTTP routing still uses [festivalSeatingHostHeader].
+  static String get festivalSeatingTlsBaseUrl =>
+      _readEnv('FESTIVAL_SEATING_TLS_BASE_URL') ?? 'https://b2b.thp.com.vn';
+
+  static String get festivalSeatingHostHeader =>
+      _readEnv('FESTIVAL_SEATING_HOST_HEADER') ?? 'event_checkin.thp.com.vn';
+
   /// Current event used for Festival seating and guest color lookups.
   static int get festivalEventId {
     final value = int.tryParse(_readEnv('FESTIVAL_EVENT_ID') ?? '');
