@@ -45,3 +45,20 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 .hotswan/
+
+# Environment, device lists and local code signing
+.env*
+*.jks
+*.keystore
+*.pem
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.p8
+*.ipa
+*.apk
+*.mp4
+**/ExportOptions.plist
+android/training-signing.properties
+.fvm/
+ios/build/

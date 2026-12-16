@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "launcher": {"displayName": "振込デモ", "aliases": ["bank", "demo", "ぎんこう", "銀行", "ふりこみ"]},
+  "launcher": {"displayName": "振込デモ", "aliases": ["bank", "demo", "jp", "jp bank", "ぎんこう", "銀行", "ふりこみ"]},
   "owner": {
     "displayName": "研修 太郎",
     "senderKana": "ケンシュウ　タロウ",

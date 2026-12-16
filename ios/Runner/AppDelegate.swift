@@ -1,8 +1,5 @@
-import UIKit
 import Flutter
-import UserNotifications
-import FirebaseCore
-import FirebaseMessaging
+import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
@@ -10,67 +7,39 @@ import FirebaseMessaging
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    // Initialize Firebase
-    FirebaseApp.configure()
-
-    // Register for remote notifications (required for FCM on iOS)
-    if #available(iOS 10.0, *) {
-      UNUserNotificationCenter.current().delegate = self
-      let authOptions: UNAuthorizationOptions = [.alert, .badge, .sound]
-      UNUserNotificationCenter.current().requestAuthorization(
-        options: authOptions,
-        completionHandler: { _, _ in }
-      )
-    } else {
-      let settings: UIUserNotificationSettings =
-        UIUserNotificationSettings(types: [.alert, .badge, .sound], categories: nil)
-      application.registerUserNotificationSettings(settings)
-    }
-    application.registerForRemoteNotifications()
-
-    // Set FCM messaging delegate
-    Messaging.messaging().delegate = self
-
     GeneratedPluginRegistrant.register(with: self)
+    let controller = window!.rootViewController as! FlutterViewController
+    let channel = FlutterMethodChannel(name: "training/scenario", binaryMessenger: controller.binaryMessenger)
+    let queue = DispatchQueue(label: "training.scenario.store")
+    channel.setMethodCallHandler { call, reply in
+      queue.async {
+        do {
+          let manager = FileManager.default
+          let directory = try manager.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                          appropriateFor: nil, create: true)
+          var file = directory.appendingPathComponent("training-v1.json")
+          switch call.method {
+          case "read":
+            let data = manager.fileExists(atPath: file.path) ? try String(contentsOf: file, encoding: .utf8) : nil
+            reply(data)
+          case "write":
+            guard let data = call.arguments as? String else {
+              reply(FlutterError(code: "invalid", message: "Missing scenario", details: nil))
+              return
+            }
+            try data.write(to: file, atomically: true, encoding: .utf8)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try file.setResourceValues(values)
+            reply(nil)
+          default:
+            reply(FlutterMethodNotImplemented)
+          }
+        } catch {
+          reply(FlutterError(code: "storage", message: "Cannot access the local scenario.", details: nil))
+        }
+      }
+    }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
-  }
-
-  // MARK: - FCM Token refresh
-  override func application(_ application: UIApplication,
-                             didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-    Messaging.messaging().apnsToken = deviceToken
-    super.application(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken)
-  }
-
-  // MARK: - Remote Notification (required when FirebaseAppDelegateProxyEnabled = false)
-  // Firebase cannot auto-swizzle this method, so we must call appDidReceiveMessage manually
-  // to ensure FCM receives background & data-only notifications correctly.
-  override func application(_ application: UIApplication,
-                             didReceiveRemoteNotification userInfo: [AnyHashable: Any],
-                             fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
-    // Forward to Firebase Messaging so FCM can process data messages / background refresh
-    Messaging.messaging().appDidReceiveMessage(userInfo)
-    // Forward to Flutter plugins (firebase_messaging plugin handles onMessage / onBackgroundMessage)
-    super.application(application, didReceiveRemoteNotification: userInfo, fetchCompletionHandler: completionHandler)
-  }
-
-  // MARK: - Registration failure (for debugging)
-  override func application(_ application: UIApplication,
-                             didFailToRegisterForRemoteNotificationsWithError error: Error) {
-    print("[APNs] ❌ Failed to register for remote notifications: \(error.localizedDescription)")
-    super.application(application, didFailToRegisterForRemoteNotificationsWithError: error)
-  }
-}
-
-// MARK: - MessagingDelegate
-extension AppDelegate: MessagingDelegate {
-  func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-    print("FCM Token: \(fcmToken ?? "nil")")
-    let dataDict: [String: String] = ["token": fcmToken ?? ""]
-    NotificationCenter.default.post(
-      name: Notification.Name("FCMToken"),
-      object: nil,
-      userInfo: dataDict
-    )
   }
 }

@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "launcher": {"displayName": "振込デモ", "aliases": ["bank", "demo", "jp", "jp bank", "ぎんこう", "銀行", "ふりこみ"]},
+  "owner": {
+    "displayName": "研修 太郎",
+    "senderKana": "ケンシュウ　タロウ",
+    "accountLabel": "個人口座",
+    "bankId": "b1",
+    "branchCode": "001",
+    "accountNumber": "0000101",
+    "lastLogin": "2026-04-10T10:05:00+09:00"
+  },
+  "home": {
+    "banner": "振込の練習を始めましょう",
+    "domesticRateBps": 40,
+    "foreignRateBps": 200,
+    "points": 120,
+    "versionLabel": "1.0.0-demo"
+  },
+  "statement": {
+    "from": "2026-01-10",
+    "to": "2026-04-10",
+    "openingYen": 16,
+    "entries": [
+      {
+        "at": "2026-04-08T09:00:00+09:00",
+        "ref": "00001",
+        "kind": "credit",
+        "label": "振込　デモ入金",
+        "amountYen": 50000,
+        "memo": ""
+      },
+      {
+        "at": "2026-04-08T09:05:00+09:00",
+        "ref": "00002",
+        "kind": "debit",
+        "label": "振込　デモ商店",
+        "amountYen": 49500,
+        "memo": ""
+      },
+      {
+        "at": "2026-04-08T09:05:00+09:00",
+        "ref": "00002",
+        "kind": "fee",
+        "label": "振込手数料",
+        "amountYen": 145,
+        "memo": ""
+      }
+    ]
+  },
+  "banks": [
+    {
+      "id": "b1",
+      "name": "あさひデモ銀行",
+      "code": "9901",
+      "aliases": ["asahi"],
+      "branches": [{"code": "001", "name": "ひかり支店"}]
+    },
+    {
+      "id": "b2",
+      "name": "もりデモ銀行",
+      "code": "9902",
+      "aliases": ["mori"],
+      "branches": [{"code": "002", "name": "もみじ支店"}]
+    },
+    {
+      "id": "b3",
+      "name": "しおデモ銀行",
+      "code": "9903",
+      "aliases": ["shio"],
+      "branches": [{"code": "003", "name": "みなみ支店"}]
+    },
+    {
+      "id": "b4",
+      "name": "みどりデモ銀行",
+      "code": "9904",
+      "aliases": ["midori"],
+      "branches": [{"code": "004", "name": "はな支店"}]
+    },
+    {
+      "id": "b5",
+      "name": "さくらデモ銀行",
+      "code": "9905",
+      "aliases": ["sakura"],
+      "branches": [{"code": "012", "name": "あおば支店"}]
+    },
+    {
+      "id": "b6",
+      "name": "ほしデモ銀行",
+      "code": "9906",
+      "aliases": ["hoshi"],
+      "branches": [{"code": "006", "name": "こもれび支店"}]
+    },
+    {
+      "id": "b7",
+      "name": "ゆきデモ銀行",
+      "code": "9907",
+      "aliases": ["yuki"],
+      "branches": [{"code": "007", "name": "まち支店"}]
+    },
+    {
+      "id": "b8",
+      "name": "そらデモ銀行",
+      "code": "9908",
+      "aliases": ["sora"],
+      "branches": [{"code": "008", "name": "くも支店"}]
+    },
+    {
+      "id": "b9",
+      "name": "つきデモ銀行",
+      "code": "9909",
+      "aliases": ["tsuki"],
+      "branches": [{"code": "009", "name": "よる支店"}]
+    }
+  ],
+  "recipients": [
+    {
+      "id": "r1",
+      "bankId": "b7",
+      "branchCode": "007",
+      "accountType": "ordinary",
+      "accountNumber": "0000102",
+      "nameKana": "デモショウテン"
+    },
+    {
+      "id": "r2",
+      "bankId": "b5",
+      "branchCode": "012",
+      "accountType": "ordinary",
+      "accountNumber": "0000123",
+      "nameKana": "サンプル　ハナコ"
+    }
+  ],
+  "recentIds": ["r1"],
+  "exercise": {
+    "recipientId": "r2",
+    "suggestedYen": 100,
+    "dateLabel": "最短日",
+    "result": "restricted",
+    "errorTitle": "エラーが発生しました。",
+    "errorMessage": "取引制限エラー（デモ）。この操作では送金されません。"
+  }
+}

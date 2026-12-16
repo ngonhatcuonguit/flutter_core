@@ -1,12 +1,14 @@
 # Mô phỏng chuyển khoản tại Nhật cho đội sale
 
-**Đề xuất triển khai · 16/12/2026 · Flutter cho Android và iPhone**
+**Bản thử 0.1.0+1 · 16/12/2026 · Flutter cho Android và iPhone**
 
 Nhân viên chọn một bộ dữ liệu mẫu trên điện thoại, tìm biểu tượng ứng dụng, hướng dẫn khách xem tài khoản, tra cứu giao dịch và nhập lệnh chuyển khoản. Khi hệ thống mô phỏng báo hạn chế giao dịch, nhân viên giải thích kết quả rồi có thể diễn tập lại. Toàn bộ buổi hướng dẫn thực hiện được khi bật chế độ máy bay sau khi thiết bị đã cài và kích hoạt bản phát hành.
 
-**Phạm vi lần này** gồm nhánh local `feature/jp-bank-demo` từ `core_branch` tại `a4fe3d7`, đặc tả, công cụ đối chiếu và dữ liệu mẫu. Dự án Flutter trên nhánh vẫn chạy nghiệp vụ cũ. Chưa có bản demo, APK hay IPA mới để phát cho nhân viên.
+**Đã có bản thử trên nhánh `feature/jp-bank-demo`** từ `core_branch@a4fe3d7`. Xem [hướng dẫn chạy, chỉnh cấu hình và ký trên hai máy Mac](../../README.md), [21 ảnh giao diện](previews/README.md) và [trang so sánh trực tiếp với video](doi-chieu.html). Nhấn giữ nhãn **デモ・送金されません** để chỉnh dữ liệu.
 
-## Kết luận để quyết định đầu tư
+Đã build APK ARM64 ký thử, kiểm chữ ký, quyền và nội dung gói. Phân tích tĩnh sạch, 13 bài test qua. Đã thử trang so sánh ngoại tuyến với video ở 24 mốc và tám chiều rộng. Chưa kiểm tra trên điện thoại thật hoặc xuất IPA. Các tài liệu 01–06 ghi cả thiết kế mục tiêu và các ca cần nghiệm thu tiếp. Phạm vi đã chạy được ghi trong README gốc.
+
+## Kết quả phân tích và kế hoạch ban đầu
 
 | Vấn đề | Đề xuất |
 |---|---|
@@ -32,7 +34,7 @@ Nhân viên chọn một bộ dữ liệu mẫu trên điện thoại, tìm bi�
 - Tệp mẫu qua kiểm tra JSON Schema draft 7 có xác minh định dạng ngày giờ. Đã thử 11 trường hợp sai cấu trúc hoặc định dạng, kiểm tham chiếu và tính độc lập ba số dư sau giao dịch. Kết quả cuối là 371円.
 - Các kiểm tra trên chỉ áp dụng cho bộ tài liệu. Khả năng cài đặt, hoạt động offline và mức giống của app Flutter cần kiểm trên bản dựng thực tế.
 
-## Cần chuẩn bị trước khi lập trình
+## Cần chuẩn bị trước đợt thử trên thiết bị
 
 | Ai | Cần quyết định hoặc cung cấp | Mặc định đề xuất nếu chưa có |
 |---|---|---|

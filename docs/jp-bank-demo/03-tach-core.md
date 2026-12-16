@@ -2,7 +2,7 @@
 
 [Tổng quan](README.md) · [Dữ liệu](02-du-lieu-local.md) · [Điều kiện build](05-phan-phoi.md)
 
-**Điểm xuất phát** là `core_branch@a4fe3d7`. Đã tạo nhánh riêng `feature/jp-bank-demo`. Phần dưới là thiết kế kỹ thuật cho lần triển khai tiếp theo. Các tệp cũ vẫn nguyên trạng ở bước viết tài liệu.
+**Điểm xuất phát** là `core_branch@a4fe3d7`. Đã tạo nhánh riêng `feature/jp-bank-demo`. Các bảng sau mô tả core gốc và kế hoạch lúc khảo sát. Nhánh demo đã chuyển sang Flutter 3.35.7, một entrypoint, ScenarioCubit và lưu file qua MethodChannel cho hai hệ điều hành. [Cấu hình và lệnh hiện tại](../../README.md).
 
 ## Kết quả đọc mã nguồn
 

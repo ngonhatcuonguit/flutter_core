@@ -2,14 +2,16 @@
 
 [Tổng quan](README.md) · [Kịch bản mẫu](scenario.example.json) · [JSON Schema v1](scenario.schema.json)
 
+**Bản thử 0.1.0.** Đã hỗ trợ sửa dữ liệu trên khung có sẵn gồm ba dòng sao kê và hai người nhận. Các tính năng thêm, xóa, đổi thứ tự, xem trước tại chỗ và tự cuộn tới lỗi là thiết kế cho vòng tiếp theo. [Phạm vi hiện tại](../../README.md).
+
 ## Cách nhân viên sử dụng
 
-1. Mở **Cấu hình** ở màn điện thoại mô phỏng. Lần đầu app đọc bản mẫu đóng gói. C0 hiện tên kịch bản, lời nhắc chỉ dùng dữ liệu giả và các nhóm trường dưới đây.
-2. Chỉnh trong bản nháp. Xem trước thẻ số dư, một dòng sao kê và bảng tóm tắt người nhận ngay trên màn chỉnh. Báo lỗi cạnh trường, tự cuộn đến lỗi đầu tiên khi bấm **Lưu**.
+1. Nhấn giữ nhãn **デモ・送金されません** để mở **Cấu hình demo**. Lần đầu app đọc bản mẫu đóng gói. C0 nhắc chỉ dùng dữ liệu giả.
+2. Chỉnh trong bản nháp. Sửa số dư cuối, ứng dụng tính ngược số dư đầu kỳ. Kiểm tra lỗi ở từng nhóm và thông báo cuối màn hình khi lưu.
 3. Chọn **Lưu và bắt đầu**. Kiểm tra toàn bộ, ghi xuống bộ nhớ riêng của ứng dụng, đọc lại để kiểm tra rồi về H0. Không yêu cầu nhân viên sửa JSON, build lại app hay truy cập cài đặt hệ thống.
-4. Chọn **Bắt đầu lại** trong menu Demo để xóa riêng lượt thao tác và về H0. **Khôi phục dữ liệu mẫu** trong C0 yêu cầu xác nhận vì sẽ thay mọi chỉnh sửa đã lưu. Thoát khi chưa lưu có lựa chọn giữ màn sửa hoặc bỏ thay đổi.
+4. Để về đầu buổi, nhấn giữ nhãn demo rồi quay lại mà không sửa cấu hình. **Khôi phục dữ liệu mẫu** trong C0 yêu cầu xác nhận vì sẽ thay mọi chỉnh sửa đã lưu. Thoát khi chưa lưu có lựa chọn giữ màn sửa hoặc bỏ thay đổi.
 
-## Trường có thể chỉnh ở C0
+## Thiết kế đầy đủ cho các trường ở C0
 
 | Nhóm | Đường dẫn dữ liệu | Đối tượng sử dụng và hành vi |
 |---|---|---|

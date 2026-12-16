@@ -61,10 +61,10 @@ flowchart TD
 ### H0, H1, L1 và C0
 
 - Nhân viên mở app đào tạo thật để tới H0. Một khung có nhãn `デモ・送金されません` (mô phỏng, không chuyển tiền) bao quanh nội dung và có lối về đầu buổi. Không thay launcher, không đọc danh sách app, không can thiệp Spotlight hay vẽ đè lên màn hình hệ điều hành.
-- Chạm 検索 hoặc vuốt xuống trong vùng nội dung để mở H1. Làm mờ hình nền, focus ô tìm, dùng bàn phím thiết bị. Chuẩn hóa khoảng trắng, chữ hoa và ký tự Latin toàn chiều rộng. So khớp chuỗi con trên tên hiển thị và bí danh của **một** app. Truy vấn rỗng không hiện kết quả. Khớp nhiều bí danh vẫn chỉ có một icon. Không khớp hiện `該当なし`. Xóa đưa về rỗng. Hủy về H0. Chạm kết quả hoặc Search khi có kết quả đều đóng bàn phím rồi mở L0.
+- Chạm 検索 hoặc vuốt xuống trong vùng nội dung để mở H1. Làm mờ hình nền, focus ô tìm, dùng bàn phím thiết bị. Chuẩn hóa khoảng trắng, chữ hoa và ký tự Latin toàn chiều rộng. So khớp chuỗi con trên tên hiển thị và bí danh của **một** app. Truy vấn rỗng không hiện kết quả. Khớp nhiều bí danh vẫn chỉ có một icon. Không khớp hiện `該当するアプリはありません`. Xóa đưa về rỗng. Hủy về H0. Chạm kết quả hoặc Search khi có kết quả đều đóng bàn phím rồi mở L0.
 - Chỉ icon demo hoạt động. Các icon trang trí không điều hướng ra hệ điều hành. Home của hệ điều hành vẫn thoát app như bình thường.
 - L1 cho người hướng dẫn vuốt qua ít nhất bốn điểm khác nhau hoặc dùng nút bỏ qua bài tập. Nhấc tay sớm thì xóa nét và cho thử lại. Hiện gợi ý dùng mẫu giả, không yêu cầu mật khẩu, không lưu đường vẽ, không sao chép mẫu trong clip. Đây là bài hướng dẫn thao tác, không phải cơ chế bảo mật.
-- Chạm **Cấu hình** trên H0 để mở C0. Khi trình diễn, menu **Demo** cho phép bắt đầu lại hoặc về H0 để sửa. [Quy tắc lưu và đặt lại](02-du-lieu-local.md).
+- Nhấn giữ nhãn **デモ・送金されません** ở cạnh trên để kết thúc lượt đang dở và mở C0. Quay lại H0 để diễn tập tiếp. [Quy tắc lưu và đặt lại](02-du-lieu-local.md).
 
 ### B0, B1, B2 và S1
 

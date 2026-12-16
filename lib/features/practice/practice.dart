@@ -1,0 +1,225 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import '../../core/localization.dart';
+import '../../core/ui.dart';
+import '../overview/overview.dart';
+
+class PracticePage extends StatefulWidget {
+  const PracticePage({super.key});
+  @override
+  State<PracticePage> createState() => _PracticePageState();
+}
+
+class _PracticePageState extends State<PracticePage> {
+  late Timer timer;
+  bool launching = true;
+  bool busy = false;
+  @override
+  void initState() {
+    super.initState();
+    timer = Timer(
+      const Duration(milliseconds: 900),
+      () => setState(() => launching = false),
+    );
+  }
+
+  @override
+  void dispose() {
+    timer.cancel();
+    super.dispose();
+  }
+
+  void enter() {
+    if (busy) return;
+    setState(() => busy = true);
+    timer = Timer(const Duration(milliseconds: 620), () {
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      Navigator.pushReplacement(
+        context,
+        PageRouteBuilder<void>(
+          transitionDuration: const Duration(milliseconds: 180),
+          pageBuilder: (_, _, _) => const Overview(),
+          transitionsBuilder: (_, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
+        ),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (launching) {
+      return const Scaffold(
+        body: Stack(
+          alignment: Alignment.center,
+          children: [
+            Center(
+              child: Opacity(
+                opacity: .18,
+                child: Image(image: AssetImage(trainingLogo), width: 116),
+              ),
+            ),
+            Dots(),
+          ],
+        ),
+      );
+    }
+    return Scaffold(
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                const SizedBox(height: 5),
+                Text('ログイン', style: jp(16, weight: 700)),
+                const SizedBox(height: 34),
+                Text(context.tr('practice'), style: jp(13)),
+                const SizedBox(height: 5),
+                Text('実際のパターンは使わないでください', style: jp(11, color: muted)),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, c) {
+                      final size = math.min(
+                        c.maxWidth * .82,
+                        math.min(356.0, c.maxHeight),
+                      );
+                      return Align(
+                        alignment: const Alignment(0, -.90),
+                        child: SizedBox.square(
+                          dimension: size,
+                          child: _TrainingGrid(onComplete: enter),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Container(
+                  height: 76,
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0x11000000),
+                        offset: Offset(0, -6),
+                        blurRadius: 22,
+                      ),
+                    ],
+                  ),
+                  child: TextButton(
+                    key: const Key('skip-practice'),
+                    onPressed: enter,
+                    child: Text(
+                      context.tr('skip'),
+                      style: jp(14, weight: 600, color: blue),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (busy)
+              const Positioned.fill(
+                child: ColoredBox(
+                  color: Colors.white70,
+                  child: Center(child: Dots()),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// This exercise never compares the gesture with a stored secret. Clear the
+// drawing on lift or cancellation, including before changing screens.
+class _TrainingGrid extends StatefulWidget {
+  const _TrainingGrid({required this.onComplete});
+  final VoidCallback onComplete;
+  @override
+  State<_TrainingGrid> createState() => _TrainingGridState();
+}
+
+class _TrainingGridState extends State<_TrainingGrid> {
+  final visited = <Offset>[];
+  Offset? end;
+  void track(Offset point, double width) {
+    setState(() {
+      end = point;
+      for (final center in _centers(width)) {
+        if ((center - point).distance < width * .092 &&
+            !visited.contains(center)) {
+          visited.add(center);
+        }
+      }
+    });
+  }
+
+  void finish(bool cancelled) {
+    final pass = visited.length >= 4 && !cancelled;
+    setState(() {
+      visited.clear();
+      end = null;
+    });
+    if (pass) widget.onComplete();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) => GestureDetector(
+      key: const Key('practice-grid'),
+      behavior: HitTestBehavior.opaque,
+      onPanDown: (e) => track(e.localPosition, c.maxWidth),
+      onPanUpdate: (e) => track(e.localPosition, c.maxWidth),
+      onPanEnd: (_) => finish(false),
+      onPanCancel: () => finish(true),
+      child: CustomPaint(
+        painter: _GridPaint(List.of(visited), end),
+        size: Size.square(c.maxWidth),
+      ),
+    ),
+  );
+}
+
+Iterable<Offset> _centers(double width) => List.generate(
+  9,
+  (i) => Offset((i % 3 + .5) * width / 3, (i ~/ 3 + .5) * width / 3),
+);
+
+class _GridPaint extends CustomPainter {
+  _GridPaint(this.visited, this.end);
+  final List<Offset> visited;
+  final Offset? end;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pen = Paint()
+      ..color = blue
+      ..strokeWidth = 2;
+    final pathPoints = [...visited, ?end];
+    for (int i = 1; i < pathPoints.length; i++) {
+      canvas.drawLine(pathPoints[i - 1], pathPoints[i], pen);
+    }
+    for (final center in _centers(size.width)) {
+      final active = visited.contains(center);
+      if (active) {
+        canvas.drawCircle(
+          center,
+          size.width * .105,
+          Paint()
+            ..color = blue.withValues(alpha: .45)
+            ..style = PaintingStyle.stroke,
+        );
+      }
+      canvas.drawCircle(
+        center,
+        size.width * .026,
+        Paint()..color = active ? blue : const Color(0xff888888),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GridPaint old) =>
+      old.end != end || old.visited.length != visited.length;
+}

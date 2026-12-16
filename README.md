@@ -1,16 +1,88 @@
-# flutter_core_project
+# 振込デモ · Hướng dẫn chuyển khoản bằng tiếng Nhật
 
-A new Flutter project.
+Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.1.0+1** chạy một kịch bản huấn luyện trên máy. Mỗi màn có nhãn **デモ・送金されません** (mô phỏng, không chuyển tiền). Dữ liệu đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
 
-## Getting Started
+[21 ảnh giao diện Flutter](docs/jp-bank-demo/previews/README.md) · [Đặc tả và kế hoạch](docs/jp-bank-demo/README.md) · [Đối chiếu video cục bộ](docs/jp-bank-demo/doi-chieu.html) · [Phân phối cho nhân viên](docs/jp-bank-demo/05-phan-phoi.md)
 
-This project is a starting point for a Flutter application.
+## Thử nhanh với bộ dữ liệu mặc định
 
-A few resources to get you started if this is your first Flutter project:
+1. Mở app. Trên màn hình điện thoại mô phỏng, chạm **振込デモ** ở hàng 5 cột 3. Có thể vuốt xuống hoặc bấm **検索**, gõ `bank`, `jp`, `銀行` hoặc `振込` rồi chạm kết quả duy nhất. Các biểu tượng còn lại minh họa bố cục.
+2. Nối ít nhất bốn điểm khác nhau trong lưới luyện tập, hoặc chọn **練習をスキップ**. Không nhập mẫu mở khóa thật.
+3. Kiểm tra số dư **371円**, biểu tượng con mắt, tab **アカウント**, **すべて**, **ホーム** và sao kê **取引明細**.
+4. Từ **ホーム** mở **振り込み** → **新しい振込先** → **さくらデモ銀行** (ô giữa). Gõ `012`, chọn **あおば支店 (012)**, giữ loại **普通**, nhập `0000123`. Chọn **受取人名確認**, bấm **次へ** qua hai bước kiểm tra người nhận.
+5. Nhập `100`, đóng bàn phím bằng **完了** nếu hiện, bấm **確認へ進む**. Ứng dụng hiện thông báo hạn chế giao dịch như cuối video. Bấm **閉じる** để xem lại lịch sử, số dư và sao kê không đổi.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Mở cấu hình và thử lưu
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+**Nhấn giữ nhãn xanh デモ・送金されません ở trên cùng** để vào Cấu hình demo tiếng Việt. Lượt thao tác đang dở sẽ kết thúc. Đây là lối tắt ẩn cho người trình bày, ai biết thao tác đều mở được. Chỉ nhập dữ liệu giả.
+
+- Đổi tên, tài khoản mẫu, chi nhánh, ngày giờ Nhật, số dư cuối kỳ, banner, điểm, lãi suất, tên dưới icon mô phỏng, từ khóa, các dòng sao kê, ngân hàng, người nhận, gợi ý số tiền và cảnh báo. Tên ứng dụng cài ở hệ điều hành vẫn là **振込デモ**.
+- Ví dụ, đổi số dư từ `371` sang `871`, chọn **Lưu và bắt đầu**, mở lại app. Số dư đầu kỳ tự đổi từ 16 thành 516 để khớp ba dòng tiền. Nếu số dư đầu kỳ bị âm, chỉnh lại tiền vào, tiền ra hoặc phí. Đóng hẳn app và mở lại để thử độ bền trên máy thật.
+- **Khôi phục dữ liệu mẫu** yêu cầu xác nhận và thay cấu hình bằng [bản mặc định](assets/demo/scenario.v1.json). Khi chưa lưu, chọn quay lại rồi **Bỏ thay đổi** để giữ bản cũ.
+- Một file JSON trên mỗi thiết bị qua kênh `training/scenario`. Android dùng AtomicFile trong noBackupFilesDir, iOS dùng Application Support và loại file khỏi backup. Gỡ app có thể mất dữ liệu. Git đồng bộ mã và bộ mẫu, mỗi điện thoại giữ phần chỉnh riêng.
+- Bản thử có chín ô ngân hàng, ba dòng sao kê, một người nhận cũ và một người nhận của bài tập. Chỉ thông tin khớp dữ liệu mẫu mới tra được. Các tiện ích ngoài bài tập chủ yếu là minh họa. Chưa có trình thêm/xóa dòng sao kê hoặc nhiều kịch bản.
+
+## Đồng bộ hai MacBook
+
+Lần đầu đưa nhánh local lên đúng kho riêng của nhóm, kiểm tra quyền truy cập kho trước khi đẩy. Lịch sử core cũ vẫn còn trên nhánh gốc, bao gồm cả tệp cấu hình cũ. Không công khai kho hoặc chia sẻ khóa ký qua Git.
+
+```sh
+# Máy đang viết mã, khi đã sẵn sàng đồng bộ lên origin
+git push -u origin feature/jp-bank-demo
+
+# MacBook thứ hai, trong bản clone của cùng kho
+git fetch origin
+git switch feature/jp-bank-demo
+git pull --ff-only
+```
+
+Dùng **Flutter 3.35.7** trên cả hai máy. Với FVM, chạy `fvm install 3.35.7` và `fvm use 3.35.7` trong thư mục dự án. Script dưới đây ưu tiên `.fvm/flutter_sdk` của riêng từng máy, dự phòng bằng Flutter trên PATH. Nếu không dùng FVM, trỏ VS Code tới bản SDK tương ứng. Không đồng bộ thư mục build, SDK, cấu hình ký, danh sách máy hay file dữ liệu riêng.
+
+```sh
+./tool/flutterw --version
+./tool/flutterw doctor -v
+./tool/flutterw pub get
+./tool/flutterw analyze
+./tool/flutterw test
+```
+
+## Android trên MacBook hiện tại
+
+Đã build với JDK 21, Android SDK 36 và NDK 27.0.12077973. APK cho **arm64-v8a, Android 7.0 (API 24) trở lên**. Kết nối máy đã bật USB debugging và chấp nhận khóa của Mac. Dùng ID thật từ danh sách thay cho DEVICE_ID.
+
+```sh
+./tool/flutterw devices
+./tool/flutterw run -d DEVICE_ID
+```
+
+Để cài bản release gọn hơn trên máy ARM64 đã kết nối, khi chỉ có một máy qua ADB, dùng các lệnh sau.
+
+```sh
+./tool/flutterw build apk --release --target-platform android-arm64
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+```
+
+Nếu ổ đĩa còn ít chỗ, ưu tiên APK ARM64. Chừa thêm dung lượng trước khi build debug hoặc nhiều kiến trúc. Phiên bản debug có quyền Internet phục vụ công cụ Flutter. Bản release này không có quyền Internet.
+
+**Ký cho Android.** Bản dùng để thử ở đây ở chế độ release, ký bằng khóa debug của Mac này. Khóa debug hai Mac thường khác nhau nên không thể cập nhật đè khi khác chữ ký. Trước khi cấp cho sale, chỉ định khóa riêng của dự án trong `android/training-signing.properties` trên máy ký. Điền bốn trường `storeFile` (đường dẫn tuyệt đối), `storePassword`, `keyAlias`, `keyPassword`. Tệp được bỏ qua bởi Git. Giữ cùng ID và khóa cho các bản tiếp theo, tăng số build. Không dùng lại khóa của core.
+
+## IPA trên MacBook thứ hai
+
+Có thể dùng Apple Developer Team đang hoạt động. **Ad Hoc** phù hợp để thử nội bộ trên danh sách iPhone cố định đã đăng ký. Không cần đưa bản thử lên App Store Connect. Chỉ gửi một tệp IPA qua tin nhắn sẽ không cấp quyền cài. Xem [hướng dẫn Apple về Ad Hoc](https://developer.apple.com/help/account/provisioning-profiles/create-an-ad-hoc-provisioning-profile/).
+
+1. Sau khi chạy các lệnh Flutter ở trên, mở `open ios/Runner.xcworkspace`. Trong **Runner → Signing & Capabilities**, chọn Team, đặt Bundle ID riêng cho app. Dự án tạm dùng `vn.training.jpbankdemo`, chưa gắn Team. Kiểm tra Xcode trên Mac thứ hai hỗ trợ thiết bị cần thử. Target đặt iOS 13, chỉ iPhone. Khả năng cài thực tế còn phải xác nhận.
+2. Dùng Finder hoặc Xcode lấy UDID của từng iPhone. Trong Apple Developer mở **Certificates, Identifiers & Profiles**, đăng ký App ID trùng Bundle ID và thêm thiết bị ở **Devices**. [Hạn mức](https://developer.apple.com/help/account/devices/devices-overview/) là 100 iPhone mỗi năm thành viên dùng chung toàn Team, gồm các máy đã dùng cho app khác.
+3. Khi ký thủ công, chọn **Apple Distribution** còn hạn và có private key trên Mac ký. Có thể dùng chứng chỉ của Team hiện tại nếu có khóa tương ứng. Nếu cần chuyển khóa, dùng Keychain và kênh bảo mật riêng của tổ chức. Không thu hồi chứng chỉ của các app khác. Tại **Profiles → + → Distribution → Ad Hoc** chọn đúng App ID, chứng chỉ và danh sách iPhone. Tải và cài profile. Nếu Xcode quản lý ký tự động, kiểm tra đúng Team và thiết bị trong profile xuất ra.
+4. Trong Xcode chọn thiết bị đích iOS thật hoặc Any iOS Device, **Product → Archive → Distribute App → Release Testing** (Ad Hoc trên một số phiên bản). Để xuất profile thủ công, dùng lựa chọn phân phối tùy chỉnh tương ứng. [Quy trình của Apple](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices). Khi đã cấu hình ký có thể dùng [Flutter CLI](https://docs.flutter.dev/deployment/ios).
+
+```sh
+./tool/flutterw build ipa --release --export-method ad-hoc --build-number=1
+```
+
+5. Cài IPA từ `build/ios/ipa/` hoặc thư mục Organizer vừa xuất vào iPhone đã đăng ký bằng **Apple Configurator** hoặc **Device Hub** qua Mac. Mở lần đầu khi có Internet vì [Apple có thể yêu cầu kiểm tra chứng chỉ](https://developer.apple.com/help/account/provisioning-profiles/provisioning-profile-updates). Tắt hẳn ứng dụng, bật chế độ máy bay, kiểm tra lại toàn bộ bài tập và dữ liệu đã lưu.
+6. Ghi ngày hết hạn của profile và chứng chỉ. Khi thêm máy, cập nhật danh sách, tạo lại profile và xuất bản ký mới. Với nhu cầu sử dụng thường xuyên trên nhiều máy, xem [các kênh phân phối khác](docs/jp-bank-demo/05-phan-phoi.md).
+
+## Kiểm tra giao diện
+
+- [Bộ kiểm thử](test/training_test.dart) có sáu kích thước logic từ 320 × 568 đến 430 × 932, vùng an toàn giả lập, thử luồng tìm kiếm, chỉnh dữ liệu, bàn phím và kết quả hạn chế. Dùng kho giả khi thử lưu. Cần thử lưu thật sau khi tắt ứng dụng trên Android và iPhone.
+- [Danh sách ảnh cần bổ sung và cách tạo lại ảnh Flutter](docs/jp-bank-demo/previews/README.md). Font [Noto Sans JP](https://github.com/google/fonts/tree/main/ofl/notosansjp) dùng theo [OFL](assets/fonts/OFL.txt), được đóng gói để dùng ngoại tuyến. Icon đào tạo do dự án tự vẽ, có [mã tạo tài nguyên](tool/draw_app_icon.swift).

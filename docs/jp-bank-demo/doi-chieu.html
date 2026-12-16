@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Đối chiếu video · Mô phỏng chuyển khoản</title>
   <style>
     :root {
@@ -19,14 +19,20 @@
     *{box-sizing:border-box}
     body,h1,h2,p,figure{margin:0}
     body{background:var(--bg);color:var(--ink)}
-    main{width:min(1080px,94%);margin:0 auto;padding:clamp(16px,4vh,42px) 0}
+    main{width:min(1320px,94%);margin:0 auto;padding:clamp(16px,4vh,42px) 0}
     header,footer,.line,.stepper,.player,.empty{display:flex;align-items:center}
     header,footer,.line{justify-content:space-between;gap:12px;flex-wrap:wrap}
     header{margin-bottom:24px}
     h1{font-size:clamp(23px,3vw,34px);font-weight:670;letter-spacing:-.035em;line-height:1.22}
     h2{font-size:clamp(18px,2.3vw,23px);line-height:1.35;letter-spacing:-.02em}
     .eyebrow{color:var(--accent);font-weight:650;letter-spacing:.105em;text-transform:uppercase;font-size:11px;margin-bottom:6px}
-    .layout{display:grid;grid-template-columns:minmax(266px,.85fr) minmax(0,2fr);gap:clamp(20px,3.4vw,44px);align-items:start}
+    .layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(16px,2vw,32px);align-items:start}
+    .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+    .pair .media{width:min(100%,33vh)}
+    #shot{display:block;aspect-ratio:390/844}
+    #shot img{display:block;width:100%;height:auto}
+    .extras{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;margin:12px 0}
+    a{color:var(--accent)}
     .player{flex-direction:column;gap:12px}
     .media{background:var(--panel);border:1px solid var(--rule);border-radius:20px;overflow:hidden;width:min(100%, 33vh);aspect-ratio:384/848}
     video{width:100%;height:100%;object-fit:contain}
@@ -66,14 +72,15 @@
       .focus{position:sticky;top:0;z-index:1;background:var(--bg);padding:8px 0 1px;margin-top:-8px}
       nav button{scroll-margin-top:225px}
     }
-    @media(max-width:920px){.layout{grid-template-columns:minmax(210px,.7fr) minmax(0,1.8fr);gap:18px}
+    @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+      nav{grid-template-columns:1fr}
       nav{gap:6px} nav button{padding:7px;gap:7px;font-size:13px} .detail{min-height:134px}}
     @media(max-width:760px){.layout{grid-template-columns:1fr}.media{width:min(52vw,22vh);border-radius:14px}
       header{margin-bottom:14px}.player{gap:6px}.detail{min-height:0}.line{gap:8px}.empty svg{width:30px}
       .empty{padding:8px}.empty p{font-size:12px}.stepper button{height:44px}.note{margin-top:10px}}
     @media(max-width:485px){nav{grid-template-columns:1fr}nav button{font-size:14px;gap:16px;padding:10px 14px}
       .detail p{font-size:14px} .detail{padding-left:12px} .meta{width:100%} .line{align-items:center}
-      .player .media{width:min(65vw,21vh);min-width:140px}.pos{margin-right:10px}}
+      .pair{gap:6px}.player .media{width:100%;min-width:0}.pos{margin-right:10px}}
   </style>
 </head>
 <body>
@@ -90,7 +97,9 @@
     </label>
   </header>
   <div class="layout">
+    <div class="player pair">
     <figure class="player">
+      <strong class="meta">Video gốc</strong>
       <div class="media">
         <div class="empty" id="empty">
           <svg aria-hidden="true" viewBox="0 0 40 48"><rect x="6" y="2" width="28" height="44" rx="6"/><path d="M17 17l9 6-9 6zM17 41h6"/></svg>
@@ -101,6 +110,14 @@
       </div>
       <figcaption id="status" role="status" class="status">Chưa chọn tệp · Có thể đọc trước các mốc</figcaption>
     </figure>
+    <figure class="player">
+      <strong class="meta">Flutter · 0.1.0</strong>
+      <a id="shot" class="media" target="_blank" rel="noopener">
+        <img id="frame" alt="Ảnh giao diện mô phỏng">
+      </a>
+      <figcaption id="caption" class="status"></figcaption>
+    </figure>
+    </div>
     <section aria-label="Mốc đối chiếu">
       <div class="focus">
         <div class="line">
@@ -117,7 +134,12 @@
         </div>
       </div>
       <nav aria-label="Chọn mốc video" id="chapters"></nav>
-      <p class="note">Chọn một mốc để dừng tại khung tiêu biểu. Khi phát video, phần mô tả tự chuyển theo cảnh. H1 tìm ứng dụng và C0 sửa dữ liệu là hai yêu cầu bổ sung ngoài video.</p>
+      <p class="note">Chọn mốc để xem song song. Ảnh Flutter mô phỏng ở 390 × 844, dùng dữ liệu mẫu và không có thanh trạng thái hay bàn phím hệ thống. Chạm ảnh để phóng to. Khi phát video, ảnh tự chuyển theo cảnh.</p>
+      <div class="extras">
+        <b>Ngoài video</b>
+        <a target="_blank" rel="noopener" href="previews/02-search.png">H1 · Tìm ứng dụng</a>
+        <a target="_blank" rel="noopener" href="previews/10-editor.png">C0 · Cấu hình</a>
+      </div>
     </section>
   </div>
   <footer>
@@ -155,6 +177,23 @@
     [142.45,144,'T0','Kết thúc lượt','Trở lại lịch sử chuyển tiền','Đối chiếu với mốc 01:08. Danh sách ban đầu vẫn hiện. Thiết kế demo giữ nguyên số dư, không sinh thêm bút toán.']
   ];
   const el = id => document.getElementById(id);
+  const shots = {
+    H0:'01-launcher', L0:'14-splash', L1:'03-practice', L2:'21-practice-wait',
+    B0:'04-overview', B1:'05-account', B2:'06-services', S1:'07-statement',
+    T0:'08-transfer', T1:'09-banks', T2:'15-branch', T4:'18-confirm',
+    T6:'20-loading', T7:'13-restriction'
+  };
+  function showShot(row) {
+    const [start, , code, label] = row;
+    let name=shots[code];
+    if (code==='T3') name=start<104 ? '16-form' : start<116 ? '17-number' : '11-recipient';
+    if (code==='T5') name=start<130 ? '19-amount-start' : '12-amount';
+    const scrolled=start===19 || start===49.65;
+    const description=code+' · '+(scrolled ? 'Ảnh đầu trang trước khi cuộn' : label);
+    el('frame').alt=description;
+    el('caption').textContent=description;
+    el('shot').href=el('frame').src='previews/'+name+'.png';
+  }
   const video = el('video'), status = el('status');
   let active = -1, localURL = '', ready = false;
   const stamp = seconds => {
@@ -173,7 +212,7 @@
     button.addEventListener('click',event=>{
       select(i,true);
       if (event.detail && matchMedia('(max-width:760px)').matches) {
-        document.querySelector(ready ? '.player' : '.focus').scrollIntoView({block:'start'});
+        document.querySelector('.pair').scrollIntoView({block:'start'});
       }
     });
     el('chapters').append(button);
@@ -186,6 +225,7 @@
       active=i;
       buttons[i].setAttribute('aria-current','true');
       const row=rows[i];
+      showShot(row);
       el('meta').textContent=row[2]+'   /   Mốc '+stamp(row[1]);
       el('pos').textContent=(i+1)+' / '+rows.length;
       el('title').textContent=row[4];

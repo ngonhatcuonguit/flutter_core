@@ -2,7 +2,7 @@
 
 [Tổng quan](README.md) · [Tách core](03-tach-core.md) · [Kiểm thử](06-ke-hoach-va-kiem-thu.md)
 
-**Đánh giá tại 16/12/2026.** Phát APK ký riêng khả thi nếu chính sách thiết bị cho phép cài ngoài cửa hàng. Với iPhone, có thể xuất IPA để cài trên **những máy đủ điều kiện ký**. Gửi một file IPA qua chat không tự cấp quyền chạy trên iPhone bất kỳ. Chưa xác minh tài khoản Apple, số suất thiết bị còn lại, quyền cài của công ty hay kết quả build thực tế.
+**Đánh giá tại 16/12/2026.** Phát APK ký riêng khả thi nếu chính sách thiết bị cho phép cài ngoài cửa hàng. Với iPhone, có thể xuất IPA để cài trên **những máy đủ điều kiện ký**. Gửi một file IPA qua chat không tự cấp quyền chạy trên iPhone bất kỳ. Đã build APK ARM64 chế độ release, ký bằng khóa debug để thử trên máy. Chưa xác minh tài khoản Apple, số suất thiết bị còn lại, quyền cài của công ty hoặc build IPA. [Quy trình hai MacBook](../../README.md).
 
 ## Chọn kênh theo tình huống
 
@@ -15,15 +15,15 @@
 
 Nếu cần hàng chục máy cá nhân đổi liên tục, không có IT quản lý và chỉ muốn gửi một link tải, chưa nên hứa quy trình iOS đơn giản. Thử trước một máy đúng loại của sale. Sale cầm thiết bị để trình bày, không cấp app nội bộ cho khách.
 
-## Điểm cần giải quyết trên máy build
+## Máy build và thay đổi so với core gốc
 
 | Kiểm tra local | Thực trạng | Hành động |
 |---|---|---|
 | `sw_vers`, `xcodebuild -version`, `xcodebuild -showsdks` | macOS 12.7.6, Xcode 14.1, iPhoneOS SDK 16.1 | Không dùng cấu hình này để cam kết phát hành iOS. Chọn Mac hoặc CI phù hợp. Xcode 26.0 yêu cầu tối thiểu macOS Sequoia 15.6 theo [bảng tương thích Xcode](https://developer.apple.com/xcode/system-requirements) |
-| `ios/Podfile` và project Xcode | Pods ép 17.0, nhiều cấu hình 15.6/17.0 trong project | Thống nhất phiên bản iOS tối thiểu thực sự hỗ trợ sau khi biết máy của sale. SDK dùng để biên dịch và hệ điều hành tối thiểu cài được là hai thông số khác nhau |
-| `.fvmrc` và Flutter cache | Flutter 3.19.0, Dart 3.3.0 | Thử với Flutter stable tương thích toolchain mới và plugin tối thiểu. Chỉ khóa phiên bản sau khi archive, ký và mở trên máy thật |
+| `ios/Podfile` và project Xcode | Core cũ ép Pods 17.0. Bản demo đã bỏ cấu hình Pods cũ và dùng iOS 13 cho iPhone | Thống nhất phiên bản iOS tối thiểu thực sự hỗ trợ sau khi biết máy của sale. SDK dùng để biên dịch và hệ điều hành tối thiểu cài được là hai thông số khác nhau |
+| `.fvmrc` và Flutter cache | Core dùng 3.19.0, demo khóa Flutter 3.35.7 | Dùng cùng SDK trên hai máy và kiểm tra thực tế khi archive |
 
-Từ 28/04/2026, bản iOS **tải lên App Store Connect** phải dùng Xcode 26 trở lên và SDK iOS 26 trở lên theo [yêu cầu Apple](https://developer.apple.com/support/upcoming-requirements/). Áp dụng cho đường tải lên, bao gồm TestFlight và Custom Apps. Không dùng quy định upload đó để kết luận mọi bản Ad Hoc đều phải dùng Xcode 26. Dù chọn Ad Hoc, SDK 16.1 trên máy hiện tại vẫn thấp hơn cấu hình Pods 17.0. Hạ target đơn lẻ không chứng minh đã giải quyết tương thích.
+Từ 28/04/2026, bản iOS **tải lên App Store Connect** phải dùng Xcode 26 trở lên và SDK iOS 26 trở lên theo [yêu cầu Apple](https://developer.apple.com/support/upcoming-requirements/). Áp dụng cho đường tải lên, bao gồm TestFlight và Custom Apps. Không dùng quy định upload đó để kết luận mọi bản Ad Hoc đều phải dùng Xcode 26. Kế hoạch hiện tại dành việc archive và ký IPA cho MacBook thứ hai.
 
 ## Thử IPA Ad Hoc từ đầu đến cuối
 
@@ -45,7 +45,7 @@ Từ 28/04/2026, bản iOS **tải lên App Store Connect** phải dùng Xcode 2
 
 ## Lệnh tham chiếu cho cấu hình đích
 
-Chỉ chạy sau khi hoàn thành [tách dự án](03-tach-core.md), với một entrypoint `lib/main.dart`, không flavor và đã cấu hình ký. Các lệnh dưới đây chưa được dùng để xuất gói từ dự án hiện tại.
+Dự án dùng một entrypoint `lib/main.dart`, không flavor. Cấu hình khóa trước khi phát cho sale. Trên nhánh này có thể dùng `./tool/flutterw` thay cho `flutter`. Bản thử đã build với tùy chọn Android `--target-platform android-arm64`.
 
 ```sh
 flutter doctor -v

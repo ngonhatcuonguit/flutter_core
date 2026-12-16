@@ -1,4 +1,5 @@
 {
+    "dart.flutterSdkPath": ".fvm/flutter_sdk",
     "java.configuration.updateBuildConfiguration": "disabled",
     "java.import.gradle.enabled": false,
     "java.gradle.buildServer.enabled": "off",

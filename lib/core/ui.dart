@@ -1,0 +1,145 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'localization.dart';
+
+const blue = Color(0xff308aff);
+const ink = Color(0xff202020);
+const muted = Color(0xff707070);
+const navy = Color(0xff123965);
+const panel = Color(0xfff6f6f6);
+const line = Color(0xffe7e7e7);
+const trainingLogo = 'assets/demo/training.png';
+
+TextStyle jp(double size, {Color color = ink, int weight = 400}) => TextStyle(
+  fontFamily: 'Noto Sans JP',
+  color: color,
+  fontSize: size,
+  height: 1.38,
+  fontVariations: [FontVariation('wght', weight.toDouble())],
+);
+
+void outside(BuildContext context) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(context.tr('outside')),
+        duration: const Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+}
+
+class ActionButton extends StatelessWidget {
+  const ActionButton(
+    this.title,
+    this.action, {
+    this.outline = false,
+    super.key,
+  });
+  final String title;
+  final VoidCallback? action;
+  final bool outline;
+  @override
+  Widget build(BuildContext context) => FilledButton(
+    onPressed: action,
+    style: FilledButton.styleFrom(
+      textStyle: jp(14, weight: 650),
+      foregroundColor: outline ? blue : Colors.white,
+      backgroundColor: outline ? Colors.white : blue,
+      disabledBackgroundColor: const Color(0xffebebeb),
+      disabledForegroundColor: const Color(0xffaaaaba),
+      minimumSize: const Size(68, 46),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: outline ? const BorderSide(color: blue) : BorderSide.none,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    ),
+    child: Text(title),
+  );
+}
+
+class Dots extends StatefulWidget {
+  const Dots({super.key});
+  @override
+  State<Dots> createState() => _DotsState();
+}
+
+class _DotsState extends State<Dots> with SingleTickerProviderStateMixin {
+  late final controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 840),
+  );
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      controller.stop();
+    } else {
+      controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: controller,
+    builder: (_, _) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(5, (i) {
+        final t = math
+            .pow(
+              (math.cos((controller.value - i / 5) * 2 * math.pi) + 1) * .5,
+              3,
+            )
+            .toDouble();
+        return SizedBox.square(
+          dimension: 31,
+          child: Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color.lerp(navy, blue, t),
+              ),
+              child: SizedBox.square(dimension: 6 + 9 * t),
+            ),
+          ),
+        );
+      }),
+    ),
+  );
+}
+
+class Money extends StatelessWidget {
+  const Money(this.amount, {this.color = ink, this.size = 28, super.key});
+  final String amount;
+  final Color color;
+  final double size;
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: Alignment.centerLeft,
+    child: Text.rich(
+      TextSpan(
+        style: jp(
+          size,
+          color: color,
+          weight: 660,
+        ).copyWith(height: 1.18, letterSpacing: -.5),
+        children: [
+          TextSpan(text: amount),
+          TextSpan(
+            text: '円',
+            style: jp(size * .52, color: color, weight: 600),
+          ),
+        ],
+      ),
+    ),
+  );
+}
