@@ -1,13 +1,31 @@
 import 'dart:convert';
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 typedef Json = Map<String, dynamic>;
 
+// Fold full/half-width kana only for comparison. Keep names in the typed script.
 String normalize(String input) {
+  const kana = 'ヲァィゥェォャュョッーアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン';
+  const plain = 'ウカキクケコサシスセソタチツテトハヒフヘホ';
+  const voiced = 'ヴガギグゲゴザジズゼゾダヂヅデドバビブベボ';
+  final expanded = input
+      .replaceAllMapped(
+        RegExp('[ｦ-ﾝ]'),
+        (m) => kana[m[0]!.codeUnitAt(0) - 0xff66],
+      )
+      .replaceAllMapped(
+        RegExp('([$plain])[ﾞ\u3099]'),
+        (m) => voiced[plain.indexOf(m[1]!)],
+      )
+      .replaceAllMapped(
+        RegExp('([ハヒフヘホ])[ﾟ\u309a]'),
+        (m) => 'パピプペポ'['ハヒフヘホ'.indexOf(m[1]!)],
+      );
   return String.fromCharCodes(
-    input.runes.map((r) {
+    expanded.runes.map((r) {
       // Compare kana in a shared script without modifying composed text.
       if (r >= 0x30a1 && r <= 0x30f6) return r - 0x60;
       if (r >= 0xff01 && r <= 0xff5e) return r - 0xfee0;
@@ -20,12 +38,12 @@ String normalize(String input) {
 // Preserve the selection and leading zeroes of account and branch codes.
 final japaneseDigits = TextInputFormatter.withFunction((oldValue, next) {
   if (!next.composing.isCollapsed) return next;
-  return next.copyWith(
-    text: next.text.replaceAllMapped(
-      RegExp('[０-９]'),
-      (match) => String.fromCharCode(match[0]!.codeUnitAt(0) - 0xfee0),
-    ),
+  final converted = next.text.replaceAllMapped(
+    RegExp('[０-９]'),
+    (match) => String.fromCharCode(match[0]!.codeUnitAt(0) - 0xfee0),
   );
+  if (!RegExp(r'^\d*$').hasMatch(converted)) return oldValue;
+  return next.copyWith(text: converted);
 });
 
 bool validDate(String day) {
@@ -123,8 +141,20 @@ class Scenario {
       }
     }
 
+    void checkAliases(Json m) {
+      final items = List<String>.from(m['aliases']);
+      check(
+        items.length <= 12 &&
+            items.toSet().length == items.length &&
+            items.every(
+              (v) => v.trim().isNotEmpty && v.characters.length <= 30,
+            ),
+        'edit.aliasLimit',
+      );
+    }
+
     requiredStrings(s.launcher, ['displayName']);
-    List<String>.from(s.launcher['aliases']);
+    checkAliases(s.launcher);
     requiredStrings(s.owner, [
       'displayName',
       'senderKana',
@@ -134,7 +164,12 @@ class Scenario {
     check(validJst(s.owner['lastLogin']), 'edit.invalidLogin');
     requiredStrings(s.home, ['banner', 'versionLabel']);
     for (final key in ['points', 'foreignRateBps', 'domesticRateBps']) {
-      check(s.home[key] is int && s.home[key] >= 0, 'edit.invalidValue');
+      check(
+        s.home[key] is int &&
+            s.home[key] >= 0 &&
+            s.home[key] <= (key == 'points' ? 999999999 : 10000),
+        'edit.invalidValue',
+      );
     }
     requiredStrings(s.exercise, ['errorTitle', 'errorMessage', 'dateLabel']);
     check(s.exercise['result'] == 'restricted', 'edit.invalidExercise');
@@ -146,11 +181,12 @@ class Scenario {
     );
     for (final bank in s.banks) {
       requiredStrings(bank, ['id', 'name', 'code']);
-      List<String>.from(bank['aliases']);
+      checkAliases(bank);
       final branches = (bank['branches'] as List).cast<Json>();
       check(
         RegExp(r'^[0-9]{4}$').hasMatch(bank['code']) &&
             branches.isNotEmpty &&
+            branches.length <= 100 &&
             branches.map((b) => b['code']).toSet().length == branches.length,
         'edit.invalidBranch',
       );
@@ -162,8 +198,28 @@ class Scenario {
         );
       }
     }
+    final recipientIds = s.recipients.map((r) => r['id']).toSet();
+    check(
+      s.recipients.isNotEmpty &&
+          s.recipients.length <= 100 &&
+          recipientIds.length == s.recipients.length,
+      'edit.duplicate',
+    );
+    check(
+      s.recent.length <= 20 && s.recent.toSet().length == s.recent.length,
+      'edit.tooManyRecent',
+    );
     for (final person in [s.owner, ...s.recipients]) {
-      s.branch(person);
+      check(
+        s.banks.any(
+          (b) =>
+              b['id'] == person['bankId'] &&
+              (b['branches'] as List).any(
+                (br) => br['code'] == person['branchCode'],
+              ),
+        ),
+        'edit.invalidBranch',
+      );
       check(
         RegExp(r'^[0-9]{7}$').hasMatch(person['accountNumber']),
         'edit.invalidNumber',
@@ -172,7 +228,10 @@ class Scenario {
     final keys = <String>{};
     for (final r in s.recipients) {
       requiredStrings(r, ['id', 'nameKana', 'accountType']);
-      accountKind(r['accountType']);
+      check(
+        const {'ordinary', 'current', 'savings'}.contains(r['accountType']),
+        'edit.invalidExercise',
+      );
       check(
         keys.add(
           "${r['bankId']}-${r['branchCode']}-${r['accountType']}-${r['accountNumber']}",
@@ -181,7 +240,7 @@ class Scenario {
       );
     }
     for (final id in [...s.recent, s.exercise['recipientId'] as String]) {
-      s.recipient(id);
+      check(recipientIds.contains(id), 'edit.invalidExercise');
     }
     final first = s.statement['from'] as String;
     final last = s.statement['to'] as String;
@@ -189,6 +248,17 @@ class Scenario {
       validDate(first) && validDate(last) && first.compareTo(last) <= 0,
       'edit.invalidPeriod',
     );
+    final entries = (s.statement['entries'] as List).cast<Json>();
+    check(entries.length <= 100, 'edit.invalidOrder');
+    for (final row in entries) {
+      row.putIfAbsent('memo', () => '');
+      check(
+        row['amountYen'] is int &&
+            row['memo'] is String &&
+            (row['memo'] as String).characters.length <= 80,
+        'edit.invalidValue',
+      );
+    }
     int opening = s.statement['openingYen'];
     check(opening >= 0 && opening <= 999999999, 'edit.invalidOpening');
     var prior = '';

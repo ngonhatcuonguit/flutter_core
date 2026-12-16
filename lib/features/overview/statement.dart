@@ -6,7 +6,33 @@ import '../../data/scenario.dart';
 
 const flowToolbarHeight = 40.0;
 
-AppBar flowBar(BuildContext context) => AppBar(
+void showGuide(BuildContext context, String title, String details) {
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    isScrollControlled: true,
+    builder: (sheet) => SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: jp(18, weight: 700)),
+            const SizedBox(height: 16),
+            Text(details, style: jp(15).copyWith(height: 1.65)),
+            const SizedBox(height: 20),
+            ActionButton('閉じる', () => Navigator.pop(sheet), outline: true),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+AppBar flowBar(BuildContext context, {VoidCallback? help}) => AppBar(
   toolbarHeight: flowToolbarHeight,
   scrolledUnderElevation: 0,
   leading: IconButton(
@@ -16,7 +42,14 @@ AppBar flowBar(BuildContext context) => AppBar(
   ),
   actions: [
     IconButton(
-      onPressed: () => outside(context),
+      key: const Key('flow-help'),
+      onPressed:
+          help ??
+          () => showGuide(
+            context,
+            '明細の見方',
+            '「期間選択」で表示する日付を絞り込めます。「表示順」で新しい順と古い順を切り替えます。明細の「メモ」を押すと取引内容を確認できます。',
+          ),
       icon: const Icon(CupertinoIcons.question_circle, color: navy, size: 24),
     ),
   ],
@@ -39,6 +72,24 @@ class StatementPage extends StatefulWidget {
 
 class _StatementPageState extends State<StatementPage> {
   bool newestFirst = true;
+  DateTimeRange? filter;
+  Future<void> selectPeriod(Json period) async {
+    final first = DateTime.parse(period['from']);
+    final last = DateTime.parse(period['to']);
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: first,
+      lastDate: last,
+      currentDate: last,
+      initialDateRange: filter ?? DateTimeRange(start: first, end: last),
+      helpText: '期間選択',
+      saveText: '表示',
+      confirmText: '表示',
+    );
+    if (!mounted || range == null) return;
+    setState(() => filter = range);
+  }
+
   final _filterStyle = TextButton.styleFrom(
     foregroundColor: blue,
     textStyle: jp(14),
@@ -50,12 +101,20 @@ class _StatementPageState extends State<StatementPage> {
   Widget build(BuildContext context) {
     final data = context.watch<ScenarioCubit>().state;
     final period = data.statement;
-    final rows = data.ledger;
+    final from =
+        filter?.start.toIso8601String().split('T').first ?? period['from'];
+    final to = filter?.end.toIso8601String().split('T').first ?? period['to'];
+    // The running balance always includes entries outside the displayed range.
+    final rows = data.ledger.where((e) {
+      final date = (e.fields['at'] as String).substring(0, 10);
+      return date.compareTo(from) >= 0 && date.compareTo(to) <= 0;
+    }).toList();
     return Scaffold(
       appBar: flowBar(context),
       body: SafeArea(
         top: false,
         child: CustomScrollView(
+          key: const Key('statement-scroll'),
           slivers: [
             SliverToBoxAdapter(
               child: Container(
@@ -71,10 +130,7 @@ class _StatementPageState extends State<StatementPage> {
                 child: Column(
                   children: [
                     const SizedBox(height: 12),
-                    Text(
-                      "${_day(period['from'])}〜${_day(period['to'])}",
-                      style: jp(14),
-                    ),
+                    Text("${_day(from)}〜${_day(to)}", style: jp(14)),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -92,13 +148,19 @@ class _StatementPageState extends State<StatementPage> {
                         ),
                         TextButton.icon(
                           style: _filterStyle,
-                          onPressed: () => outside(context),
+                          onPressed: () => selectPeriod(period),
                           icon: const Icon(
                             Icons.calendar_month_outlined,
                             size: 17,
                           ),
                           label: const Text('期間選択'),
                         ),
+                        if (filter != null)
+                          TextButton(
+                            style: _filterStyle,
+                            onPressed: () => setState(() => filter = null),
+                            child: const Text('全期間'),
+                          ),
                       ],
                     ),
                     const Divider(height: 1, color: Color(0xffc3c3c3)),
@@ -110,11 +172,16 @@ class _StatementPageState extends State<StatementPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               sliver: SliverList.list(
                 children: [
+                  if (rows.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 60),
+                      child: Center(child: Text('表示する明細はありません')),
+                    ),
                   for (final row in newestFirst ? rows.reversed : rows)
                     _Entry(row),
                   const SizedBox(height: 74),
                   Text(
-                    '摘要欄にリンクがある場合、お利息の内訳やお取引内容の明細をご確認いただけます。\n\n入金は青色、出金と振込手数料は赤色で表示されます。\n\nメモや期間の変更はこのデモでは保存されません。',
+                    '明細の「メモ」から、取引日時・摘要・取引番号と取引後の残高をご確認いただけます。\n\n入金は青色、出金と振込手数料は赤色で表示されます。同じ取引番号でも手数料は別の明細に表示されます。\n\n「期間選択」で日付を指定すると、開始日から終了日までの明細が表示されます。「全期間」で元の表示に戻ります。\n\n「表示順」を切り替えても、各明細の残高はお取引直後の金額です。指定した期間より前のお取引も含まれます。',
                     style: jp(14, color: muted),
                   ),
                   const SizedBox(height: 40),
@@ -161,9 +228,30 @@ class _Entry extends StatelessWidget {
                 ],
               ),
             ),
-            Text('メモ', style: jp(13, color: blue)),
+            TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(44, 40),
+                padding: EdgeInsets.zero,
+              ),
+              onPressed: () => showGuide(
+                context,
+                f['label'],
+                "${japanTime(f['at'])}\n取引番号：${f['ref']}\n${row.credit ? '入金' : '出金'}：${yen(f['amountYen'])}円\n残高：${yen(row.balance)}円\n\nメモ\n${(f['memo'] as String).isEmpty ? 'メモはありません' : f['memo']}",
+              ),
+              child: Text('メモ', style: jp(13, color: blue)),
+            ),
           ],
         ),
+        if ((f['memo'] as String).isNotEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              f['memo'],
+              style: jp(13, color: muted),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         const SizedBox(height: 7),
         Align(
           alignment: Alignment.centerRight,

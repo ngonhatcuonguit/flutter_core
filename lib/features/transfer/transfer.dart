@@ -21,6 +21,9 @@ class _TransferPageState extends State<TransferPage> {
   final lookup = TextEditingController();
   final number = TextEditingController();
   final amount = TextEditingController();
+  late final sender = TextEditingController(text: scenario.owner['senderKana']);
+  DateTime? scheduled;
+  bool fromHistory = false;
   _Step step = _Step.history;
   bool reversing = false;
   Json? bank, branch, recipient;
@@ -28,13 +31,15 @@ class _TransferPageState extends State<TransferPage> {
   String? error;
   bool accepted = false, waiting = false;
   int get value => int.tryParse(amount.text) ?? 0;
-  bool get valid => value > 0 && value <= scenario.balance;
+  bool get valid =>
+      value > 0 && value <= scenario.balance && sender.text.trim().isNotEmpty;
 
   @override
   void dispose() {
     lookup.dispose();
     number.dispose();
     amount.dispose();
+    sender.dispose();
     super.dispose();
   }
 
@@ -53,6 +58,9 @@ class _TransferPageState extends State<TransferPage> {
         number.clear();
         clearName();
         type = 'ordinary';
+        fromHistory = false;
+        scheduled = null;
+        sender.text = scenario.owner['senderKana'];
       }
       reversing = to.index < step.index;
       step = to;
@@ -68,13 +76,60 @@ class _TransferPageState extends State<TransferPage> {
       case _Step.branches:
         go(_Step.banks);
       case _Step.account:
-        go(_Step.branches);
+        go(fromHistory ? _Step.history : _Step.branches);
       case _Step.confirmName:
         clearName();
         go(_Step.account);
       case _Step.amount:
         go(_Step.account);
     }
+  }
+
+  void useRecent(Json item) {
+    fromHistory = true;
+    bank = scenario.bank(item['bankId']);
+    branch = scenario.branch(item);
+    number.text = item['accountNumber'];
+    type = item['accountType'];
+    go(_Step.account);
+  }
+
+  void help() {
+    final p = scenario.target;
+    showGuide(
+      context,
+      '振り込みの練習',
+      "${scenario.bank(p['bankId'])['name']}\n${scenario.branch(p)['name']}（${p['branchCode']}）\n${accountKind(p['accountType'])}　${p['accountNumber']}\n${p['nameKana']} 様\n${yen(scenario.exercise['suggestedYen'])}円\n\n口座番号を入力し、「受取人名確認」を押してください。名前を確認したら「次へ」を押して金額の入力に進みます。実際の送金はありません。",
+    );
+  }
+
+  void shortcut(String title) {
+    if (title == '振込明細') {
+      Navigator.push(
+        context,
+        MaterialPageRoute<void>(builder: (_) => const StatementPage()),
+      );
+      return;
+    }
+    showGuide(context, title, switch (title) {
+      '振込限度額' => '練習では、普通預金残高（${yen(scenario.balance)}円）の範囲内で金額を入力できます。',
+      '予約取消' => '予約中の振り込みはありません。',
+      _ => 'デモ設定の「振込先と練習内容」で「履歴に表示」を解除して保存してください。',
+    });
+  }
+
+  Future<void> chooseDay() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final first = DateTime.parse(scenario.statement['to']);
+    final date = await showDatePicker(
+      context: context,
+      initialDate: scheduled ?? first,
+      firstDate: first,
+      lastDate: DateTime(9999, 12, 31),
+      currentDate: first,
+      helpText: '振込指定日',
+    );
+    if (date != null && mounted) setState(() => scheduled = date);
   }
 
   void findName() {
@@ -198,7 +253,7 @@ class _TransferPageState extends State<TransferPage> {
       child: AbsorbPointer(
         absorbing: waiting,
         child: Scaffold(
-          appBar: flowBar(context),
+          appBar: flowBar(context, help: help),
           body: SafeArea(
             top: false,
             child: Stack(
@@ -357,7 +412,7 @@ class _TransferPageState extends State<TransferPage> {
                   ])
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => outside(context),
+                        onTap: () => shortcut(item.$2),
                         child: Column(
                           children: [
                             Icon(item.$1, size: 27, color: navy),
@@ -375,7 +430,7 @@ class _TransferPageState extends State<TransferPage> {
               ),
             ),
             const SizedBox(height: 14),
-            notice('デモ用の振り込みです。実際の送金はありません。'),
+            notice('練習では振込手数料はかかりません。実際の送金はありません。'),
           ],
         ),
       ),
@@ -390,11 +445,14 @@ class _TransferPageState extends State<TransferPage> {
           child: Text('履歴', style: jp(14, weight: 600, color: blue)),
         ),
       ),
+      if (scenario.recent.isEmpty)
+        const Padding(padding: EdgeInsets.all(28), child: Text('振込履歴はありません')),
       for (final id in scenario.recent) recent(scenario.recipient(id)),
     ],
   );
 
   Widget recent(Json item) => ListTile(
+    key: Key('history-${item["id"]}'),
     contentPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
     title: Text(item['nameKana'], style: jp(15, weight: 650)),
     subtitle: Text(
@@ -402,7 +460,7 @@ class _TransferPageState extends State<TransferPage> {
       style: jp(14),
     ),
     trailing: const Icon(CupertinoIcons.chevron_right, size: 14),
-    onTap: () => outside(context),
+    onTap: () => useRecent(item),
   );
 
   Widget notice(String text) => Container(
@@ -611,7 +669,12 @@ class _TransferPageState extends State<TransferPage> {
           if (showBranch) pair('支店名', branch!['name']),
           if (full) ...[
             pair('預金科目・口座番号', '${accountKind(type)}　${number.text}'),
-            pair('受取人名', "${recipient!['nameKana']} 様"),
+            pair(
+              '受取人名',
+              step == _Step.confirmName
+                  ? recipient!['nameKana']
+                  : "${recipient!['nameKana']} 様",
+            ),
           ],
         ],
       ),
@@ -663,6 +726,7 @@ class _TransferPageState extends State<TransferPage> {
                   child: TextField(
                     key: const Key('account-number'),
                     controller: number,
+                    scrollPadding: const EdgeInsets.only(bottom: 100),
                     style: jp(17),
                     decoration: const InputDecoration(
                       isDense: true,
@@ -676,7 +740,6 @@ class _TransferPageState extends State<TransferPage> {
                     autocorrect: false,
                     inputFormatters: [
                       japaneseDigits,
-                      FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(7),
                     ],
                     onChanged: (_) => setState(clearName),
@@ -738,7 +801,6 @@ class _TransferPageState extends State<TransferPage> {
               style: jp(21),
               inputFormatters: [
                 japaneseDigits,
-                FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(9),
               ],
               onChanged: (_) => setState(() {}),
@@ -769,13 +831,32 @@ class _TransferPageState extends State<TransferPage> {
             const SizedBox(height: 23),
             Text('振込指定日', style: jp(13, color: muted)),
             const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(scenario.exercise['dateLabel'], style: jp(15)),
-                ),
-                const Icon(CupertinoIcons.chevron_down, size: 14, color: muted),
-              ],
+            InkWell(
+              key: const Key('select-day'),
+              onTap: chooseDay,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      scheduled == null
+                          ? scenario.exercise['dateLabel']
+                          : "${scheduled!.year}年${scheduled!.month}月${scheduled!.day}日",
+                      style: jp(15),
+                    ),
+                  ),
+                  if (scheduled != null)
+                    IconButton(
+                      tooltip: '指定日を戻す',
+                      onPressed: () => setState(() => scheduled = null),
+                      icon: const Icon(Icons.close, size: 16),
+                    ),
+                  const Icon(
+                    CupertinoIcons.chevron_down,
+                    size: 14,
+                    color: muted,
+                  ),
+                ],
+              ),
             ),
             const Divider(),
             Text(
@@ -785,8 +866,22 @@ class _TransferPageState extends State<TransferPage> {
             const SizedBox(height: 23),
             Text('振込人名', style: jp(13, color: muted)),
             const SizedBox(height: 10),
-            Text(scenario.owner['senderKana'], style: jp(15)),
-            const Divider(color: blue),
+            TextField(
+              key: const Key('transfer-sender'),
+              controller: sender,
+              style: jp(15),
+              textInputAction: TextInputAction.done,
+              maxLength: 40,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                isDense: true,
+                counterText: '',
+                errorText: sender.text.trim().isEmpty ? '振込人名を入力してください' : null,
+                enabledBorder: const UnderlineInputBorder(
+                  borderSide: BorderSide(color: blue),
+                ),
+              ),
+            ),
           ],
         ),
       ),

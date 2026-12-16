@@ -412,37 +412,39 @@ class _Grid extends StatelessWidget {
     Navigator.push(
       context,
       PageRouteBuilder<void>(
-        transitionDuration: motion(context, 480),
-        reverseTransitionDuration: motion(context, 235),
+        transitionDuration: motion(context, 820),
+        reverseTransitionDuration: motion(context, 470),
         pageBuilder: (_, _, _) =>
             i == 0 ? const TransferPage() : const StatementPage(),
         transitionsBuilder: (context, animation, _, child) {
-          if (animation.status == AnimationStatus.reverse) {
-            return FadeTransition(opacity: animation, child: child);
-          }
           final t = animation.value;
           if (t >= 1) return child;
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Opacity(
-                opacity: const Interval(
-                  .45,
-                  1,
-                  curve: Curves.easeOutCubic,
-                ).transform(t),
-                child: child,
-              ),
-              IgnorePointer(
-                child: Opacity(
-                  opacity: 1 - const Interval(.67, 1).transform(t),
-                  child: ColoredBox(
-                    color: Colors.white.withValues(alpha: .75),
+          final closing = animation.status == AnimationStatus.reverse;
+          final veil = closing ? const Interval(0, .5).transform(t) : 1.0;
+          final body = Interval(
+            closing ? .65 : .72,
+            1,
+            curve: Curves.easeOutCubic,
+          ).transform(t);
+          final frame = closing ? 0.0 : const Interval(.1, .3).transform(t);
+          return AbsorbPointer(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(color: Colors.white.withValues(alpha: .7 * veil)),
+                if (frame > 0)
+                  Opacity(
+                    opacity: frame,
+                    child: Scaffold(appBar: flowBar(context)),
+                  ),
+                if (body > 0) Opacity(opacity: body, child: child),
+                if (t > .07)
+                  Opacity(
+                    opacity: (1 - body) * veil,
                     child: const Center(child: Dots()),
                   ),
-                ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
@@ -538,6 +540,7 @@ class _Catalog extends StatelessWidget {
       _title('すべて'),
       Expanded(
         child: ListView(
+          key: const Key('catalog-scroll'),
           padding: EdgeInsets.zero,
           children: [
             for (final group in const {
@@ -596,6 +599,31 @@ Widget _pair(String name, String value) => Padding(
 
 class _Account extends StatelessWidget {
   const _Account(this.data);
+  void openItem(BuildContext context, String label) {
+    if (label == 'ライセンス情報') {
+      showLicensePage(
+        context: context,
+        applicationName: data.launcher['displayName'],
+        applicationVersion: data.home['versionLabel'],
+      );
+      return;
+    }
+    final text = switch (label) {
+      '利用規約' => '研修専用のアプリです。架空の情報だけを入力してください。実際の口座への接続や送金は行いません。',
+      'よくあるご質問' =>
+        '画面上部の「デモ・送金されません」を長押しすると設定を変更できます。振り込み画面の「？」で練習する振込先を確認できます。',
+      'お問い合わせ' => '設定や練習内容については研修担当者にお問い合わせください。',
+      'ログインパターン再登録' => '練習用のパターンは保存されません。次回も自由に描けます。',
+      'バージョン' => data.home['versionLabel'] as String,
+      _ => null,
+    };
+    if (text != null) {
+      showGuide(context, label, text);
+    } else {
+      outside(context);
+    }
+  }
+
   final Scenario data;
   @override
   Widget build(BuildContext context) {
@@ -608,6 +636,7 @@ class _Account extends StatelessWidget {
           child: ColoredBox(
             color: panel,
             child: ListView(
+              key: const Key('account-scroll'),
               padding: EdgeInsets.zero,
               children: [
                 Padding(
@@ -771,7 +800,7 @@ class _Account extends StatelessWidget {
                                 : null,
                             onTap: item.$2 == 'プライバシー設定'
                                 ? () => privacy.setHidden(!privacy.state)
-                                : () => outside(context),
+                                : () => openItem(context, item.$2),
                             trailing: item.$2 == 'プライバシー設定'
                                 ? CupertinoSwitch(
                                     key: const Key('hide-trace'),
@@ -779,7 +808,11 @@ class _Account extends StatelessWidget {
                                     onChanged: privacy.setHidden,
                                   )
                                 : item.$2 == 'バージョン'
-                                ? Text(data.home['versionLabel'])
+                                ? Text(
+                                    data.home['versionLabel'],
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  )
                                 : const Icon(
                                     CupertinoIcons.chevron_right,
                                     size: 15,

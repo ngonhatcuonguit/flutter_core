@@ -31,7 +31,7 @@ Nguồn `jp_bank.mp4` dài **144,83 giây**, dọc **384 × 848 px**, 3.760 khun
 | 02:17,3–02:22,5 | T7 | Biểu tượng tam giác cam, エラーが発生しました。, nội dung 取引制限エラー và nút 閉じる | Lỗi do kịch bản định sẵn. Không suy ra thiếu tiền, mất mạng hay trạng thái tài khoản thật |
 | 02:22,5–02:24,8 | T0 | Đóng bảng lỗi về lịch sử chuyển ban đầu | Xóa lệnh nháp. Số dư, sao kê và danh sách người nhận cũ giữ nguyên |
 
-## Điều hướng đề xuất
+## Điều hướng của bản 0.3.0
 
 ```mermaid
 flowchart TD
@@ -45,6 +45,7 @@ flowchart TD
   B0 --> S0["S0 · Mở sao kê"] --> S1["S1 · Sao kê"]
   S1 -->|Đóng| B0
   B0 --> T0["T0 · Lịch sử chuyển"]
+  T0 -->|Chọn người nhận cũ| T3
   T0 --> T1["T1 · Ngân hàng"] --> T2["T2 · Chi nhánh"]
   T2 --> T3["T3 · Tài khoản nhận"]
   T3 -->|Tra tên| T4["T4 · Xác nhận tên"]
@@ -54,7 +55,7 @@ flowchart TD
   T7 -->|Đóng| T0
 ```
 
-## Những hành vi cần chốt ngoài phần nhìn thấy
+## Hành vi bổ sung ngoài phần nhìn thấy
 
 Đây là lựa chọn thiết kế cho bản đầu. Các thao tác chưa xuất hiện trong video không được coi là quy tắc nghiệp vụ của ngân hàng.
 
@@ -71,19 +72,19 @@ flowchart TD
 - Thanh dưới lần lượt là ホーム, すべて, 支払う, 預金革命, アカウント. Bản đầu hoạt động ở mục 1, 2, 5. Các mục còn lại và tiện ích không có đường đi trong video hiện thông báo ngắn `デモ対象外`. Không mở web, ứng dụng thật hoặc yêu cầu quyền.
 - Hai lối vào sao kê và chuyển khoản trên B2 trỏ cùng màn với B0. Đóng trả về tab đã gọi và giữ vị trí cuộn. B1 có nút đăng xuất về H0, công tắc ẩn nét vẽ cho lượt sau trong cùng phiên. Nút mắt B0 chỉ đổi hiển thị số dư tại B0. Biểu tượng sao chép không ghi số tài khoản ra clipboard.
 - B2 chia nhóm 取引, 資産運用, ローン, おトク情報, その他, 関連アプリ. Chỉ cần tái tạo trạng thái hiển thị và cuộn của các nhóm ngoài luồng.
-- S1 dùng thứ tự mới trước, bộ lọc và ghi chú hiển thị sẵn. Thay đổi kỳ, thứ tự hoặc nội dung memo trực tiếp tại S1 là phần mở rộng nếu sale cần. C0 có thể đổi kỳ và dữ liệu trước buổi. Số dư sau từng dòng luôn tính theo trình tự phát sinh dù xem theo chiều ngược.
+- S0 hiển thị khung chờ riêng có nút đóng và trợ giúp. S1 hiện giao dịch mới nhất trước. **表示順** đảo thứ tự, **期間選択** chọn khoảng ngày trong kỳ và **全期間** xóa bộ lọc. Số dư sau mỗi dòng được tính trước khi lọc hoặc đảo thứ tự. **メモ** mở chi tiết. Người hướng dẫn sửa ghi chú trong C0.
 
 ### T0–T7 và trường hợp biên
 
 | Tình huống | Kết quả xác định |
 |---|---|
-| Chọn T0 → người cũ | Có thể xem tóm tắt người cũ, quay lại T0. Đường thao tác chính đi qua 新しい振込先 |
-| Tìm ngân hàng hoặc chi nhánh | Lọc local theo tên, bí danh hoặc mã. Chuyển `０１２` thành `012`, giữ số 0 đầu. Từ khóa trống ở T1 hiện đủ 9 ô, ở T2 chưa gợi ý. Không có dòng thì hiện hướng dẫn thử mã mẫu |
+| Chọn T0 → người cũ | Đi thẳng tới T3 với thông tin đã điền, vẫn cần xác nhận tên. Nút 戻る ở T3 quay lại T0. Đường thao tác chính đi qua 新しい振込先 |
+| Tìm ngân hàng hoặc chi nhánh | Lọc local theo tên, bí danh hoặc mã. Chuyển `０１２` thành `012`, giữ số 0 đầu. Từ khóa trống ở T1 hiện đủ 9 ô, ở T2 chưa gợi ý. Không khớp thì hiện 該当なし. Chạm ? để xem thông tin người nhận của bài tập |
 | Chuyển ngân hàng, chi nhánh, loại hoặc sửa số sau khi tra tên | Xóa mọi lựa chọn phụ thuộc, tên đã xác nhận và số tiền nháp. Không được đi tiếp với tên cũ kể cả khi gõ lại số trước |
 | Nút tra tên sáng nhưng số chưa đủ | Khi bấm, giải thích yêu cầu 7 số của bài tập. Đủ số nhưng không có trong kịch bản thì hiện `デモデータにありません` ngay tại form. Không tự tạo tên |
 | T4 → 戻る / 次へ | Quay lại giữ số, bỏ xác nhận. Đồng ý trả kết quả về đúng T3, khóa tên chỉ đọc, cho phép 次へ. Không tạo bản sao T3 trên ngăn xếp |
 | T5 nhập trống, 0, âm, lẻ, quá số dư hoặc sai định dạng | Chặn đi tiếp, chỉ rõ lỗi. Hợp lệ khi tiền nguyên dương, không quá số dư, ngày và tên gửi có giá trị. Điều kiện này phục vụ diễn tập. Không suy diễn biểu phí |
-| Đổi ngày hay tên gửi tại T5 | Chỉ dùng lựa chọn từ C0 trong bản đầu. Nếu cần nhập trong buổi thì bổ sung sau khi có clip hành vi |
+| Đổi ngày hay tên gửi tại T5 | Dùng giá trị trong C0 khi bắt đầu. Chạm ngày để chọn lịch hoặc sửa tên trực tiếp. Thay đổi này chỉ dùng cho lượt hiện tại |
 | T6 → T7 | Khóa nút, xóa nháp, quay về một T0 duy nhất rồi trình bày bảng lỗi một lần. Bấm đóng hoặc Back hạ bảng, không khôi phục T5. Chạm nền không xác nhận gì |
 | Back, vuốt lùi, × | Ưu tiên đóng bàn phím. Sau đó Back đi một bước, × đóng toàn bộ luồng về tab đã gọi. Khi đang chờ phải hủy tác vụ trễ nếu route đã đóng. Đi khỏi luồng xóa nháp |
 | Mở lại sau khi hệ điều hành kết thúc tiến trình | Về H0 và khôi phục cấu hình đã lưu. Không tự tiếp tục lệnh chuyển, không tự xác nhận. Đang chạy nền rồi quay lại thì duy trì màn hiện tại nếu phiên còn sống |

@@ -70,6 +70,8 @@ class _LauncherState extends State<Launcher> {
   Future<void> openApp(BuildContext source) async {
     if (opening) return;
     opening = true;
+    // Keep transient Home notifications out of the next practice screen.
+    ScaffoldMessenger.of(context).clearSnackBars();
     final origin = searching ? resultOrigin : homeOrigin;
     final box =
         (origin.currentContext ?? source).findRenderObject() as RenderBox;

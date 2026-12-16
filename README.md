@@ -1,8 +1,8 @@
 # 振込デモ · Hướng dẫn chuyển khoản bằng tiếng Nhật
 
-Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.2.0+2** chạy một kịch bản huấn luyện trên máy. Mỗi màn có nhãn **デモ・送金されません** (mô phỏng, không chuyển tiền). Dữ liệu đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
+Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.3.0+3** chạy một kịch bản huấn luyện trên máy. Mỗi màn có nhãn **デモ・送金されません** (mô phỏng, không chuyển tiền). Dữ liệu đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
 
-[21 ảnh giao diện Flutter](docs/jp-bank-demo/previews/README.md) · [Đặc tả và kế hoạch](docs/jp-bank-demo/README.md) · [Đối chiếu video cục bộ](docs/jp-bank-demo/doi-chieu.html) · [Phân phối cho nhân viên](docs/jp-bank-demo/05-phan-phoi.md)
+[29 ảnh giao diện Flutter](docs/jp-bank-demo/previews/README.md) · [Đặc tả và kế hoạch](docs/jp-bank-demo/README.md) · [Đối chiếu video cục bộ](docs/jp-bank-demo/doi-chieu.html) · [Phân phối cho nhân viên](docs/jp-bank-demo/05-phan-phoi.md)
 
 ## Thử nhanh với bộ dữ liệu mặc định
 
@@ -12,7 +12,14 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.2
 4. Từ **ホーム** mở **振り込み** → **新しい振込先** → **さくらデモ銀行** (ô giữa). Gõ `012`, chọn **あおば支店 (012)**, giữ loại **普通**, nhập `0000123`. Chọn **受取人名確認**, bấm **次へ** qua hai bước kiểm tra người nhận.
 5. Nhập `100`, đóng bàn phím bằng **完了** nếu hiện, bấm **確認へ進む**. Ứng dụng hiện thông báo hạn chế giao dịch như cuối video. Bấm **閉じる** để xem lại lịch sử, số dư và sao kê không đổi.
 
-## Những thay đổi trong bản 0.2.0
+## Điểm mới trong bản 0.3.0
+
+- **Cấu hình tiếng Nhật** có năm nhóm. Bấm vào một giao dịch, người nhận hoặc ngân hàng để sửa. **反映** đưa thay đổi về bản nháp, **プレビュー** để kiểm tra số dư và **保存して開始** để lưu vào máy. Xem [hướng dẫn từng nhóm](docs/jp-bank-demo/02-du-lieu-local.md).
+- **Sao kê** có khung chờ riêng và kỳ xem ghim khi cuộn. Chọn **期間選択** để lọc ngày, **全期間** để bỏ lọc, **表示順** để đảo thứ tự hoặc **メモ** để đọc ghi chú.
+- **Chuyển khoản** cho phép chọn người cũ, chạm **?** để đọc hướng dẫn và thử sửa ngày, tên người gửi trong lượt. Dữ liệu vừa nhập trong lượt sẽ bị xóa khi kết thúc. Kết quả vẫn là tình huống hạn chế giao dịch.
+- **Bàn phím Nhật** hỗ trợ nhập kanji, hiragana, katakana, khoảng trắng tiếng Nhật và số toàn chiều rộng. Có thể gõ `２０２６年１２月１４日 ９時０５分`, `１，２３４円` hoặc `０．４％` trong các ô tương ứng của cấu hình.
+
+## Lưu ý khi sử dụng
 
 - **Home và tìm kiếm.** Vuốt xuống từ giữa màn hình hoặc bấm 検索. Kết quả thay đổi khi nhập, hỗ trợ hiragana, katakana và chữ số toàn chiều rộng. Ô tìm kiếm chỉ lọc ứng dụng luyện tập. Chạm biểu tượng sẽ mở trang từ vị trí đã chạm. [Thao tác tham khảo trên iOS 27](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27).
 - **Trên điện thoại.** Thanh trạng thái và bàn phím do hệ điều hành hiển thị. Trên iPhone, dùng bộ gõ Nhật đã chọn trên máy. Không vẽ thêm đồng hồ, trạng thái sóng, bàn phím hoặc nút AssistiveTouch. iOS chọn font hệ thống qua Cupertino. Bố cục tính theo vùng an toàn và cỡ chữ mà thiết bị cung cấp. [Cách đổi bàn phím](https://support.apple.com/ja-jp/guide/iphone/iph73b71eb/27/ios/27) và [cài đặt hiển thị](https://support.apple.com/ja-jp/guide/iphone/iphd6804774e/27/ios/27).
@@ -27,7 +34,7 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.2
 - Ví dụ, đổi số dư từ `371` sang `871`, chọn **保存して開始** (Lưu và bắt đầu), mở lại app. Số dư đầu kỳ tự đổi từ 16 thành 516 để khớp ba dòng tiền. Nếu số dư đầu kỳ bị âm, chỉnh lại tiền vào, tiền ra hoặc phí. Đóng hẳn app và mở lại để thử độ bền trên máy thật.
 - **Khôi phục dữ liệu mẫu** yêu cầu xác nhận và thay cấu hình bằng [bản mặc định](assets/demo/scenario.v1.json). Khi chưa lưu, chọn quay lại rồi **Bỏ thay đổi** để giữ bản cũ.
 - Một file JSON trên mỗi thiết bị qua kênh `training/scenario`. Android dùng AtomicFile trong noBackupFilesDir, iOS dùng Application Support và loại file khỏi backup. Gỡ app có thể mất dữ liệu. Git đồng bộ mã và bộ mẫu, mỗi điện thoại giữ phần chỉnh riêng.
-- Bản thử có chín ô ngân hàng, ba dòng sao kê, một người nhận cũ và một người nhận của bài tập. Chỉ thông tin khớp dữ liệu mẫu mới tra được. Các tiện ích ngoài bài tập chủ yếu là minh họa. Chưa có trình thêm/xóa dòng sao kê hoặc nhiều kịch bản.
+- Bản mẫu có chín ô ngân hàng, ba dòng sao kê và hai người nhận. Bạn có thể thay đổi danh mục và danh sách trên từng thiết bị. Mỗi máy có một cấu hình hoạt động. Các tiện ích ngoài luồng video chủ yếu là minh họa.
 
 ## Đồng bộ hai MacBook
 

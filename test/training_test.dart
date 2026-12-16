@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:jp_bank_training/features/editor/inputs.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart' show CupertinoSwitch;
@@ -15,10 +17,12 @@ final sample = Scenario.decode(
 
 class TestStore extends ScenarioStore {
   Scenario current = sample;
+  bool fail = false;
   @override
   Future<Scenario> load() async => current;
   @override
   Future<void> save(Scenario data) async {
+    if (fail) throw StateError('Unable to write');
     current = Scenario.decode(data.encode());
   }
 }
@@ -118,6 +122,17 @@ void main() {
     expect(sample.matches('銀行'), isTrue);
     expect(sample.matches('ギンコウ'), isTrue);
     expect(sample.matches('フリコミ'), isTrue);
+    expect(sample.matches('ｷﾞﾝｺｳ'), isTrue);
+    expect(normalize('ｻﾝﾌﾟﾙ'), normalize('さんぷる'));
+    expect(
+      japaneseDigits
+          .formatEditUpdate(
+            TextEditingValue.empty,
+            const TextEditingValue(text: '1.5'),
+          )
+          .text,
+      isEmpty,
+    );
     expect(sample.matches('JP'), isTrue);
     expect(sample.matches(' '), isFalse);
     expect(sample.matches('calendar'), isFalse);
@@ -456,4 +471,374 @@ void main() {
       expect(store.current.balance, 371);
     },
   );
+
+  test('Japanese calendar, money, rates, and kana search are lossless', () {
+    expect(
+      calendarValue('２０２６年１２月１４日　１８時４５分０１秒', withTime: true),
+      '2026-12-14T18:45:01+09:00',
+    );
+    expect(calendarValue('２０２６／２／２９', withTime: false), isNull);
+    expect(
+      calendarValue('2024/2/29 09:05', withTime: true),
+      '2024-02-29T09:05:00+09:00',
+    );
+    expect(calendarValue('2026/12/1　25時00分', withTime: true), isNull);
+    expect(splitAliases('銀行、ぎんこう，ギンコウ\n銀行'), ['銀行', 'ぎんこう', 'ギンコウ']);
+    expect(japaneseInteger('１，２３４円'), 1234);
+    expect(japaneseInteger('４，５'), isNull);
+    expect(japaneseInteger('０．１'), isNull);
+    expect(percentBps('０．４０％'), 40);
+    expect(percentBps('100.01'), isNull);
+    expect(sample.matches('ギンコウ'), isTrue);
+    final ja =
+        jsonDecode(File('assets/l10n/ja.json').readAsStringSync()) as Json;
+    final vi =
+        jsonDecode(File('assets/l10n/vi.json').readAsStringSync()) as Json;
+    expect(ja.keys.toSet(), vi.keys.toSet());
+  });
+
+  test(
+    'validates references, duplicate recipients, memo, and history limits',
+    () {
+      for (final corrupt in <void Function(Json)>[
+        (d) => d['banks'][0]['branches'][0]['code'] = '098',
+        (d) => d['recipients'][0]['id'] = 'r2',
+        (d) => d['recipients'][0]['accountType'] = 'unsupported',
+        (d) => d['statement']['entries'][0]['memo'] = 9,
+        (d) => d['recentIds'] = ['r1', 'r1'],
+        (d) => d['home']['domesticRateBps'] = 10001,
+        (d) => d['exercise']['recipientId'] = 'missing',
+      ]) {
+        final draft = sample.draft();
+        corrupt(draft);
+        expect(() => Scenario.decode(jsonEncode(draft)), throwsFormatException);
+      }
+    },
+  );
+
+  Future<void> settings(
+    WidgetTester tester,
+    TestStore store, {
+    Size size = const Size(390, 844),
+  }) async {
+    await mount(tester, store, size);
+    await tester.longPress(byKey('demo-badge'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> fill(WidgetTester tester, String field, String text) async {
+    await tester.ensureVisible(byKey(field));
+    await tester.pumpAndSettle();
+    await tester.enterText(byKey(field), text);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'IME composition, aliases, percentage and JST survive preview, save and restart',
+    (tester) async {
+      final store = TestStore();
+      await settings(tester, store);
+      await tester.showKeyboard(byKey('displayName'));
+      const composing = TextEditingValue(
+        text: 'けんしゅう',
+        selection: TextSelection.collapsed(offset: 5),
+        composing: TextRange(start: 0, end: 5),
+      );
+      tester.testTextInput.updateEditingValue(composing);
+      await tester.pump();
+      expect(
+        tester.widget<TextFormField>(byKey('displayName')).controller!.value,
+        composing,
+      );
+      await fill(tester, 'displayName', '研修　花子');
+      await fill(tester, 'accountNumber', '００００９８７');
+      await fill(tester, 'lastLogin', '２０２６年１２月１４日　８時０７分０５秒');
+      await press(tester, byKey('edit-home'));
+      await fill(tester, 'launcher-title', '研修アプリ');
+      await fill(tester, 'aliases', 'まなび、練習，学び');
+      await fill(tester, 'banner', '銀行の練習\nはじめましょう');
+      await fill(tester, 'domesticRateBps', '０．３５％');
+      await fill(tester, 'points', '１，０２３');
+      await press(tester, byKey('preview-settings'));
+      await preview(tester, '29-preview');
+      expect(store.current.encode(), sample.encode());
+      expect(byKey('preview-balance'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await press(tester, byKey('save-settings'));
+      expect(store.current.owner['accountNumber'], '0000987');
+      expect(store.current.owner['lastLogin'], '2026-12-14T08:07:05+09:00');
+      expect(store.current.home['banner'], '銀行の練習\nはじめましょう');
+      expect(store.current.home['domesticRateBps'], 35);
+      expect(store.current.home['points'], 1023);
+      expect(store.current.matches('マナビ'), isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await mount(tester, store, const Size(390, 844));
+      expect(find.text('研修アプリ'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'transactions can be added, moved, cancelled, deleted and read in the statement',
+    (tester) async {
+      final store = TestStore();
+      await settings(tester, store);
+      await press(tester, byKey('lock-opening'));
+      await press(tester, byKey('edit-statement'));
+      await press(tester, byKey('add-entry'));
+      await fill(tester, 'record-at', '２０２６年１２月１２日 １０時００分');
+      await fill(tester, 'record-label', '練習の支払い');
+      await fill(tester, 'record-amountYen', '２１円');
+      await fill(tester, 'record-memo', '説明用のメモ');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      await preview(tester, '26-entry');
+      await press(tester, byKey('apply-record'));
+      await press(tester, byKey('entry-3'));
+      await fill(tester, 'record-label', '取消される内容');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await press(tester, find.text('変更を破棄'));
+      expect(find.text('練習の支払い'), findsOneWidget);
+      await press(tester, byKey('entry-menu-2'));
+      await press(tester, find.text('同じ日時の明細と入れ替え'));
+      await press(tester, byKey('add-entry'));
+      await fill(tester, 'record-label', '削除対象');
+      await press(tester, byKey('apply-record'));
+      await press(tester, byKey('entry-menu-4'));
+      await press(tester, find.text('削除'));
+      await press(tester, find.text('削除'));
+      await press(tester, byKey('save-settings'));
+      expect(store.current.ledger.length, 4);
+      expect(store.current.ledger[1].fields['kind'], 'fee');
+      expect(store.current.balance, 350);
+      await launch(tester);
+      await skip(tester);
+      await press(tester, byKey('home-2'));
+      expect(find.text('説明用のメモ'), findsOneWidget);
+      await press(tester, find.text('メモ').first);
+      expect(find.textContaining('残高：350円\n\nメモ'), findsOneWidget);
+      await press(tester, find.text('閉じる'));
+      await press(tester, find.text('表示順'));
+      expect(
+        tester.getTopLeft(find.text('振込手数料')).dy,
+        lessThan(tester.getTopLeft(find.text('練習の支払い')).dy),
+      );
+      await press(tester, find.text('期間選択'));
+      expect(find.byType(DateRangePickerDialog), findsOneWidget);
+      await press(tester, find.text('表示'));
+      expect(find.text('全期間'), findsOneWidget);
+      await press(tester, find.text('全期間'));
+      expect(find.text('全期間'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'bank and recipient drafts keep references in sync and history can be reused',
+    (tester) async {
+      final store = TestStore();
+      await settings(tester, store);
+      await press(tester, byKey('edit-banks'));
+      await press(tester, byKey('directory-0'));
+      await fill(tester, 'branch-code-0', '００９');
+      await press(tester, byKey('apply-record'));
+      await press(tester, byKey('directory-4'));
+      await fill(tester, 'record-name', 'さくら研修銀行');
+      await fill(tester, 'record-aliases', 'さくら、桜');
+      await fill(tester, 'branch-code-0', '０３４');
+      await press(tester, byKey('add-branch'));
+      await fill(tester, 'branch-name-1', '練習支店');
+      await fill(tester, 'branch-code-1', '０３５');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      await preview(tester, '27-bank');
+      await press(tester, byKey('apply-record'));
+      await press(tester, byKey('edit-recipients'));
+      await press(tester, byKey('person-1'));
+      await fill(tester, 'record-nameKana', 'サンプル　ユキ');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      await preview(tester, '28-recipient');
+      await press(tester, byKey('apply-record'));
+      await press(tester, byKey('recent-1'));
+      await press(tester, byKey('recent-up-1'));
+      await press(tester, byKey('add-person'));
+      await fill(tester, 'record-nameKana', '研修　アキ');
+      await fill(tester, 'record-accountNumber', '０００００４２');
+      await press(tester, byKey('apply-record'));
+      await fill(tester, 'suggestedYen', '１５０');
+      await press(tester, byKey('save-settings'));
+      final s = store.current;
+      expect(s.owner['branchCode'], '009');
+      expect(s.recipients.last['branchCode'], '009');
+      expect(s.target['branchCode'], '034');
+      expect(s.bank('b5')['branches'], hasLength(2));
+      expect(s.bank('b5')['branches'][0].containsKey('oldCode'), isFalse);
+      expect(s.recent, ['r2', 'r1']);
+      await launch(tester);
+      await skip(tester);
+      await press(tester, byKey('home-0'));
+      await press(tester, byKey('flow-help'));
+      expect(find.textContaining('150円'), findsOneWidget);
+      await press(tester, find.text('閉じる'));
+      await press(tester, byKey('history-r2'));
+      expect(
+        tester.widget<TextField>(byKey('account-number')).controller!.text,
+        '0000123',
+      );
+      await press(tester, find.text('受取人名確認'));
+      expect(find.text('サンプル　ユキ'), findsOneWidget);
+      await press(tester, find.text('次へ'));
+      await press(tester, find.text('次へ'));
+      expect(find.text('サンプル　ユキ 様'), findsOneWidget);
+      await fill(tester, 'transfer-sender', 'カナ　メイ');
+      await press(tester, byKey('select-day'));
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await press(tester, find.text('戻る'));
+      await press(tester, find.text('戻る'));
+      expect(byKey('history-r2'), findsOneWidget);
+      expect(store.current.owner['senderKana'], sample.owner['senderKana']);
+    },
+  );
+
+  testWidgets(
+    'account, services and statement keep navigation visible when scrolled',
+    (tester) async {
+      await mount(tester, TestStore(), const Size(390, 844));
+      await launch(tester);
+      await skip(tester);
+      for (final tab in [4, 1]) {
+        await press(tester, byKey('tab-$tab'));
+        final account = tab == 4;
+        await tester.drag(
+          byKey(account ? 'account-scroll' : 'catalog-scroll'),
+          const Offset(0, -820),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(account ? 'バージョン' : '関連アプリ'), findsOneWidget);
+        await preview(
+          tester,
+          account ? '22-account-scroll' : '23-services-scroll',
+        );
+      }
+      await press(tester, byKey('tab-0'));
+      await tester.tap(byKey('home-2'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 360));
+      expect(byKey('close-flow'), findsOneWidget);
+      expect(find.text('普通預金取引明細照会'), findsNothing);
+      await preview(tester, '24-opening', settle: false);
+      await tester.pumpAndSettle();
+      await tester.drag(byKey('statement-scroll'), const Offset(0, -220));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text('表示順')).dy, lessThan(180));
+      await preview(tester, '25-statement-scroll');
+      await press(tester, byKey('close-flow'));
+      expect(byKey('home-2'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'invalid collapsed field reopens and a failed write preserves the draft',
+    (tester) async {
+      final store = TestStore();
+      await settings(tester, store);
+      await press(tester, byKey('edit-home'));
+      await fill(tester, 'domesticRateBps', '１００．０１');
+      await press(tester, find.text('ホーム画面'));
+      expect(byKey('domesticRateBps'), findsNothing);
+      await press(tester, byKey('save-settings'));
+      expect(byKey('domesticRateBps').hitTestable(), findsOneWidget);
+      await fill(tester, 'domesticRateBps', '０．７５');
+      store.fail = true;
+      await press(tester, byKey('save-settings'));
+      expect(find.textContaining('保存できませんでした'), findsOneWidget);
+      expect(store.current.home['domesticRateBps'], 40);
+      store.fail = false;
+      await press(tester, byKey('save-settings'));
+      expect(store.current.home['domesticRateBps'], 75);
+      expect(byKey('launch-icon'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'small iPhone settings work with keyboard, large text and calendar',
+    (tester) async {
+      final platform = tester.platformDispatcher;
+      platform.textScaleFactorTestValue = 1.4;
+      addTearDown(platform.clearTextScaleFactorTestValue);
+      final store = TestStore();
+      await settings(tester, store, size: const Size(320, 568));
+      await fill(tester, 'balance', '８７１');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+      await tester.pumpAndSettle();
+      await press(tester, byKey('dismiss-keyboard'));
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      await press(tester, find.byTooltip('カレンダーから選択'));
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await press(tester, byKey('edit-recipients'));
+      await press(tester, byKey('person-0'));
+      await fill(tester, 'record-nameKana', 'カタカナ　研修');
+      await press(tester, byKey('apply-record'));
+      await press(tester, byKey('save-settings'));
+      expect(store.current.balance, 871);
+      expect(store.current.recipients.first['nameKana'], 'カタカナ　研修');
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'recipient selection, removal from history and restoring the bundled sample',
+    (tester) async {
+      final store = TestStore();
+      await settings(tester, store);
+      await press(tester, byKey('edit-recipients'));
+      await press(tester, byKey('target-r2'));
+      await press(tester, find.textContaining('デモショウテン  0000102').last);
+      await press(tester, find.byTooltip('削除'));
+      await press(tester, find.text('削除'));
+      await press(tester, byKey('recent-0'));
+      await fill(tester, 'errorTitle', '研修中のお知らせ');
+      await fill(tester, 'errorMessage', 'この練習では送金できません。');
+      await press(tester, byKey('save-settings'));
+      expect(store.current.target['id'], 'r1');
+      expect(store.current.recipients, hasLength(1));
+      expect(store.current.recent, isEmpty);
+      expect(store.current.exercise['errorTitle'], '研修中のお知らせ');
+      await tester.longPress(byKey('demo-badge'));
+      await tester.pumpAndSettle();
+      await press(tester, find.text('初期データに戻す'));
+      await press(tester, find.text('初期化'));
+      expect(store.current.encode(), sample.encode());
+    },
+  );
+
+  testWidgets('filter retains the prior transactions in running balances', (
+    tester,
+  ) async {
+    final store = TestStore();
+    final draft = sample.draft();
+    draft['statement']['from'] = '2026-12-01';
+    draft['statement']['entries'][2]['at'] = '2026-12-12T10:00:00+09:00';
+    store.current = Scenario.decode(jsonEncode(draft));
+    await mount(tester, store, const Size(390, 844));
+    await launch(tester);
+    await skip(tester);
+    await press(tester, byKey('home-2'));
+    await press(tester, find.text('期間選択'));
+    await press(tester, find.text('12').first);
+    await press(tester, find.text('13').first);
+    await press(tester, find.text('表示'));
+    expect(find.text('振込　デモ入金'), findsNothing);
+    expect(find.text('振込手数料'), findsOneWidget);
+    expect(find.textContaining('残高：371円'), findsOneWidget);
+    await press(tester, find.text('全期間'));
+    expect(find.text('振込　デモ入金'), findsOneWidget);
+  });
 }

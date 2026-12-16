@@ -2,18 +2,18 @@
 
 [Tổng quan](README.md) · [Luồng màn hình](01-luong-nghiep-vu.md) · [Phương pháp chấm giao diện](04-thiet-ke.md)
 
-## Kết quả của bản thử 0.2.0+2
+## Kết quả của bản thử 0.3.0+3
 
 | Hạng mục | Đã kiểm tra ngày 16/12/2026 | Việc tiếp theo |
 |---|---|---|
-| Mã nguồn | Flutter 3.35.7, định dạng Dart và phân tích tĩnh đạt, 16 bài kiểm thử đạt | Giữ cùng SDK trên Mac build iOS |
+| Mã nguồn | Flutter 3.35.7, định dạng Dart và phân tích tĩnh đạt, 26 bài kiểm thử đạt | Giữ cùng SDK trên Mac build iOS |
 | Bố cục | Thử mở trực tiếp và điều hướng chính trên 320 × 568, 360 × 780, 375 × 667, 390 × 844, 393 × 852 và 430 × 932. Các số đo tính theo kích thước logic | Thử máy thật có và không có Dynamic Island, bàn phím Nhật, phóng to chữ và Display Zoom |
-| Hành vi | Ở 390 × 844 kiểm tra tìm kiếm, vẽ thử, sửa cấu hình rồi dựng lại app với kho giả, nhập chữ số toàn chiều rộng và đóng bảng lỗi. Thử hủy, cỡ chữ 145% và giảm chuyển động trên 375 × 667. Kiểm tra bộ gõ đang ghép chữ, công tắc ẩn nét và chuyển ngôn ngữ cấu hình | Thử ghi file thật, buộc dừng, mở lại và cập nhật đè trên cả hai hệ |
-| Giao diện | [21 ảnh Flutter](previews/README.md), [24 mốc so sánh](doi-chieu.html) kiểm tra ngoại tuyến trên Chrome | Xin ảnh PNG gốc đã che dữ liệu và chấm theo [tiêu chí](04-thiet-ke.md) |
+| Hành vi | Ở 390 × 844 kiểm tra tìm kiếm, vẽ thử, sửa cấu hình rồi dựng lại app với kho giả, nhập chữ số toàn chiều rộng và đóng bảng lỗi. Thử hủy, cỡ chữ 145% và giảm chuyển động trên 375 × 667. Kiểm tra bộ gõ đang ghép chữ, công tắc ẩn nét và chuyển ngôn ngữ cấu hình. Thử chữ 140% ở 320 × 568 trong màn chỉnh. Kiểm tra thêm, sửa, xóa, lọc ngày, đồng bộ mã chi nhánh, chọn lại người nhận, khôi phục và lưu lại sau khi giả lập lỗi ghi | Thử ghi file thật, buộc dừng, mở lại và cập nhật đè trên cả hai hệ |
+| Giao diện | [29 ảnh Flutter](previews/README.md), [26 mốc so sánh](doi-chieu.html) kiểm tra ngoại tuyến trên Chrome | Xin ảnh PNG gốc đã che dữ liệu và chấm theo [tiêu chí](04-thiet-ke.md) |
 | Android | APK release ARM64 ký debug, chữ ký v2 hợp lệ, kiểm tra toàn bộ asset so với mã nguồn và không có quyền Internet | Chưa có máy kết nối qua ADB. Cài thử trên máy thật, cấu hình khóa phân phối riêng trước khi phát |
 | iOS | Kiểm tra cú pháp Swift, plist và danh sách target/scheme Runner | Chưa biên dịch, ký hay thử IPA. Làm theo [hướng dẫn MacBook thứ hai](../../README.md) |
 
-SHA-256 của tệp APK thử cục bộ `artifacts/jp-bank-demo-arm64.apk` là `8e9e9cff5c572d0445f5243106d8a5e498f53c39c51f22378693788d21ae0d2c`. Tệp APK nằm ngoài Git. Các bản build lại có thể có mã băm khác.
+SHA-256 của tệp APK thử cục bộ `artifacts/jp-bank-demo-arm64.apk` là `5f98b8991fcccbbd1310584c6c106af80c40658118b5b53b85076ae85b88e299`. Tệp APK nằm ngoài Git. Các bản build lại có thể có mã băm khác.
 
 ## Lộ trình đề xuất ban đầu
 
@@ -38,7 +38,7 @@ Một lập trình viên Flutter thực hiện tuần tự. Sale duyệt nội d
 
 ### Những việc cần ước lượng riêng nếu phát sinh
 
-Nhiều kịch bản cùng lúc, sao chép cấu hình giữa các máy, thao tác thực ở tất cả biểu tượng, chọn kỳ hoặc ghi chú trực tiếp, thêm bài tập thành công, tablet, giao diện tối, nhiều ngôn ngữ trình diễn hoặc phân phối diện rộng. Không đưa những việc này vào cam kết 15–22 ngày.
+Nhiều kịch bản cùng lúc, sao chép cấu hình giữa các máy, thao tác thực ở tất cả biểu tượng, sửa ghi chú trực tiếp ở sao kê, thêm bài tập thành công, tablet, giao diện tối, nhiều ngôn ngữ trình diễn hoặc phân phối diện rộng. Không đưa những việc này vào cam kết 15–22 ngày.
 
 ## Ma trận nghiệm thu bắt buộc
 
@@ -78,7 +78,7 @@ Nhiều kịch bản cùng lúc, sao chép cấu hình giữa các máy, thao t�
 
 | Build và ngày | Máy, OS, cỡ chữ | Kênh và ngày hết hạn nếu có | Các ca đạt / lỗi | Điểm giao diện | Người duyệt và việc còn lại |
 |---|---|---|---|---|---|
-| Android · chưa build | Chưa thử | APK | Chưa thử | Chưa chấm | Chưa duyệt |
+| Android · 0.3.0+3 · 16/12/2026 | Chưa thử | APK | Chưa thử | Chưa chấm | Chưa duyệt |
 | iOS · chưa build | Chưa thử | Ad Hoc dự kiến | Chưa thử | Chưa chấm | Chưa duyệt |
 
 Tạm dừng phát cho sale nếu còn cuộc gọi mạng do app tạo, sai tiền, mất dữ liệu đã báo lưu, dễ bị hiểu là app giao dịch thật hoặc chưa kiểm được trên máy đích. Nếu pilot không đạt, giữ bản ổn định, dùng mã build cao hơn để phát bản sửa tương thích dữ liệu. Không gỡ app khi chưa đánh giá ảnh hưởng đến cấu hình trên máy.

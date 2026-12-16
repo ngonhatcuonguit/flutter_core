@@ -111,7 +111,7 @@
       <figcaption id="status" role="status" class="status">Chưa chọn tệp · Có thể đọc trước các mốc</figcaption>
     </figure>
     <figure class="player">
-      <strong class="meta">Flutter · 0.2.0</strong>
+      <strong class="meta">Flutter · 0.3.0</strong>
       <a id="shot" class="media" target="_blank" rel="noopener">
         <img id="frame" alt="Ảnh giao diện mô phỏng">
       </a>
@@ -159,8 +159,10 @@
     [16.35,18,'B1','Thẻ tài khoản','アカウント · Thông tin chủ tài khoản','Kiểm tra thẻ thông tin, căn lề nhãn và giá trị, nhóm liên kết, mốc đăng nhập và nút đăng xuất. B0 và B1 dùng cùng dữ liệu nguồn.'],
     [19,23,'B1','Cuộn tài khoản','Cài đặt, hỗ trợ và phiên bản','Tiêu đề và thanh tab đứng yên khi nội dung cuộn. Kiểm tra cách ngăn các nhóm và khoảng cách dòng chữ phụ.'],
     [30.45,32,'B2','Tất cả tiện ích','すべて · Các nhóm chức năng','Lưới bốn cột và icon tròn trên từng nhãn. Khi cuộn tiếp có các nhóm vay, ưu đãi, mục khác và ứng dụng liên quan.'],
+    [35,39,'B2','Cuộn tiện ích','Các nhóm ở cuối danh sách','Kiểm tra các mục ローン, おトク情報, その他 và 関連アプリ khi thanh tab vẫn cố định.'],
     [41.05,45,'B0','Về Home','Chọn 取引明細 để xem sao kê','Mở từ hàng tiện ích đầu. Sau lớp chờ, thanh tab được thay bằng khung toàn màn có nút đóng và trợ giúp.'],
-    [45.85,48.25,'S1','Ba dòng sao kê','普通預金取引明細照会 · Ba dòng giao dịch','Phí nằm trên dòng chuyển đi, tiếp đến là tiền vào. Kiểm tra màu theo chiều tiền, kích cỡ hậu tố 円 và số dư sau từng dòng.'],
+    [45.85,46.6,'S0','Chờ mở sao kê','Khung chờ riêng','Kiểm tra vị trí nút đóng, trợ giúp và năm chấm trong khi chuyển từ Home sang sao kê.'],
+    [48.10,48.25,'S1','Ba dòng sao kê','普通預金取引明細照会 · Ba dòng giao dịch','Phí nằm trên dòng chuyển đi, tiếp đến là tiền vào. Kiểm tra màu theo chiều tiền, kích cỡ hậu tố 円 và số dư sau từng dòng.'],
     [49.65,54,'S1','Cuộn sao kê','Dải kỳ xem được ghim','Tiêu đề lớn cuộn khỏi vùng nhìn. Kỳ, thứ tự và chọn thời gian vẫn hiện trên các dòng giao dịch. Phần chú thích nằm sau danh sách.'],
     [59.15,62,'B0','Đóng sao kê','Quay lại trang tổng quan','Sau khi đóng, chờ ngắn rồi về Home với số dư không thay đổi. Thao tác kế tiếp là chọn 振り込み ở đầu lưới.'],
     [64.55,68,'T0','Lịch sử chuyển','振り込み · Danh sách người nhận cũ','Bốn mục ở đầu, thông tin phí, tab 履歴 và một người nhận. Nút 新しい振込先 cố định bên dưới để bắt đầu lệnh mới.'],
@@ -179,7 +181,7 @@
   const el = id => document.getElementById(id);
   const shots = {
     H0:'01-launcher', L0:'14-splash', L1:'03-practice', L2:'21-practice-wait',
-    B0:'04-overview', B1:'05-account', B2:'06-services', S1:'07-statement',
+    B0:'04-overview', B1:'05-account', B2:'06-services', S0:'24-opening', S1:'07-statement',
     T0:'08-transfer', T1:'09-banks', T2:'15-branch', T4:'18-confirm',
     T6:'20-loading', T7:'13-restriction'
   };
@@ -188,8 +190,10 @@
     let name=shots[code];
     if (code==='T3') name=start<104 ? '16-form' : start<116 ? '17-number' : '11-recipient';
     if (code==='T5') name=start<130 ? '19-amount-start' : '12-amount';
-    const scrolled=start===19 || start===49.65;
-    const description=code+' · '+(scrolled ? 'Ảnh đầu trang trước khi cuộn' : label);
+    if (start===19) name='22-account-scroll';
+    if (start===35) name='23-services-scroll';
+    if (start===49.65) name='25-statement-scroll';
+    const description=code+' · '+label;
     el('frame').alt=description;
     el('caption').textContent=description;
     el('shot').href=el('frame').src='previews/'+name+'.png';

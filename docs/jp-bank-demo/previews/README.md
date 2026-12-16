@@ -1,6 +1,6 @@
-# Ảnh thực tế từ các widget của bản 0.2.0
+# Ảnh thực tế từ các widget của bản 0.3.0
 
-[Mở trang đối chiếu](../doi-chieu.html) trong trình duyệt rồi chọn `jp_bank.mp4` trên Desktop. Chọn mốc hoặc phát liên tục để xem ảnh Flutter bên cạnh video. Trình duyệt đọc tệp cục bộ. Hai mốc cuộn dùng ảnh đầu trang tương ứng.
+[Mở trang đối chiếu](../doi-chieu.html) trong trình duyệt rồi chọn `jp_bank.mp4` trên Desktop. Chọn mốc hoặc phát liên tục để xem ảnh Flutter bên cạnh video. Trình duyệt đọc tệp cục bộ. Có 26 mốc đối chiếu, gồm ba trạng thái sau khi cuộn và khung chờ mở sao kê.
 
 Ảnh dưới đây được kết xuất ở kích thước logic 390 × 844, độ phân giải PNG 585 × 1.266. Vùng trống trên cùng dành cho hệ điều hành. Widget test không hiển thị đồng hồ, Dynamic Island, bàn phím hay thanh Home thật. Chưa có kết quả đo độ giống 95% trên iPhone.
 
@@ -19,6 +19,12 @@
 | ![Người nhận mẫu](11-recipient.png) | ![Chưa nhập](19-amount-start.png) | ![Đã nhập](12-amount.png) |
 | **Chờ · T6** | **Hạn chế giao dịch · T7** | **Cấu hình tiếng Nhật · C0** |
 | ![Chờ mô phỏng](20-loading.png) | ![Thông báo hạn chế](13-restriction.png) | ![Nhấn giữ nhãn demo](10-editor.png) |
+| **Tài khoản sau cuộn · B1** | **Dịch vụ sau cuộn · B2** | **Khung chờ · S0** |
+| ![Tài khoản phần cuối](22-account-scroll.png) | ![Các nhóm cuối](23-services-scroll.png) | ![Chờ mở sao kê](24-opening.png) |
+| **Sao kê sau cuộn · S1** | **Chỉnh giao dịch** | **Chỉnh danh mục** |
+| ![Kỳ xem được ghim](25-statement-scroll.png) | ![Số toàn chiều rộng và ghi chú](26-entry.png) | ![Mã ngân hàng và chi nhánh](27-bank.png) |
+| **Chỉnh người nhận** | **Xem trước bản nháp** | **Tài liệu** |
+| ![Chọn người nhận](28-recipient.png) | ![Xem trước số dư](29-preview.png) | [Hướng dẫn nhập dữ liệu](../02-du-lieu-local.md) |
 
 ## Đối chiếu giao diện trên máy thật
 

@@ -1,12 +1,12 @@
 # Mô phỏng chuyển khoản tại Nhật cho đội sale
 
-**Bản thử 0.2.0+2 · 16/12/2026 · Flutter cho Android và iPhone**
+**Bản thử 0.3.0+3 · 16/12/2026 · Flutter cho Android và iPhone**
 
 Nhân viên chọn một bộ dữ liệu mẫu trên điện thoại, tìm biểu tượng ứng dụng, hướng dẫn khách xem tài khoản, tra cứu giao dịch và nhập lệnh chuyển khoản. Khi hệ thống mô phỏng báo hạn chế giao dịch, nhân viên giải thích kết quả rồi có thể diễn tập lại. Toàn bộ buổi hướng dẫn thực hiện được khi bật chế độ máy bay sau khi thiết bị đã cài và kích hoạt bản phát hành.
 
-**Đã có bản thử trên nhánh `feature/jp-bank-demo`** từ `core_branch@a4fe3d7`. Xem [hướng dẫn chạy, chỉnh cấu hình và ký trên hai máy Mac](../../README.md), [21 ảnh giao diện](previews/README.md) và [trang so sánh trực tiếp với video](doi-chieu.html). Nhấn giữ nhãn **デモ・送金されません** để chỉnh dữ liệu.
+**Đã có bản thử trên nhánh `feature/jp-bank-demo`** từ `core_branch@a4fe3d7`. Xem [hướng dẫn chạy, chỉnh cấu hình và ký trên hai máy Mac](../../README.md), [29 ảnh giao diện](previews/README.md) và [trang so sánh trực tiếp với video](doi-chieu.html). Nhấn giữ nhãn **デモ・送金されません** để chỉnh dữ liệu.
 
-Đã build APK ARM64 ký thử, kiểm chữ ký, quyền và nội dung gói. Phân tích tĩnh sạch, 16 bài test qua. Đã thử trang so sánh ngoại tuyến với video ở 24 mốc và tám chiều rộng. Chưa kiểm tra trên điện thoại thật hoặc xuất IPA. Các tài liệu 01–06 ghi cả thiết kế mục tiêu và các ca cần nghiệm thu tiếp. Phạm vi đã chạy được ghi trong README gốc.
+Đã build APK ARM64 ký thử, kiểm chữ ký, quyền và nội dung gói. Phân tích tĩnh sạch, 26 bài test qua. Đã thử trang so sánh ngoại tuyến với video ở 26 mốc và tám chiều rộng. Chưa kiểm tra trên điện thoại thật hoặc xuất IPA. Các tài liệu 01–06 ghi cả thiết kế mục tiêu và các ca cần nghiệm thu tiếp. Phạm vi đã chạy được ghi trong README gốc.
 
 ## Kết quả phân tích và kế hoạch ban đầu
 
@@ -30,7 +30,7 @@ Nhân viên chọn một bộ dữ liệu mẫu trên điện thoại, tìm bi�
 
 ### Đã kiểm tra ở giai đoạn đặc tả
 
-- Bảng đối chiếu đọc được video gốc trên Chrome khi máy thử ở chế độ offline của trình duyệt. Đã kiểm tra 24 mốc, chuyển cảnh theo thời gian phát, đổi tệp, báo lỗi tệp không phù hợp và chiều rộng từ 320 đến 1.250 px. Không ghi nhận yêu cầu HTTP từ trang.
+- Bảng đối chiếu đọc được video gốc trên Chrome khi máy thử ở chế độ offline của trình duyệt. Đã kiểm tra 26 mốc với ảnh Flutter tương ứng và tám chiều rộng từ 320 đến 1.250 px. Không ghi nhận yêu cầu HTTP từ trang.
 - Tệp mẫu qua kiểm tra JSON Schema draft 7 có xác minh định dạng ngày giờ. Đã thử 11 trường hợp sai cấu trúc hoặc định dạng, kiểm tham chiếu và tính độc lập ba số dư sau giao dịch. Kết quả cuối là 371円.
 - Các kiểm tra trên chỉ áp dụng cho bộ tài liệu. Khả năng cài đặt, hoạt động offline và mức giống của app Flutter cần kiểm trên bản dựng thực tế.
 
