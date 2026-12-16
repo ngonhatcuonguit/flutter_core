@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Đối chiếu video · Mô phỏng chuyển khoản</title>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --bg:#f5f6f4; --panel:#fff; --ink:#152820; --dim:#53635b; --rule:#d9e0dc;
+      --accent:#086046; --soft:#dff2e9; --on:#fff; --alert:#a1381b;
+      font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    @media (prefers-color-scheme:dark) {
+      :root {--bg:#0f1816;--panel:#182520;--ink:#eff6f1;--dim:#adc2b8;--rule:#344941;
+        --accent:#91e5c6;--soft:#1d4437;--on:#0f241b;--alert:#ffb8a0}
+    }
+    *{box-sizing:border-box}
+    body,h1,h2,p,figure{margin:0}
+    body{background:var(--bg);color:var(--ink)}
+    main{width:min(1080px,94%);margin:0 auto;padding:clamp(16px,4vh,42px) 0}
+    header,footer,.line,.stepper,.player,.empty{display:flex;align-items:center}
+    header,footer,.line{justify-content:space-between;gap:12px;flex-wrap:wrap}
+    header{margin-bottom:24px}
+    h1{font-size:clamp(23px,3vw,34px);font-weight:670;letter-spacing:-.035em;line-height:1.22}
+    h2{font-size:clamp(18px,2.3vw,23px);line-height:1.35;letter-spacing:-.02em}
+    .eyebrow{color:var(--accent);font-weight:650;letter-spacing:.105em;text-transform:uppercase;font-size:11px;margin-bottom:6px}
+    .layout{display:grid;grid-template-columns:minmax(266px,.85fr) minmax(0,2fr);gap:clamp(20px,3.4vw,44px);align-items:start}
+    .player{flex-direction:column;gap:12px}
+    .media{background:var(--panel);border:1px solid var(--rule);border-radius:20px;overflow:hidden;width:min(100%, 33vh);aspect-ratio:384/848}
+    video{width:100%;height:100%;object-fit:contain}
+    .empty{height:100%;flex-direction:column;justify-content:center;gap:12px;text-align:center;padding:14px}
+    [hidden]{display:none!important}
+    .empty svg{width:45px;color:var(--accent)}
+    .empty p{font-size:13px;color:var(--dim)}
+    .file{position:relative;background:var(--accent);color:var(--on);display:inline-flex;
+      gap:10px;align-items:center;font-weight:600;font-size:14px;padding:12px 16px;border-radius:10px}
+    input[type=file]{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+    button:focus-visible,.file:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+    .file svg{height:18px;width:18px}
+    svg{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+    .status,footer{font-size:13px;color:var(--dim)}
+    .status{text-align:center;overflow-wrap:anywhere}
+    .status.error{color:var(--alert)}
+    .meta, time, .pos{font-variant-numeric:tabular-nums}
+    .meta{font-size:13px;color:var(--accent);font-weight:600}
+    .stepper{gap:7px}
+    button{font:inherit;color:inherit;border:1px solid var(--rule);background:var(--panel);border-radius:8px;cursor:pointer}
+    button:disabled{opacity:.46;cursor:default}
+    button:not(:disabled):hover{border-color:var(--accent)}
+    .stepper button{padding:0 12px;height:40px;font-size:14px}
+    .pos{color:var(--dim);font-size:13px;margin-right:4px}
+    .detail{margin:12px 0 20px;border-left:3px solid var(--accent);padding:3px 0 3px 17px;min-height:112px}
+    .detail p{margin-top:7px;color:var(--dim);max-width:61ch;line-height:1.55}
+    nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}
+    nav button{display:flex;align-items:center;gap:11px;text-align:left;font-size:14px;padding:9px 11px;min-height:45px}
+    nav button[aria-current=true]{background:var(--soft);color:var(--accent);border-color:var(--accent);font-weight:650}
+    nav button[aria-current=true] time{color:inherit}
+    time{color:var(--dim);font-size:13px}
+    .note{font-size:13px;margin-top:16px;color:var(--dim)}
+    footer{margin-top:24px;border-top:1px solid var(--rule);padding-top:16px}
+    footer b{color:var(--ink);font-weight:600}
+    @media(min-width:761px){
+      .player{position:sticky;top:14px}
+      .focus{position:sticky;top:0;z-index:1;background:var(--bg);padding:8px 0 1px;margin-top:-8px}
+      nav button{scroll-margin-top:225px}
+    }
+    @media(max-width:920px){.layout{grid-template-columns:minmax(210px,.7fr) minmax(0,1.8fr);gap:18px}
+      nav{gap:6px} nav button{padding:7px;gap:7px;font-size:13px} .detail{min-height:134px}}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}.media{width:min(52vw,22vh);border-radius:14px}
+      header{margin-bottom:14px}.player{gap:6px}.detail{min-height:0}.line{gap:8px}.empty svg{width:30px}
+      .empty{padding:8px}.empty p{font-size:12px}.stepper button{height:44px}.note{margin-top:10px}}
+    @media(max-width:485px){nav{grid-template-columns:1fr}nav button{font-size:14px;gap:16px;padding:10px 14px}
+      .detail p{font-size:14px} .detail{padding-left:12px} .meta{width:100%} .line{align-items:center}
+      .player .media{width:min(65vw,21vh);min-width:140px}.pos{margin-right:10px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="eyebrow">Tài liệu đào tạo &nbsp; / &nbsp; Chuyển khoản tại Nhật</p>
+      <h1>Đối chiếu từng màn hình</h1>
+    </div>
+    <label class="file">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 7v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V10H7l-4 9"/></svg>
+      <span id="pickLabel">Chọn jp_bank.mp4</span>
+      <input id="file" type="file" accept="video/mp4,.mp4" aria-label="Chọn video jp_bank.mp4 trên thiết bị">
+    </label>
+  </header>
+  <div class="layout">
+    <figure class="player">
+      <div class="media">
+        <div class="empty" id="empty">
+          <svg aria-hidden="true" viewBox="0 0 40 48"><rect x="6" y="2" width="28" height="44" rx="6"/><path d="M17 17l9 6-9 6zM17 41h6"/></svg>
+          <strong>Video trên máy</strong>
+          <p>Chọn tệp gốc trên Desktop để xem tại mốc đã chọn.</p>
+        </div>
+        <video hidden controls muted playsinline preload="metadata" id="video" aria-label="Video tham chiếu cục bộ"></video>
+      </div>
+      <figcaption id="status" role="status" class="status">Chưa chọn tệp · Có thể đọc trước các mốc</figcaption>
+    </figure>
+    <section aria-label="Mốc đối chiếu">
+      <div class="focus">
+        <div class="line">
+          <span class="meta" id="meta"></span>
+          <div class="stepper">
+            <span id="pos" class="pos"></span>
+            <button id="previous" type="button">← Trước</button>
+            <button id="next" type="button">Tiếp →</button>
+          </div>
+        </div>
+        <div class="detail" aria-live="polite">
+          <h2 id="title"></h2>
+          <p id="summary"></p>
+        </div>
+      </div>
+      <nav aria-label="Chọn mốc video" id="chapters"></nav>
+      <p class="note">Chọn một mốc để dừng tại khung tiêu biểu. Khi phát video, phần mô tả tự chuyển theo cảnh. H1 tìm ứng dụng và C0 sửa dữ liệu là hai yêu cầu bổ sung ngoài video.</p>
+    </section>
+  </div>
+  <footer>
+    <span><b>Video tham chiếu</b> &nbsp; 384 × 848 px &nbsp; / &nbsp; 02:24,83</span>
+    <span>Tệp chỉ được đọc trong trình duyệt. Đóng trang để kết thúc phiên.</span>
+  </footer>
+</main>
+<script>
+(() => {
+  // Thời điểm bắt đầu, khung kiểm tra, mã màn, tên ngắn, tiêu đề, lưu ý.
+  const rows = [
+    [0,2,'H0','Màn hình điện thoại','Mở từ lưới ứng dụng','Icon mục tiêu nằm ở hàng 5 cột 3. Video cho thấy thao tác chạm trực tiếp. Tính năng tìm một ứng dụng cần được nghiệm thu riêng.'],
+    [5.3,6,'L0','Mở ứng dụng','Biểu tượng mờ và năm chấm','Quan sát hiệu ứng mở từ icon, nền trắng và chấm thay đổi kích thước. Dùng hình hiệu đào tạo riêng.'],
+    [6.85,7,'L1','Thao tác đăng nhập','ログイン · Lưới 3 × 3','Đối chiếu khoảng cách chấm và vị trí hướng dẫn. Chỉ minh họa động tác vuốt, không ghi hoặc tái sử dụng mẫu mở khóa thật.'],
+    [10.15,11,'L2','Trạng thái chờ','Lớp chờ trên nội dung mờ','Nền đổi từ màn vẽ sang khung tổng quan trong khi năm chấm vẫn hiện. Chặn chạm lặp trong lúc đổi màn.'],
+    [11.35,14,'B0','Trang tổng quan','ホーム · Số dư và lưới tiện ích','So vị trí số dư, bốn cột tiện ích và nút tròn giữa thanh tab. Bỏ qua vòng tròn nổi và phần ghi màn hình của hệ điều hành.'],
+    [16.35,18,'B1','Thẻ tài khoản','アカウント · Thông tin chủ tài khoản','Kiểm tra thẻ thông tin, căn lề nhãn và giá trị, nhóm liên kết, mốc đăng nhập và nút đăng xuất. B0 và B1 dùng cùng dữ liệu nguồn.'],
+    [19,23,'B1','Cuộn tài khoản','Cài đặt, hỗ trợ và phiên bản','Tiêu đề và thanh tab đứng yên khi nội dung cuộn. Kiểm tra cách ngăn các nhóm và khoảng cách dòng chữ phụ.'],
+    [30.45,32,'B2','Tất cả tiện ích','すべて · Các nhóm chức năng','Lưới bốn cột và icon tròn trên từng nhãn. Khi cuộn tiếp có các nhóm vay, ưu đãi, mục khác và ứng dụng liên quan.'],
+    [41.05,45,'B0','Về Home','Chọn 取引明細 để xem sao kê','Mở từ hàng tiện ích đầu. Sau lớp chờ, thanh tab được thay bằng khung toàn màn có nút đóng và trợ giúp.'],
+    [45.85,48.25,'S1','Ba dòng sao kê','普通預金取引明細照会 · Ba dòng giao dịch','Phí nằm trên dòng chuyển đi, tiếp đến là tiền vào. Kiểm tra màu theo chiều tiền, kích cỡ hậu tố 円 và số dư sau từng dòng.'],
+    [49.65,54,'S1','Cuộn sao kê','Dải kỳ xem được ghim','Tiêu đề lớn cuộn khỏi vùng nhìn. Kỳ, thứ tự và chọn thời gian vẫn hiện trên các dòng giao dịch. Phần chú thích nằm sau danh sách.'],
+    [59.15,62,'B0','Đóng sao kê','Quay lại trang tổng quan','Sau khi đóng, chờ ngắn rồi về Home với số dư không thay đổi. Thao tác kế tiếp là chọn 振り込み ở đầu lưới.'],
+    [64.55,68,'T0','Lịch sử chuyển','振り込み · Danh sách người nhận cũ','Bốn mục ở đầu, thông tin phí, tab 履歴 và một người nhận. Nút 新しい振込先 cố định bên dưới để bắt đầu lệnh mới.'],
+    [71.05,72,'T1','Chọn ngân hàng','金融機関名で検索 · Chín lựa chọn','Ngân hàng được chọn trong clip ở chính giữa lưới. Ứng dụng đang chạy và ngân hàng nhận tiền là hai thực thể khác nhau.'],
+    [74.85,88,'T2','Tìm chi nhánh','Tìm theo tên hoặc mã chi nhánh','So vị trí dòng gợi ý, nút xóa và bàn phím thật. Giữ mã dưới dạng chuỗi để không mất chữ số 0 ở đầu.'],
+    [91.45,94,'T3','Form người nhận','Chọn loại tài khoản và nhập số','Ba loại tài khoản, mặc định 普通. Ban đầu cả nút tra tên lẫn nút đi tiếp đều chưa hoạt động.'],
+    [104.35,108,'T3','Nhập tài khoản','受取人名確認 · Tra tên người nhận','Nút tra tên sáng khi mới có một chữ số, kèm dải chú ý. Kiểm tra việc cuộn vùng nhập lên trên bàn phím số.'],
+    [116.25,118,'T4','Xác nhận tên','受取人名の確認 · Bước xác nhận riêng','Tên người nhận hiển thị trong thẻ tóm tắt. Nút 次へ đặt ngay dưới thẻ, sau đó là 戻る. Chưa đến màn nhập tiền.'],
+    [120.85,122,'T3','Trở lại form','Tên đã điền, nút 次へ đã bật','Sau khi chấp nhận tên, app trở lại form trước. Phải chạm đi tiếp thêm một lần. Đổi tài khoản phải hủy xác nhận cũ.'],
+    [124.85,126,'T5','Số tiền ban đầu','振込金額 · Chưa nhập số tiền','So thứ tự thông tin người nhận, số tiền, số dư, ngày và tên người gửi. Nút 確認へ進む màu xám.'],
+    [130.25,134,'T5','Nhập 100 yên','確認へ進む · Đủ điều kiện đi tiếp','Sau khi nhập 100円, nút dưới cùng chuyển xanh. Số dư hiển thị vẫn là số trước thao tác.'],
+    [136.45,136.5,'T6','Đang xử lý','Năm chấm và chuyển nền','Lớp chờ phủ lên trang số tiền rồi đổi nền về lịch sử chuyển khoản trước khi bảng cảnh báo xuất hiện.'],
+    [137.05,140,'T7','Lỗi hạn chế','取引制限エラー · Lỗi giao dịch','Tam giác màu cam trên bảng trắng trượt từ đáy. Không có xác nhận thành công. Đóng cảnh báo phải trở về T0.'],
+    [142.45,144,'T0','Kết thúc lượt','Trở lại lịch sử chuyển tiền','Đối chiếu với mốc 01:08. Danh sách ban đầu vẫn hiện. Thiết kế demo giữ nguyên số dư, không sinh thêm bút toán.']
+  ];
+  const el = id => document.getElementById(id);
+  const video = el('video'), status = el('status');
+  let active = -1, localURL = '', ready = false;
+  const stamp = seconds => {
+    const pad = value => String(value).padStart(2,'0');
+    const ticks = Math.round(100*seconds);
+    const suffix = ticks%100 ? ',' + pad(ticks%100).replace(/0$/,'') : '';
+    return pad(Math.floor(ticks/6000))+':'+pad(Math.floor(ticks/100)%60)+suffix;
+  };
+  const buttons = rows.map((row,i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const time = document.createElement('time');
+    time.textContent = stamp(row[1]);
+    time.dateTime = 'PT'+row[1]+'S';
+    button.append(time,document.createTextNode(row[3]));
+    button.addEventListener('click',event=>{
+      select(i,true);
+      if (event.detail && matchMedia('(max-width:760px)').matches) {
+        document.querySelector(ready ? '.player' : '.focus').scrollIntoView({block:'start'});
+      }
+    });
+    el('chapters').append(button);
+    return button;
+  });
+  function select(i,seek) {
+    if (i<0 || i>=rows.length) return;
+    if (active!==i) {
+      if (active>=0) buttons[active].removeAttribute('aria-current');
+      active=i;
+      buttons[i].setAttribute('aria-current','true');
+      const row=rows[i];
+      el('meta').textContent=row[2]+'   /   Mốc '+stamp(row[1]);
+      el('pos').textContent=(i+1)+' / '+rows.length;
+      el('title').textContent=row[4];
+      el('summary').textContent=row[5];
+      el('previous').disabled=i===0;
+      el('next').disabled=i===rows.length-1;
+    }
+    if (seek && ready) {
+      video.pause();
+      video.currentTime=rows[i][1];
+    }
+  }
+  function sync() {
+    if (!ready || video.seeking) return;
+    let i=0;
+    while (i+1<rows.length && rows[i+1][0]<=video.currentTime) i++;
+    select(i,false);
+  }
+  el('previous').onclick=()=>select(active-1,true);
+  el('next').onclick=()=>select(active+1,true);
+  video.addEventListener('timeupdate',sync);
+  video.addEventListener('seeked',sync);
+  function clear() {
+    ready=false;
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    if (localURL) URL.revokeObjectURL(localURL);
+    localURL='';
+    video.hidden=true;
+    el('empty').hidden=false;
+  }
+  function fail(message) {
+    clear();
+    status.textContent=message;
+    status.classList.add('error');
+  }
+  video.addEventListener('error',()=>{
+    if(localURL) fail('Không đọc được tệp. Hãy chọn video MP4 gốc.');
+  });
+  video.addEventListener('loadedmetadata',()=>{
+    if(!localURL) return;
+    if(!Number.isFinite(video.duration) || Math.abs(video.duration-144.833)>0.75) {
+      fail('Thời lượng không khớp. Hãy chọn bản gốc dài khoảng 2 phút 25 giây.');
+      return;
+    }
+    ready=true;
+    video.hidden=false;
+    el('empty').hidden=true;
+    el('pickLabel').textContent='Đổi tệp video';
+    status.textContent=video.videoWidth+' × '+video.videoHeight+' px · Đang xem tệp trên máy';
+    select(active,true);
+  });
+  el('file').addEventListener('change',event=>{
+    const file=event.target.files[0];
+    if(!file) return;
+    event.target.value='';
+    clear();
+    status.classList.remove('error');
+    status.textContent='Đang đọc tệp…';
+    localURL=URL.createObjectURL(file);
+    video.src=localURL;
+  });
+  select(0,false);
+})();
+</script>
+</body>
+</html>

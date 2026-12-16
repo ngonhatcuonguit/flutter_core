@@ -1,0 +1,45 @@
+# Mô phỏng chuyển khoản tại Nhật cho đội sale
+
+**Đề xuất triển khai · 16/12/2026 · Flutter cho Android và iPhone**
+
+Nhân viên chọn một bộ dữ liệu mẫu trên điện thoại, tìm biểu tượng ứng dụng, hướng dẫn khách xem tài khoản, tra cứu giao dịch và nhập lệnh chuyển khoản. Khi hệ thống mô phỏng báo hạn chế giao dịch, nhân viên giải thích kết quả rồi có thể diễn tập lại. Toàn bộ buổi hướng dẫn thực hiện được khi bật chế độ máy bay sau khi thiết bị đã cài và kích hoạt bản phát hành.
+
+**Phạm vi lần này** gồm nhánh local `feature/jp-bank-demo` từ `core_branch` tại `a4fe3d7`, đặc tả, công cụ đối chiếu và dữ liệu mẫu. Dự án Flutter trên nhánh vẫn chạy nghiệp vụ cũ. Chưa có bản demo, APK hay IPA mới để phát cho nhân viên.
+
+## Kết luận để quyết định đầu tư
+
+| Vấn đề | Đề xuất |
+|---|---|
+| App nào trong video? | **PayPay銀行** là app đang dùng. **みずほ銀行** là ngân hàng nhận được chọn. **ゆうちょ銀行 / JP Bank** chỉ là một ô trong danh sách. Tên file dễ gây nhầm khi tìm tài nguyên. |
+| Điểm kết thúc | Ở khoảng 02:17, thao tác đi tiếp với 100円 dẫn về lịch sử chuyển và mở thông báo **取引制限エラー**. Không suy diễn lý do tài khoản bị hạn chế. Không trừ tiền, không sinh chứng từ thành công. |
+| Home và tìm kiếm | Mô phỏng trang điện thoại trong ứng dụng, lưới bốn cột và một kết quả tìm kiếm duy nhất. Video chỉ ghi thao tác chạm icon. Nhánh tìm kiếm được đặc tả riêng theo yêu cầu. |
+| Độ giống trên 95% | Có thể đặt mục tiêu cho **bố cục và thao tác** trên một máy chuẩn. Cần dựng thử và chấm trước khi cam kết. Video 384 × 848 đã nén không xác định được chính xác font, ảnh gốc hay kích cỡ theo point. |
+| Tái sử dụng core | Giữ cách tổ chức, Cubit, thiết lập ngôn ngữ và mẫu kiểm thử. Dựng lại phần khởi động và cấu hình native trên nhánh này để loại bỏ dịch vụ mạng, khóa ký và nhận diện dự án cũ. |
+| Cài cho sale | Ưu tiên APK ký riêng và Ad Hoc cho nhóm iPhone nội bộ cố định có thể đăng ký máy. Nếu đội máy thay đổi thường xuyên, đánh giá Custom App qua Apple Business. Cần kiểm tra máy build iOS ngay từ ngày đầu. [Điều kiện và nguồn chính thức](05-phan-phoi.md) |
+| Công sức | Ước tính **15–22 ngày công** với một lập trình viên Flutter đã quen core, người duyệt tiếng Nhật và máy thử sẵn sàng. Tách riêng thời gian chờ tài khoản, duyệt ứng dụng, cấp quyền thương hiệu và thiết bị. [Bảng công việc](06-ke-hoach-va-kiem-thu.md) |
+
+## Đọc và dùng bộ tài liệu
+
+1. Mở [Bảng đối chiếu video](doi-chieu.html) bằng trình duyệt trên máy. Chọn `jp_bank.mp4` trên Desktop, bấm mốc để dừng tại khung tương ứng. Có thể đọc chú thích khi chưa chọn video. Không cần máy chủ.
+2. Duyệt [luồng và hành vi từng màn](01-luong-nghiep-vu.md) với sale. Phân biệt rõ những gì camera ghi lại và những gì cần bổ sung.
+3. Duyệt [cấu hình và cách lưu](02-du-lieu-local.md) cùng [ví dụ hoàn chỉnh](scenario.example.json) và [JSON Schema](scenario.schema.json). Dữ liệu mẫu thay tên riêng, số tài khoản, lịch sử và nhận diện.
+4. Kiểm tra [phạm vi tái sử dụng core](03-tach-core.md) và [điều kiện phát hành](05-phan-phoi.md) trước khi làm nhiều màn hình.
+5. Dùng [số đo giao diện và danh mục tài nguyên](04-thiet-ke.md) để dựng thử, sau đó chạy [kế hoạch nghiệm thu](06-ke-hoach-va-kiem-thu.md).
+
+### Đã kiểm tra ở giai đoạn đặc tả
+
+- Bảng đối chiếu đọc được video gốc trên Chrome khi máy thử ở chế độ offline của trình duyệt. Đã kiểm tra 24 mốc, chuyển cảnh theo thời gian phát, đổi tệp, báo lỗi tệp không phù hợp và chiều rộng từ 320 đến 1.250 px. Không ghi nhận yêu cầu HTTP từ trang.
+- Tệp mẫu qua kiểm tra JSON Schema draft 7 có xác minh định dạng ngày giờ. Đã thử 11 trường hợp sai cấu trúc hoặc định dạng, kiểm tham chiếu và tính độc lập ba số dư sau giao dịch. Kết quả cuối là 371円.
+- Các kiểm tra trên chỉ áp dụng cho bộ tài liệu. Khả năng cài đặt, hoạt động offline và mức giống của app Flutter cần kiểm trên bản dựng thực tế.
+
+## Cần chuẩn bị trước khi lập trình
+
+| Ai | Cần quyết định hoặc cung cấp | Mặc định đề xuất nếu chưa có |
+|---|---|---|
+| Quản lý sale | Số lượng máy theo hệ điều hành, máy do công ty quản lý hay cá nhân, phiên bản thấp nhất, tần suất đổi máy và yêu cầu offline dài nhất | Thử trên một iPhone và một Android, sau đó mới mở rộng |
+| Người phụ trách nghiệp vụ | Xác nhận kịch bản kết thúc bằng lỗi, danh sách trường cần chỉnh, nội dung tiếng Nhật và số ngân hàng cần chọn được | Mẫu lỗi duy nhất, chín ô ngân hàng mẫu, một người nhận mới và một người trong lịch sử |
+| Chủ sản phẩm | Có yêu cầu dùng đúng thương hiệu và có quyền sử dụng logo, biểu tượng, hình nền, font hay chưa | Dùng tên `振込デモ`, icon tự thiết kế, dữ liệu hư cấu và nhãn `デモ・送金されません` luôn thấy |
+| Thiết kế và QA | Nếu có, cung cấp ảnh chụp gốc đã ẩn thông tin, model máy, bản iOS, cỡ chữ, Display Zoom và clip thao tác tìm kiếm mong muốn | Dùng mốc đo từ video, chọn máy chuẩn ở buổi dựng thử |
+| IT | Apple Developer team, máy Mac hoặc CI phù hợp, quyền ký, App ID mới, người giữ khóa Android và quy trình cài thử | Chưa chia sẻ tệp cài đặt. Không gửi mật khẩu, khóa riêng hay thông tin khách hàng qua tài liệu |
+
+**Ranh giới bản đầu.** Giao diện hướng dẫn bằng tiếng Nhật, trình chỉnh sửa bằng tiếng Việt, điện thoại dọc, một kịch bản đang dùng trên mỗi máy. Có thể đặt lại lượt demo mà vẫn giữ cấu hình. Không đăng nhập ngân hàng, không xác thực người nhận thật, không API, không thống kê từ xa. Không đưa video, ảnh trích, mẫu mở khóa hoặc dữ liệu cá nhân vào mã nguồn. Mọi thay đổi cấu hình trên một máy chỉ có hiệu lực ở máy đó.
