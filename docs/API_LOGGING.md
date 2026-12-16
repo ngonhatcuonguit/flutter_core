@@ -67,7 +67,7 @@ Ví dụ log an toàn:
 Festival dùng base URL riêng cấu hình bằng `FESTIVAL_API_BASE_URL`:
 
 ```text
-POST /api/mobile/login
+POST /apimobile/login/
 GET  /api/mobile/gates?status=1
 POST /api/mobile/checkin
 POST /api/mobile/gift-checkin

@@ -9,11 +9,15 @@ const String _festivalLogTag = '[THP_FESTIVAL_API]';
 class FestivalApiService {
   final Dio _dio;
   final String _seatingBaseUrl;
+  final String _seatingConnectBaseUrl;
 
   FestivalApiService(
     this._dio, {
     String seatingBaseUrl = 'https://event_checkin.thp.com.vn',
-  }) : _seatingBaseUrl = seatingBaseUrl.replaceFirst(RegExp(r'/+$'), '');
+    String seatingConnectBaseUrl = 'https://b2b.thp.com.vn',
+  })  : _seatingBaseUrl = seatingBaseUrl.replaceFirst(RegExp(r'/+$'), ''),
+        _seatingConnectBaseUrl =
+            seatingConnectBaseUrl.replaceFirst(RegExp(r'/+$'), '');
 
   Future<FestivalSession> login({
     required String username,
@@ -204,13 +208,19 @@ class FestivalApiService {
     required int eventId,
     String? zone,
   }) async {
+    final seatingUri = Uri.parse(_seatingBaseUrl);
+    final connectUri = Uri.parse(_seatingConnectBaseUrl);
+    final usesRoutingHost =
+        seatingUri.host.toLowerCase() != connectUri.host.toLowerCase() ||
+            seatingUri.port != connectUri.port;
     final root = await _requestJson(
-      '$_seatingBaseUrl/api/mobile/HotlineZonesAndTables',
+      '$_seatingConnectBaseUrl/api/mobile/HotlineZonesAndTables',
       accessToken: _requiredToken(accessToken),
       queryParameters: {
         'eventId': eventId,
         if (zone != null && zone.trim().isNotEmpty) 'zone': zone.trim(),
       },
+      hostHeader: usesRoutingHost ? seatingUri.authority : null,
     );
     _requireSuccess(root, 'Unable to load seating zones.');
     final raw = readFestivalJsonValue(root, 'Zones');
@@ -342,6 +352,7 @@ class FestivalApiService {
     Map<String, dynamic>? data,
     Map<String, dynamic>? queryParameters,
     String? accessToken,
+    String? hostHeader,
   }) async {
     if (kDebugMode) debugPrint('$_festivalLogTag ▶ $method $path');
 
@@ -357,6 +368,7 @@ class FestivalApiService {
             'Accept': Headers.jsonContentType,
             if (accessToken != null)
               'Authorization': 'Bearer ${accessToken.trim()}',
+            if (hostHeader != null) 'Host': hostHeader,
           },
           validateStatus: (status) => status != null && status < 500,
         ),

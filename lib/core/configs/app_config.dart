@@ -33,6 +33,15 @@ class AppConfig {
       _readEnv('FESTIVAL_SEATING_API_BASE_URL') ??
       'https://event_checkin.thp.com.vn';
 
+  /// RFC-compliant hostname used for the actual seating API connection.
+  ///
+  /// The public virtual host currently contains an underscore, which Android
+  /// DNS resolvers may reject. Requests connect through the server's canonical
+  /// hostname while retaining [festivalSeatingBaseUrl] as the HTTP Host so the
+  /// reverse proxy still selects the Festival check-in application.
+  static String get festivalSeatingConnectBaseUrl =>
+      _readEnv('FESTIVAL_SEATING_CONNECT_BASE_URL') ?? 'https://b2b.thp.com.vn';
+
   /// Current event used for Festival seating and guest color lookups.
   static int get festivalEventId {
     final value = int.tryParse(_readEnv('FESTIVAL_EVENT_ID') ?? '');

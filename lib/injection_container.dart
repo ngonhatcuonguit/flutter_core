@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_core_project/core/configs/api_error_config.dart';
 import 'package:flutter_core_project/core/configs/app_config.dart';
 import 'package:flutter_core_project/data/data_sources/remote/adjustment_report_api_service.dart';
+import 'package:flutter_core_project/data/data_sources/remote/employee_profile_api_service.dart';
 import 'package:flutter_core_project/data/data_sources/remote/festival_api_service.dart';
 import 'package:flutter_core_project/data/data_sources/remote/login_api_service.dart';
 import 'package:flutter_core_project/data/data_sources/remote/level_up_api_service.dart';
@@ -186,6 +187,7 @@ Future<void> initializeDependencies() async {
     () => FestivalApiService(
       _buildFestivalDio(),
       seatingBaseUrl: AppConfig.festivalSeatingBaseUrl,
+      seatingConnectBaseUrl: AppConfig.festivalSeatingConnectBaseUrl,
     ),
   );
   _registerIfAbsent<FestivalTokenStore>(SecureFestivalTokenStore.new);
@@ -202,6 +204,8 @@ Future<void> initializeDependencies() async {
   _registerIfAbsent<LevelUpApiService>(() => LevelUpApiService(thpDio));
   _registerIfAbsent<NewsApiService>(() => NewsApiService(sl()));
   _registerIfAbsent<TimesheetApiService>(() => TimesheetApiService(thpDio));
+  _registerIfAbsent<EmployeeProfileApiService>(
+      () => EmployeeProfileApiService(thpDio));
   _registerIfAbsent<NotificationApiService>(
       () => NotificationApiService(thpDio));
   _registerIfAbsent<AdjustmentReportApiService>(

@@ -416,8 +416,16 @@ void main() {
       expect(harness.adapter.requests[2].queryParameters, {'eventId': 2});
       expect(harness.adapter.requests[3].queryParameters,
           {'eventId': 2, 'zone': 'A10'});
-      expect(harness.adapter.requests[2].uri.host, 'event_checkin.thp.com.vn');
-      expect(harness.adapter.requests[3].uri.host, 'event_checkin.thp.com.vn');
+      expect(harness.adapter.requests[2].uri.host, 'b2b.thp.com.vn');
+      expect(harness.adapter.requests[3].uri.host, 'b2b.thp.com.vn');
+      expect(
+        harness.adapter.requests[2].headers['Host'],
+        'event_checkin.thp.com.vn',
+      );
+      expect(
+        harness.adapter.requests[3].headers['Host'],
+        'event_checkin.thp.com.vn',
+      );
       expect(
         harness.adapter.requests[0].uri.host,
         'mobile-test.thp.com.vn',
