@@ -8,7 +8,6 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'core/localization.dart';
 import 'core/ui.dart';
 import 'data/scenario.dart';
-import 'features/editor/editor.dart';
 import 'features/launcher/launcher.dart';
 
 Future<void> main() async {
@@ -30,7 +29,7 @@ Future<void> main() async {
   }
 }
 
-class TrainingApp extends StatefulWidget {
+class TrainingApp extends StatelessWidget {
   const TrainingApp({
     super.key,
     required this.initial,
@@ -41,32 +40,13 @@ class TrainingApp extends StatefulWidget {
   final ScenarioStore store;
   final bool needsRecovery;
   @override
-  State<TrainingApp> createState() => _TrainingAppState();
-}
-
-class _TrainingAppState extends State<TrainingApp> {
-  final nav = GlobalKey<NavigatorState>();
-  bool editing = false;
-  Future<void> openSettings() async {
-    if (editing) return;
-    editing = true;
-    final navigator = nav.currentState!;
-    navigator.popUntil((route) => route.isFirst);
-    await navigator.push(
-      MaterialPageRoute<void>(builder: (_) => const EditorPage()),
-    );
-    editing = false;
-  }
-
-  @override
   Widget build(BuildContext context) => MultiBlocProvider(
     providers: [
-      BlocProvider(create: (_) => ScenarioCubit(widget.store, widget.initial)),
+      BlocProvider(create: (_) => ScenarioCubit(store, initial)),
       BlocProvider(create: (_) => HideTraceCubit()),
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      navigatorKey: nav,
       title: '振込デモ',
       locale: const Locale('ja', 'JP'),
       supportedLocales: const [Locale('ja', 'JP'), Locale('vi')],
@@ -96,72 +76,14 @@ class _TrainingAppState extends State<TrainingApp> {
         ),
         splashFactory: NoSplash.splashFactory,
       ),
-      builder: (context, child) {
-        final mq = MediaQuery.of(context);
-        final badgeHeight = mq.textScaler.scale(11) * 1.38 + 6;
-        return Stack(
-          children: [
-            MediaQuery(
-              data: mq.copyWith(
-                padding: mq.padding.copyWith(
-                  top: mq.padding.top + badgeHeight + 1,
-                ),
-              ),
-              child: AnnotatedRegion<SystemUiOverlayStyle>(
-                value: SystemUiOverlayStyle.dark.copyWith(
-                  statusBarColor: Colors.transparent,
-                  systemNavigationBarColor: Colors.transparent,
-                ),
-                child: child!,
-              ),
-            ),
-            Positioned(
-              top: mq.padding.top,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: GestureDetector(
-                  key: const Key('demo-badge'),
-                  onLongPress: openSettings,
-                  child: Container(
-                    height: badgeHeight,
-                    padding: const EdgeInsets.symmetric(horizontal: 11),
-                    decoration: BoxDecoration(
-                      color: const Color(0xf01b3655),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.school_outlined,
-                          size: 14,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 5),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              context.tr('demo'),
-                              style: jp(
-                                11,
-                                color: Colors.white,
-                                weight: 650,
-                              ).copyWith(decoration: TextDecoration.none),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-      home: Launcher(needsRecovery: widget.needsRecovery),
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+          systemNavigationBarColor: Colors.transparent,
+        ),
+        child: child!,
+      ),
+      home: Launcher(needsRecovery: needsRecovery),
     ),
   );
 }

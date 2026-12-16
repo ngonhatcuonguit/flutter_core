@@ -2,20 +2,20 @@
 
 [Tổng quan](README.md) · [Luồng màn hình](01-luong-nghiep-vu.md) · [Phương pháp chấm giao diện](04-thiet-ke.md)
 
-## Kết quả của bản thử 0.4.0+4
+## Kết quả của bản thử 0.4.1+5
 
 | Hạng mục | Đã kiểm tra ngày 16/12/2026 | Việc tiếp theo |
 |---|---|---|
-| Mã nguồn | Flutter 3.35.7, định dạng Dart và phân tích tĩnh đạt, 30 bài kiểm thử đạt | Giữ cùng SDK trên Mac build iOS |
-| Bố cục | Thử mở trực tiếp và điều hướng chính trên 320 × 568, 360 × 780, 375 × 667, 390 × 844, 393 × 852 và 430 × 932. Các số đo tính theo kích thước logic. Thử thêm tiếng Nhật dài và cỡ chữ 155% trên 320 × 568 | Thử máy thật có và không có Dynamic Island, bàn phím Nhật, phóng to chữ và Display Zoom |
+| Mã nguồn | Flutter 3.35.7, định dạng Dart và phân tích tĩnh đạt, 38 bài kiểm thử đạt | Kiểm tra lại với SDK Flutter mới trên Mac build iOS |
+| Bố cục | Thử mở app, tài khoản, danh mục, sao kê và chọn ngân hàng trên 320 × 568, 360 × 780, 375 × 667, 375 × 812, 390 × 844, 393 × 852, 402 × 874, 414 × 736, 414 × 896, 428 × 926, 430 × 932 và 440 × 956 điểm. Kiểm tra 430 × 932 ở 3× với thay đổi vùng an toàn khi đang mở app. Thử chữ 155% và 200% trên 320 × 568 | Kiểm tra trên máy thật có và không có Dynamic Island, bàn phím Nhật, cỡ chữ và Display Zoom |
 | Tài nguyên | Biên dịch tuần tự 84 SVG, kiểm tra từng tệp vector và kích thước khung vẽ, thử nhấn rồi hủy và tọa độ mở từ biểu tượng | So lại độ dày nét trên iPhone thật ở độ phân giải 2× và 3× |
 | Hành vi | Ở 390 × 844 kiểm tra tìm kiếm, vẽ thử, sửa cấu hình rồi dựng lại app với kho giả, nhập chữ số toàn chiều rộng và đóng bảng lỗi. Thử hủy, cỡ chữ 145% và giảm chuyển động trên 375 × 667. Kiểm tra bộ gõ đang ghép chữ, công tắc ẩn nét và chuyển ngôn ngữ cấu hình. Thử chữ 140% ở 320 × 568 trong màn chỉnh. Kiểm tra thêm, sửa, xóa, lọc ngày, đồng bộ mã chi nhánh, chọn lại người nhận, khôi phục và lưu lại sau khi giả lập lỗi ghi | Thử ghi file thật, buộc dừng, mở lại và cập nhật đè trên cả hai hệ |
-| Bố cục tham chiếu | Ở 390 × 844, đo đáy thanh điều hướng gần y = 99, khoảng cách hai dòng sao kê 141 ± 3 điểm, nút mở chuyển mới cao 46 ± 2 điểm | Xác nhận lại với safe area thật |
-| Giao diện | [29 ảnh Flutter](previews/README.md), [26 mốc so sánh](doi-chieu.html) kiểm tra ngoại tuyến trên Chrome | Xin ảnh PNG gốc đã che dữ liệu và chấm theo [tiêu chí](04-thiet-ke.md) |
+| Bố cục tham chiếu | Ở 390 × 844, với vùng an toàn trên 47 điểm, đo đáy thanh điều hướng ở y = 92, khoảng cách hai dòng sao kê 141 ± 3 điểm, nút mở chuyển mới cao 46 ± 2 điểm | Xác nhận lại với safe area thật |
+| Giao diện | [35 ảnh Flutter](previews/README.md), [26 mốc so sánh](doi-chieu.html) để kiểm tra ngoại tuyến trên Chrome | Xin ảnh PNG gốc đã che dữ liệu và chấm theo [tiêu chí](04-thiet-ke.md) |
 | Android | APK release ARM64 ký debug, chữ ký v2 hợp lệ, kiểm tra toàn bộ asset so với mã nguồn và không có quyền Internet | Chưa có máy kết nối qua ADB. Cài thử trên máy thật, cấu hình khóa phân phối riêng trước khi phát |
 | iOS | Kiểm tra cú pháp Swift, plist và danh sách target/scheme Runner | Chưa biên dịch, ký hay thử IPA. Làm theo [hướng dẫn MacBook thứ hai](../../README.md) |
 
-SHA-256 của tệp APK thử cục bộ `artifacts/jp-bank-demo-arm64.apk` là `e041e291404921fadb0ebbdff9ec46c773ddbd497a215b214753a6cdf14d08ff`. Tệp APK nằm ngoài Git. Các bản build lại có thể có mã băm khác.
+SHA-256 của tệp APK thử cục bộ `artifacts/jp-bank-demo-arm64.apk` là `63f5b710ad9948c50346a426516e8d6ecec48b1ebac392ae359e3f8fc57c8903`. Tệp APK nằm ngoài Git. Các bản build lại có thể có mã băm khác.
 
 ## Lộ trình đề xuất ban đầu
 
@@ -24,7 +24,7 @@ Một lập trình viên Flutter thực hiện tuần tự. Sale duyệt nội d
 | Đợt | Công việc và người phối hợp | Ngày công | Điểm kiểm tra trước khi đi tiếp |
 |---|---|---:|---|
 | P0 · Khả năng cài đặt | IT chốt máy thấp nhất, quyền ký, UDID, thiết bị có thể cài APK. Dựng project trống, thử ký và mở cả hai hệ | 1–2 | Có bằng chứng mở được bản ký trên máy đại diện. Nếu thiếu máy Mac hoặc quyền ký, báo rõ phần iOS đang chờ, vẫn tiếp tục phần Flutter và Android độc lập |
-| P1 · Tách core | Thực hiện [kế hoạch kỹ thuật](03-tach-core.md), tạo bootstrap tối thiểu, định danh mới, khung có nhãn demo, kiểm gói | 2–3 | Mở không cần mạng sau kích hoạt, cài song song app cũ, không xin quyền lạ hoặc gọi dịch vụ cũ |
+| P1 · Tách core | Thực hiện [kế hoạch kỹ thuật](03-tach-core.md), tạo bootstrap tối thiểu, định danh mới, vùng an toàn của máy, kiểm gói | 2–3 | Mở không cần mạng sau kích hoạt, cài song song app cũ, không xin quyền lạ hoặc gọi dịch vụ cũ |
 | P2 · Dựng thử giao diện | Với dữ liệu cố định, dựng B0, T3 và T7. Thử hai phương án font, bật bàn phím thật, so ở cùng kích thước | 2–3 | Sale/thiết kế duyệt ảnh so sánh, nhận diện, typography và cách đo. Nếu lệch nhiều, điều chỉnh dự toán trước khi nhân rộng |
 | P3 · Kho và màn chỉnh | Model, validator, tính số dư, seed, lưu/đọc, dự phòng, đặt lại, C0 và xem trước | 3–4 | Sửa một lần thấy thay đổi ở các màn dùng dữ liệu, tắt mở vẫn còn, file lỗi có cách khôi phục |
 | P4 · Hướng dẫn và xem thông tin | H0/H1, L0–L2, hoàn thiện B0–B2, S0–S1. Dùng lại widget và asset đã duyệt | 2–3 | Đi được cả đường tìm app và chạm trực tiếp, cuộn đúng, đọc sao kê, trở về đúng tab |
@@ -80,7 +80,7 @@ Nhiều kịch bản cùng lúc, sao chép cấu hình giữa các máy, thao t�
 
 | Build và ngày | Máy, OS, cỡ chữ | Kênh và ngày hết hạn nếu có | Các ca đạt / lỗi | Điểm giao diện | Người duyệt và việc còn lại |
 |---|---|---|---|---|---|
-| Android · 0.4.0+4 · 16/12/2026 | Chưa thử | APK | Chưa thử | Chưa chấm | Chưa duyệt |
+| Android · 0.4.1+5 · 16/12/2026 | Chưa thử | APK | Chưa thử | Chưa chấm | Chưa duyệt |
 | iOS · chưa build | Chưa thử | Ad Hoc dự kiến | Chưa thử | Chưa chấm | Chưa duyệt |
 
 Tạm dừng phát cho sale nếu còn cuộc gọi mạng do app tạo, sai tiền, mất dữ liệu đã báo lưu, dễ bị hiểu là app giao dịch thật hoặc chưa kiểm được trên máy đích. Nếu pilot không đạt, giữ bản ổn định, dùng mã build cao hơn để phát bản sửa tương thích dữ liệu. Không gỡ app khi chưa đánh giá ảnh hưởng đến cấu hình trên máy.

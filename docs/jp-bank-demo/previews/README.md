@@ -1,4 +1,4 @@
-# Ảnh thực tế từ các widget của bản 0.4.0
+# Ảnh thực tế từ các widget của bản 0.4.1
 
 [Mở trang đối chiếu](../doi-chieu.html) trong trình duyệt rồi chọn `jp_bank.mp4` trên Desktop. Chọn mốc hoặc phát liên tục để xem ảnh Flutter bên cạnh video. Trình duyệt đọc tệp cục bộ. Có 26 mốc đối chiếu, gồm ba trạng thái sau khi cuộn và khung chờ mở sao kê.
 
@@ -18,13 +18,23 @@
 | **Đã điền tên · T3** | **Số tiền ban đầu · T5** | **Nhập 100円 · T5** |
 | ![Người nhận mẫu](11-recipient.png) | ![Chưa nhập](19-amount-start.png) | ![Đã nhập](12-amount.png) |
 | **Chờ · T6** | **Hạn chế giao dịch · T7** | **Cấu hình tiếng Nhật · C0** |
-| ![Chờ mô phỏng](20-loading.png) | ![Thông báo hạn chế](13-restriction.png) | ![Nhấn giữ nhãn demo](10-editor.png) |
+| ![Chờ mô phỏng](20-loading.png) | ![Thông báo hạn chế](13-restriction.png) | ![Giữ icon hoặc tab tài khoản](10-editor.png) |
 | **Tài khoản sau cuộn · B1** | **Dịch vụ sau cuộn · B2** | **Khung chờ · S0** |
 | ![Tài khoản phần cuối](22-account-scroll.png) | ![Các nhóm cuối](23-services-scroll.png) | ![Chờ mở sao kê](24-opening.png) |
 | **Sao kê sau cuộn · S1** | **Chỉnh giao dịch** | **Chỉnh danh mục** |
 | ![Kỳ xem được ghim](25-statement-scroll.png) | ![Số toàn chiều rộng và ghi chú](26-entry.png) | ![Mã ngân hàng và chi nhánh](27-bank.png) |
 | **Chỉnh người nhận** | **Xem trước bản nháp** | **Tài liệu** |
 | ![Chọn người nhận](28-recipient.png) | ![Xem trước số dư](29-preview.png) | [Hướng dẫn nhập dữ liệu](../02-du-lieu-local.md) |
+
+## So sánh ba kích thước
+
+Mỗi cột hiển thị một bố cục Flutter. Cột cuối dùng vùng an toàn giả lập 59 điểm ở trên và 34 điểm ở dưới. Các ảnh dùng font Noto Sans JP. Cần kiểm tra thêm font hệ thống trên iPhone.
+
+| 375 × 667 · Nút Home | 390 × 844 · Tai thỏ | 430 × 932 · Pro Max |
+|---|---|---|
+| ![Home nhỏ](iphone/667-launcher.png) | ![Home vừa](01-launcher.png) | ![Home lớn](iphone/932-launcher.png) |
+| ![Tổng quan nhỏ](iphone/667-overview.png) | ![Tổng quan vừa](04-overview.png) | ![Tổng quan lớn](iphone/932-overview.png) |
+| ![Chuyển khoản nhỏ](iphone/667-transfer.png) | ![Chuyển khoản vừa](08-transfer.png) | ![Chuyển khoản lớn](iphone/932-transfer.png) |
 
 ## Đối chiếu giao diện trên máy thật
 

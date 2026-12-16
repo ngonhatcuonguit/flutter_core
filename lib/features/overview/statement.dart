@@ -6,16 +6,8 @@ import '../../data/scenario.dart';
 
 const flowToolbarHeight = 44.0;
 
-// Only the sides of this toolbar have controls. Its empty center shares the
-// top strip with the training badge while retaining the OS safe area.
-double _headerInset(BuildContext context) {
-  final mq = MediaQuery.of(context);
-  final room = (mq.padding.top - mq.viewPadding.top).clamp(0.0, 15.0);
-  return mq.padding.top - room;
-}
-
 double flowContentTop(BuildContext context) =>
-    _headerInset(context) + flowToolbarHeight + 1;
+    MediaQuery.paddingOf(context).top + flowToolbarHeight + 1;
 
 class FlowScaffold extends StatelessWidget {
   const FlowScaffold({
@@ -28,19 +20,11 @@ class FlowScaffold extends StatelessWidget {
   final VoidCallback? help;
   final Color background;
   @override
-  Widget build(BuildContext context) {
-    final mq = MediaQuery.of(context);
-    return MediaQuery(
-      data: mq.copyWith(
-        padding: mq.padding.copyWith(top: _headerInset(context)),
-      ),
-      child: Scaffold(
-        backgroundColor: background,
-        appBar: flowBar(context, help: help),
-        body: body,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: background,
+    appBar: flowBar(context, help: help),
+    body: body,
+  );
 }
 
 void showGuide(BuildContext context, String title, String details) {
@@ -131,7 +115,7 @@ class _StatementPageState extends State<StatementPage> {
   final _filterStyle = TextButton.styleFrom(
     foregroundColor: blue,
     textStyle: jp(14),
-    minimumSize: const Size(72, 39),
+    minimumSize: const Size(72, 44),
     padding: const EdgeInsets.symmetric(horizontal: 7),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
   );
@@ -246,9 +230,15 @@ class _Entry extends StatelessWidget {
             CircleAvatar(
               radius: 21,
               backgroundColor: color,
-              child: Text(
-                row.credit ? '入金' : '出金',
-                style: jp(12, color: Colors.white, weight: 380),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    row.credit ? '入金' : '出金',
+                    style: jp(12, color: Colors.white, weight: 380),
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 9),

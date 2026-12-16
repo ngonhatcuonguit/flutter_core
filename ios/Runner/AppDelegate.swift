@@ -2,15 +2,17 @@ import Flutter
 import UIKit
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
-  override func application(
-    _ application: UIApplication,
-    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-  ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
-    let controller = window!.rootViewController as! FlutterViewController
-    let channel = FlutterMethodChannel(name: "training/scenario", binaryMessenger: controller.binaryMessenger)
-    let queue = DispatchQueue(label: "training.scenario.store")
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private let storeQueue = DispatchQueue(label: "training.scenario.store")
+
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // The scene owns the window. Register storage with the engine before Dart reads it.
+    let channel = FlutterMethodChannel(
+      name: "training/scenario",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    let queue = storeQueue
     channel.setMethodCallHandler { call, reply in
       queue.async {
         do {
@@ -40,6 +42,5 @@ import UIKit
         }
       }
     }
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 }

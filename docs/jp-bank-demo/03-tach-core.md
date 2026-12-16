@@ -2,7 +2,7 @@
 
 [Tổng quan](README.md) · [Dữ liệu](02-du-lieu-local.md) · [Điều kiện build](05-phan-phoi.md)
 
-**Điểm xuất phát** là `core_branch@a4fe3d7`. Đã tạo nhánh riêng `feature/jp-bank-demo`. Các bảng sau mô tả core gốc và kế hoạch lúc khảo sát. Nhánh demo đã chuyển sang Flutter 3.35.7, một entrypoint, ScenarioCubit và lưu file qua MethodChannel cho hai hệ điều hành. [Cấu hình và lệnh hiện tại](../../README.md).
+**Điểm xuất phát** là `core_branch@a4fe3d7`. Đã tạo nhánh riêng `feature/jp-bank-demo`. Các bảng sau mô tả core gốc và kế hoạch lúc khảo sát. Nhánh demo dùng Flutter 3.35.7 để thử Android. Runner cho iOS cần Flutter mới hỗ trợ UIScene. Hai hệ dùng chung entrypoint, ScenarioCubit và lưu file qua MethodChannel. [Cấu hình và lệnh hiện tại](../../README.md).
 
 ## Kết quả đọc mã nguồn
 
@@ -49,7 +49,7 @@ Kết quả `git ls-files` tại mốc gốc cho thấy **`new-upload-key.jks` v
 ```text
 lib/
   main.dart
-  app/             bootstrap, DemoApp, routes, DemoFrame
+  app/             bootstrap, TrainingApp, routes
   core/            theme, localization, formatters, clock
   domain/          Scenario, Ledger, RecipientKey, ScenarioValidator
   data/            ScenarioRepository, LocalScenarioStore, bundled_seed
@@ -72,7 +72,7 @@ integration_test/  offline_walkthrough, restart, upgrade
 | `SessionCubit` | Giữ snapshot và các tùy chọn hiển thị tạm thời. Bắt đầu lại hủy timer, xóa route và dựng H0 |
 | `TransferCubit` | Quản lý chọn ngân hàng, chi nhánh, tài khoản, xác nhận tên và nhập tiền theo đúng thứ tự. Tách việc điều hướng khỏi tính hợp lệ. Không có hàm gửi giao dịch ra ngoài |
 | `Ledger` và `ScenarioValidator` | Dart thuần, kiểm tham chiếu, số dư, ngày và kết quả tra tên. Cả Home, sao kê và trang chuyển đều đọc từ cùng phép tính |
-| `DemoFrame` | Gắn nhãn đào tạo bên ngoài cả Navigator và overlay. Bảo đảm sheet, modal, loading không che mất nhãn |
+| `TrainingApp` | Giữ nguyên vùng an toàn từ hệ điều hành. Mở cấu hình bằng cách giữ icon trên Home hoặc tab tài khoản. |
 | `LocalScenarioStore` | Đường dẫn riêng qua path_provider và một platform channel nhỏ cho no-backup nếu cần. Tách codec JSON và thao tác file để test lỗi ghi, bản hỏng và nâng cấp |
 
 **Phụ thuộc khởi điểm.** Flutter, flutter_localizations, flutter_bloc, equatable nếu dùng cho state, intl, path_provider, flutter_svg nếu dùng SVG. Giữ flutter_test, integration_test, flutter_lints. Bỏ Dio, http trực tiếp, Retrofit và generator, Firebase, connectivity, remote image, dotenv, auth, thông báo, webview/URL launcher và database nếu không có nhu cầu. Rà soát đồ thị bắc cầu sau mỗi lần đổi plugin. Không chọn một dependency chỉ vì core đã có sẵn.

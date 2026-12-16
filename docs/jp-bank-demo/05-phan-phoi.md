@@ -4,6 +4,41 @@
 
 **Đánh giá tại 16/12/2026.** Phát APK ký riêng khả thi nếu chính sách thiết bị cho phép cài ngoài cửa hàng. Với iPhone, có thể xuất IPA để cài trên **những máy đủ điều kiện ký**. Gửi một file IPA qua chat không tự cấp quyền chạy trên iPhone bất kỳ. Đã build APK ARM64 chế độ release, ký bằng khóa debug để thử trên máy. Chưa xác minh tài khoản Apple, số suất thiết bị còn lại, quyền cài của công ty hoặc build IPA. [Quy trình hai MacBook](../../README.md).
 
+## iPhone 14 Pro Max với iOS 27.3
+
+**Có thể cài trực tiếp bằng Ad Hoc** nếu Team Apple Developer còn hoạt động và profile của IPA chứa đúng UDID máy. [Apple liệt kê iPhone 14 Pro Max trong các máy dùng iOS 27](https://support.apple.com/guide/iphone/iphone-models-compatible-with-ios-27-iphe3fa5df43/27/ios/27). Đối chiếu ngày và mã build hệ điều hành tại [Apple Developer Releases](https://developer.apple.com/news/releases/). Trên điện thoại, kiểm tra **Cài đặt → Cài đặt chung → Giới thiệu → Phiên bản iOS**.
+
+### Chuẩn bị máy Mac ký
+
+1. Ví dụ phù hợp là Xcode 27.3 trên macOS Tahoe 26.6 trở lên. Bản này có SDK 27.3 và hỗ trợ deployment target iOS 15–27 theo [bảng Xcode của Apple](https://developer.apple.com/support/xcode/). Đó là cấu hình cho Mac build. iPhone nhận IPA không cần cài Xcode.
+2. Dùng một bản [Flutter stable mới hỗ trợ Xcode 27](https://docs.flutter.dev/platform-integration/ios/setup) trên Mac ký. Từ SDK iOS 27, UIKit [yêu cầu ứng dụng dùng vòng đời scene](https://developer.apple.com/documentation/uikit/transitioning-to-the-uikit-scene-based-life-cycle). Runner đã có `UIApplicationSceneManifest`, dùng `FlutterSceneDelegate` và đăng ký kênh lưu dữ liệu khi engine khởi tạo theo [hướng dẫn Flutter](https://docs.flutter.dev/release/breaking-changes/uiscenedelegate). Bản 3.35.7 trong `.fvmrc` để chạy Android trên Mac cũ thiếu API mới này.
+3. Trên Mac ký, kiểm tra `flutter --version` trỏ đến SDK mới. Nếu dùng FVM, có thể gọi `fvm spawn stable` thay cho `flutter` trong các lệnh dưới để tránh thay đổi phiên bản trong `.fvmrc`. Ghi lại bản Flutter và Xcode thực sự dùng khi ký. Kiểm tra thay đổi lockfile và project do Flutter sinh ra trước khi đồng bộ Git.
+
+```sh
+xcodebuild -version
+xcodebuild -showsdks
+flutter --version
+flutter doctor -v
+flutter pub get
+flutter analyze
+flutter test
+flutter build ios --release --no-codesign
+open ios/Runner.xcworkspace
+```
+
+Lệnh `--no-codesign` ở đây chỉ kiểm tra biên dịch và chuẩn bị workspace. Để cài, tiếp tục ký và xuất IPA theo các bước dưới.
+
+### Ghép đôi, ký và cài
+
+1. Mở khóa iPhone, cắm cáp dữ liệu, chọn **Tin cậy** nếu có lời nhắc. Mở Device Hub trên Mac, chọn iPhone để ghép đôi. Trong Finder, chọn iPhone và bấm vào số sê-ri để hiện UDID. Đăng ký máy trong **Apple Developer → Certificates, Identifiers & Profiles → Devices** nếu chưa có trong Team.
+2. Chọn Team trong **Runner → Signing & Capabilities**. Xác nhận App ID khớp Bundle ID (hiện là `vn.training.jpbankdemo`). Dùng ký tự động của Xcode hoặc chọn chứng chỉ Apple Distribution có khóa riêng và [profile Ad Hoc](https://developer.apple.com/help/account/provisioning-profiles/create-an-ad-hoc-provisioning-profile/) chứa máy này. Nếu chỉ vừa thêm UDID sau khi xuất IPA, cập nhật profile và xuất lại bản ký.
+3. Chọn thiết bị đích iOS trong Xcode, chạy **Product → Archive**. Trong Organizer chọn **Distribute App → Release Testing → Distribute → Export**. [Hướng dẫn phân phối cho thiết bị đã đăng ký](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices).
+4. Trong **Device Hub → iPhone → Apps → +**, chọn IPA đã ký và bấm Open. Có thể dùng Apple Configurator trên Mac. [Hướng dẫn cài IPA của Apple](https://developer.apple.com/documentation/xcode/managing-apps-on-devices).
+5. **Developer Mode** cần khi chạy trực tiếp bằng Xcode. Khi cài IPA qua Mac, làm theo yêu cầu của iOS hoặc Device Hub. Nếu được yêu cầu, mở **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển** (tiếng Nhật **設定 → プライバシーとセキュリティ → デベロッパモード**), bật, khởi động lại, xác nhận bật và nhập mật mã. Nếu chưa thấy mục này, bắt đầu ghép đôi với Mac trước. Apple cảnh báo việc bật chế độ này làm giảm bảo mật. [Hướng dẫn Developer Mode](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device).
+6. Mở lần đầu với Internet để iOS xác minh chữ ký khi cần. Sau đó bật chế độ máy bay, tắt Wi-Fi, lưu thử tên tiếng Nhật, đóng hẳn rồi mở lại. Kiểm tra dữ liệu còn nguyên. Với nhóm tham gia chương trình sau ngày 06/06/2021, Apple yêu cầu xác minh lần đầu qua [dịch vụ PPQ](https://developer.apple.com/help/account/provisioning-profiles/provisioning-profile-updates/).
+
+**Nếu không cài được**, đối chiếu UDID trong profile nhúng, Bundle ID, hạn chứng chỉ và hạn profile. Nếu app cài được nhưng thoát ngay, đọc log khởi động trong Device Hub, kiểm tra vòng đời scene và kênh `training/scenario`. Nếu iOS báo không xác minh được, thử kết nối Internet và kiểm tra mạng có chặn `ppq.apple.com` hay không.
+
 ## Chọn kênh theo tình huống
 
 | Tình huống | Kênh phù hợp | Điều kiện và chi phí vận hành |
@@ -20,8 +55,8 @@ Nếu cần hàng chục máy cá nhân đổi liên tục, không có IT quản
 | Kiểm tra local | Thực trạng | Hành động |
 |---|---|---|
 | `sw_vers`, `xcodebuild -version`, `xcodebuild -showsdks` | macOS 12.7.6, Xcode 14.1, iPhoneOS SDK 16.1 | Không dùng cấu hình này để cam kết phát hành iOS. Chọn Mac hoặc CI phù hợp. Xcode 26.0 yêu cầu tối thiểu macOS Sequoia 15.6 theo [bảng tương thích Xcode](https://developer.apple.com/xcode/system-requirements) |
-| `ios/Podfile` và project Xcode | Core cũ ép Pods 17.0. Bản demo đã bỏ cấu hình Pods cũ và dùng iOS 13 cho iPhone | Thống nhất phiên bản iOS tối thiểu thực sự hỗ trợ sau khi biết máy của sale. SDK dùng để biên dịch và hệ điều hành tối thiểu cài được là hai thông số khác nhau |
-| `.fvmrc` và Flutter cache | Core dùng 3.19.0, demo khóa Flutter 3.35.7 | Dùng cùng SDK trên hai máy và kiểm tra thực tế khi archive |
+| Runner | Chỉ iPhone. Cấu hình mặc định là iOS 13. Khi dùng SDK iOS 27.x, Runner đặt mức tối thiểu iOS 15 cho cả máy thật và Simulator | Xác nhận phiên bản tối thiểu trên gói đã ký trước khi gửi |
+| Flutter | Android dùng 3.35.7. iOS dùng SDK mới có `FlutterImplicitEngineDelegate` | Chạy lại bộ kiểm thử và xác nhận mở app, lưu cục bộ trên iPhone |
 
 Từ 28/04/2026, bản iOS **tải lên App Store Connect** phải dùng Xcode 26 trở lên và SDK iOS 26 trở lên theo [yêu cầu Apple](https://developer.apple.com/support/upcoming-requirements/). Áp dụng cho đường tải lên, bao gồm TestFlight và Custom Apps. Không dùng quy định upload đó để kết luận mọi bản Ad Hoc đều phải dùng Xcode 26. Kế hoạch hiện tại dành việc archive và ký IPA cho MacBook thứ hai.
 
@@ -45,7 +80,7 @@ Từ 28/04/2026, bản iOS **tải lên App Store Connect** phải dùng Xcode 2
 
 ## Lệnh tham chiếu cho cấu hình đích
 
-Dự án dùng một entrypoint `lib/main.dart`, không flavor. Cấu hình khóa trước khi phát cho sale. Trên nhánh này có thể dùng `./tool/flutterw` thay cho `flutter`. Bản thử đã build với tùy chọn Android `--target-platform android-arm64`.
+Dự án dùng một entrypoint `lib/main.dart`, không flavor. Cấu hình khóa trước khi phát cho sale. Trên Mac thử Android có thể dùng `./tool/flutterw` thay cho `flutter`. Trên Mac ký iOS dùng SDK mới như hướng dẫn ở đầu trang. Bản thử đã build với tùy chọn Android `--target-platform android-arm64`.
 
 ```sh
 flutter doctor -v
@@ -53,13 +88,13 @@ flutter pub get
 flutter analyze
 flutter test
 
-flutter build apk --release --build-number=1
+flutter build apk --release --target-platform android-arm64
 apk=build/app/outputs/flutter-apk/app-release.apk
 apksigner verify --verbose --print-certs "$apk"
 apkanalyzer manifest permissions "$apk"
 shasum -a 256 "$apk"
 
-flutter build ipa --release --export-method ad-hoc --build-number=1
+flutter build ipa --release --export-method ad-hoc
 ```
 
 Cần Android SDK Build Tools và Command-line Tools trên PATH. IPA ở `build/ios/ipa/` và archive ở `build/ios/archive/` khi export thành công. Nếu tổ hợp Flutter/Xcode không nhận tùy chọn xuất, dùng Organizer xuất thử đúng đội ký rồi tái dùng `ExportOptions.plist` phù hợp qua `flutter build ipa --release --export-options-plist=...`. Không dùng `--no-codesign` để phát cho sale. [Tài liệu Flutter cho iOS](https://docs.flutter.dev/deployment/ios) và [Android](https://docs.flutter.dev/deployment/android).
@@ -67,5 +102,5 @@ Cần Android SDK Build Tools và Command-line Tools trên PATH. IPA ở `build/
 ## Rủi ro giao diện và xét duyệt
 
 - [Apple mục 2.5.8](https://developer.apple.com/app-store/review/guidelines/#software-requirements) quy định từ chối môi trường Home thay thế. Mục [4.1](https://developer.apple.com/app-store/review/guidelines/#copycats) và [5.2](https://developer.apple.com/app-store/review/guidelines/#intellectual-property) nêu rủi ro sao chép, mạo danh, quyền đối với icon và giao diện dễ gây nhầm lẫn. Một bài tập Home nằm trong khung hướng dẫn vẫn cần đánh giá theo bản dựng thực tế.
-- Với bản cần review, nên thể hiện ngay mục tiêu đào tạo, hướng dẫn thao tác và đặt lại lượt, tên công ty, icon riêng, thông tin mẫu và nhãn demo cố định. Cân nhắc biến H0 thành trang bài học có minh họa điện thoại và tìm kiếm nội bộ. Thiết kế này vẫn giữ thao tác cần dạy. Không ẩn tính năng để qua duyệt.
+- Với bản cần review, nên thể hiện ngay mục tiêu đào tạo, hướng dẫn thao tác và đặt lại lượt, tên công ty, icon riêng và thông tin mẫu dễ nhận biết. Cân nhắc biến H0 thành trang bài học có minh họa điện thoại và tìm kiếm nội bộ. Thiết kế này vẫn giữ thao tác cần dạy. Không ẩn tính năng để qua duyệt.
 - Không trình bày app là dịch vụ ngân hàng, không mời khách nhập thông tin thật, không dùng tên và logo ngân hàng làm nhận diện app khi chưa được phép. Ad Hoc không cấp quyền dùng tài sản của bên thứ ba. Nếu phải giữ thương hiệu thật, cần chủ sở hữu xác nhận quyền và tổ chức rà soát điều kiện phân phối trước khi dùng với khách.

@@ -9,6 +9,7 @@ import '../../core/localization.dart';
 import '../../core/ui.dart';
 import '../../core/art.dart';
 import '../../data/scenario.dart';
+import '../editor/editor.dart';
 import '../practice/practice.dart';
 import 'artwork.dart';
 
@@ -158,32 +159,48 @@ class _LauncherState extends State<Launcher> {
                 SafeArea(
                   bottom: false,
                   minimum: EdgeInsets.only(
-                    bottom: MediaQuery.viewPaddingOf(context).bottom > 0
-                        ? 10
-                        : 8,
+                    // The dock glass can extend below the last tappable icon.
+                    bottom: math.max(
+                      8.0,
+                      MediaQuery.viewPaddingOf(context).bottom - 10,
+                    ),
                   ),
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 490),
                       child: LayoutBuilder(
                         builder: (context, c) {
-                          final dock = (c.maxWidth * .25).clamp(74.0, 107.0);
-                          final fontScale =
-                              MediaQuery.textScalerOf(context).scale(12) / 12;
-                          final strip = math.max(49.0, 28 + 19 * fontScale);
-                          final space = c.maxHeight - dock - strip;
-                          final row = math.min(space / 6, c.maxWidth * .253);
-                          final gap = math.max(0.0, space - 6 * row);
-                          final size = math.min(
-                            (c.maxWidth * .17).clamp(42.0, 73.0),
-                            math.max(30.0, row - 9 - 16 * fontScale),
-                          );
+                          final scaler = MediaQuery.textScalerOf(context);
                           final labelSize = (c.maxWidth * .0305).clamp(
                             10.0,
                             12.0,
                           );
+                          final dock = (c.maxWidth * .25).clamp(74.0, 107.0);
+                          final strip = math.max(
+                            49.0,
+                            26 + scaler.scale(12) * 1.38,
+                          );
+                          final space = c.maxHeight - dock - strip;
+                          // Fit six rows between the real status bar and search.
+                          final topGap = (space - c.maxWidth * 1.42).clamp(
+                            6.0,
+                            20.0,
+                          );
+                          final row = math.min(
+                            (space - topGap) / 6,
+                            c.maxWidth * .253,
+                          );
+                          final gap = math.max(0.0, space - topGap - 6 * row);
+                          final size = math.min(
+                            (c.maxWidth * .17).clamp(42.0, 73.0),
+                            math.max(
+                              30.0,
+                              row - 8 - scaler.scale(labelSize) * 1.38,
+                            ),
+                          );
                           return Column(
                             children: [
+                              SizedBox(height: topGap),
                               Expanded(
                                 child: Padding(
                                   padding: EdgeInsets.symmetric(
@@ -223,44 +240,48 @@ class _LauncherState extends State<Launcher> {
                                 child: Center(
                                   child: GestureDetector(
                                     key: const Key('open-search'),
+                                    behavior: HitTestBehavior.opaque,
                                     onTap: () => search(true),
                                     child: Semantics(
                                       button: true,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: .13,
+                                      child: Align(
+                                        widthFactor: 1,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 6,
                                           ),
-                                          borderRadius: BorderRadius.circular(
-                                            32,
-                                          ),
-                                          border: Border.all(
-                                            color: Colors.white24,
-                                            width: .6,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(
-                                              CupertinoIcons.search,
-                                              color: Colors.white,
-                                              size: 14,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withValues(
+                                              alpha: .13,
                                             ),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              context.tr('search'),
-                                              style: jp(
-                                                12,
+                                            borderRadius: BorderRadius.circular(
+                                              32,
+                                            ),
+                                            border: Border.all(
+                                              color: Colors.white24,
+                                              width: .6,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(
+                                                CupertinoIcons.search,
                                                 color: Colors.white,
-                                                weight: 600,
+                                                size: 14,
                                               ),
-                                            ),
-                                          ],
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                context.tr('search'),
+                                                style: jp(
+                                                  12,
+                                                  color: Colors.white,
+                                                  weight: 600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -354,6 +375,7 @@ class _LauncherState extends State<Launcher> {
       builder: (ctx) => PressScale(
         key: primary ? const Key('launch-icon') : null,
         onTap: () => primary ? openApp(ctx) : outside(ctx),
+        onLongPress: primary ? () => EditorPage.open(ctx) : null,
         child: Semantics(
           button: true,
           label: name,
@@ -473,6 +495,8 @@ class _LauncherState extends State<Launcher> {
                                       Expanded(
                                         child: Text(
                                           data.launcher['displayName'],
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
                                           style: jp(
                                             17,
                                             color: Colors.white,
@@ -515,13 +539,24 @@ class _LauncherState extends State<Launcher> {
                         },
                       ),
                     ),
-                    TextButton(
-                      onPressed: () => search(false),
-                      child: Text(
-                        context.tr('cancel'),
-                        style: jp(14, color: Colors.white),
+                    if (MediaQuery.sizeOf(context).width <
+                        MediaQuery.textScalerOf(context).scale(14) * 15)
+                      IconButton(
+                        tooltip: context.tr('cancel'),
+                        onPressed: () => search(false),
+                        icon: const Icon(
+                          CupertinoIcons.xmark,
+                          color: Colors.white,
+                        ),
+                      )
+                    else
+                      TextButton(
+                        onPressed: () => search(false),
+                        child: Text(
+                          context.tr('cancel'),
+                          style: jp(14, color: Colors.white),
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ],

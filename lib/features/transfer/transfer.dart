@@ -163,7 +163,6 @@ class _TransferPageState extends State<TransferPage> {
     go(_Step.history);
     waiting = false;
     final exercise = scenario.exercise;
-    final top = flowContentTop(context);
     await showGeneralDialog<void>(
       context: context,
       barrierColor: Colors.transparent,
@@ -173,7 +172,7 @@ class _TransferPageState extends State<TransferPage> {
           CurveTween(curve: Curves.easeOutCubic),
         );
         return Padding(
-          padding: EdgeInsets.only(top: top),
+          padding: EdgeInsets.only(top: flowContentTop(context)),
           child: ClipRect(
             child: Stack(
               fit: StackFit.expand,
@@ -346,13 +345,12 @@ class _TransferPageState extends State<TransferPage> {
   }
 
   Widget footer() {
+    final compact = MediaQuery.sizeOf(context).height < 740;
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(
-        step == _Step.history ? 17 : 24,
-        22,
-        step == _Step.history ? 17 : 24,
-        22,
+      padding: EdgeInsets.symmetric(
+        horizontal: step == _Step.history || compact ? 17 : 24,
+        vertical: compact ? 12 : 22,
       ),
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -513,39 +511,45 @@ class _TransferPageState extends State<TransferPage> {
           const SizedBox(height: 18),
           if (filtered.isEmpty) const Text('該当なし'),
           LayoutBuilder(
-            builder: (context, c) => Wrap(
-              spacing: 8,
-              runSpacing: 16,
-              children: [
-                for (final b in filtered)
-                  PressScale(
-                    onTap: () {
-                      bank = b;
-                      go(_Step.branches);
-                    },
-                    child: Container(
-                      width: (c.maxWidth - 16) / 3,
-                      constraints: const BoxConstraints(minHeight: 114),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: line, width: 1.4),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.fromLTRB(4, 21, 4, 10),
-                      child: Column(
-                        children: [
-                          BankMark(scenario.banks.indexOf(b)),
-                          const SizedBox(height: 12),
-                          Text(
-                            b['name'],
-                            textAlign: TextAlign.center,
-                            style: jp(11, weight: 590),
-                          ),
-                        ],
+            builder: (context, c) {
+              final label = MediaQuery.textScalerOf(context).scale(11);
+              final columns = ((c.maxWidth + 8) / (label * 6 + 16))
+                  .floor()
+                  .clamp(1, 3);
+              return Wrap(
+                spacing: 8,
+                runSpacing: 16,
+                children: [
+                  for (final b in filtered)
+                    PressScale(
+                      onTap: () {
+                        bank = b;
+                        go(_Step.branches);
+                      },
+                      child: Container(
+                        width: (c.maxWidth + 8) / columns - 8,
+                        constraints: const BoxConstraints(minHeight: 114),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: line, width: 1.4),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.fromLTRB(4, 21, 4, 10),
+                        child: Column(
+                          children: [
+                            BankMark(scenario.banks.indexOf(b)),
+                            const SizedBox(height: 12),
+                            Text(
+                              b['name'],
+                              textAlign: TextAlign.center,
+                              style: jp(11, weight: 590),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
+                ],
+              );
+            },
           ),
         ],
       ),

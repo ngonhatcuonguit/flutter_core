@@ -28,7 +28,7 @@ Tọa độ dưới đây là **pixel trên bản video 384 × 848**, gốc trê
 | 126 và 134 · T5 | Thẻ nhận x ≈ 17–370. Số tiền căn phải. Khung số dư cao khoảng 57. Ghi chú sau trường ngày, tên gửi gạch chân | Tự cuộn khi focus và khôi phục sau khi đóng bàn phím. Nút cuối giữ được khi cỡ chữ tăng |
 | 140 · T7 | Phần bị làm tối từ dưới header y ≈ 99. Bảng trắng từ y ≈ 537, cao khoảng 37% màn. Góc ≈ 20, tam giác ≈ 51 × 46, nút đóng y ≈ 769 | Bảng trượt từ đáy trong khung nghiệp vụ, cao theo văn bản, có thể cuộn khi cần. Nền là T0, không phải T5 |
 
-Giữ tỷ lệ vị trí theo vùng nội dung sau khi trừ safe area, nhãn đào tạo và bàn phím. Lề chính có thể khởi đầu ở 16 và 24 logical px. Bố cục rộng dùng giới hạn chiều rộng, màn thấp cuộn. Ưu tiên không cắt tên, không chồng nút lên số tiền. Chỉ vẽ một status bar do hệ điều hành cấp. Vòng tròn AssistiveTouch, đồng hồ đỏ khi ghi màn hình, vạch Home, pin, sóng và bàn phím gợi ý trong clip đều ở ngoài giao diện cần dựng.
+Giữ tỷ lệ vị trí theo vùng nội dung sau khi trừ vùng an toàn và bàn phím. Lề chính có thể khởi đầu ở 16 và 24 logical px. Bố cục rộng dùng giới hạn chiều rộng, màn thấp cuộn. Ưu tiên không cắt tên, không chồng nút lên số tiền. Chỉ vẽ một status bar do hệ điều hành cấp. Vòng tròn AssistiveTouch, đồng hồ đỏ khi ghi màn hình, vạch Home, pin, sóng và bàn phím gợi ý trong clip đều ở ngoài giao diện cần dựng.
 
 ## Màu lấy mẫu
 
@@ -82,7 +82,7 @@ Trên Mac thứ hai, đồng bộ cả hai thư mục `assets/icons` và `assets
 
 Trình biên dịch xử lý tuần tự trong một tiến trình Dart. Nếu xóa một SVG, xóa cả tệp `.vec` trùng tên. Lệnh `--check` phát hiện tệp thiếu, khác nội dung hoặc còn dư. Widget test kiểm tra việc giải mã và kích thước của từng hình.
 
-**Bố cục và chữ.** Dùng 4 cột ở kích thước mặc định. Lưới dịch vụ chuyển sang 3 cột khi mỗi ô không đủ 72 điểm theo tỉ lệ chữ, để tên tiếng Nhật có chỗ xuống dòng. Nút giữa rộng 61 điểm. Nhãn ứng dụng khoảng 10–12 điểm, nhãn dịch vụ khoảng 11, tiêu đề nghiệp vụ khoảng 18, số tiền 28–30. Đo lại trên iPhone vì bộ chữ và thước đo phông của hệ điều hành có thể khác Android.
+**Bố cục và chữ.** Dùng 4 cột ở kích thước mặc định. Khi tăng cỡ chữ, lưới dịch vụ có thể giảm còn 3 hoặc 2 cột. Danh mục ngân hàng dùng 1–3 cột. Khi thiếu chiều ngang, số tài khoản nằm trên dòng riêng. Thanh công cụ ở luồng sao kê và chuyển khoản cao 44 điểm, cộng đường phân cách 1 điểm, nằm dưới vùng an toàn. Nút giữa rộng 61 điểm. Nhãn ứng dụng khoảng 10–12 điểm, nhãn dịch vụ khoảng 11, tiêu đề nghiệp vụ khoảng 18, số tiền 28–30. Đo lại trên iPhone vì bộ chữ và thước đo phông của hệ điều hành có thể khác Android.
 
 **Chuyển động.** Cửa sổ mở từ khung biểu tượng được chạm trong 385 ms. Vòng sáng năm chấm mất 1.375 ms, mỗi chấm cách chấm kế tiếp 275 ms. Mở sao kê mất 1.740 ms, mở chuyển khoản 1.450 ms, bước chờ cuối 520 ms và bảng hạn chế trượt trong 295 ms. Đây là thời lượng cục bộ được chọn theo video. Khi bật Giảm chuyển động, app bỏ phần chuyển động và thời gian chờ mô phỏng.
 
@@ -101,4 +101,4 @@ Trình biên dịch xử lý tuần tự trong một tiến trình Dart. Nếu x
 | Thao tác và trạng thái | 20 | Chạm, quay lại, cuộn, ghim, thứ tự xác nhận, nút khóa/mở, bàn phím không che và kết quả đúng với bảng hành vi |
 | Chuyển động | 10 | Đúng hướng, đúng lớp nền, thời lượng lệch ≤ 100 ms so với mốc chuyển đã duyệt, không nháy hoặc lặp lớp chờ |
 
-Loại khỏi phép so ảnh phần hệ điều hành, dữ liệu nhận diện, hình hiệu thay thế và dải demo. Không loại toàn thẻ hay toàn màn chỉ vì có một trường động. Sau khi duyệt, lưu ảnh chuẩn **của bản demo bằng dữ liệu giả** cho golden test Flutter. So khớp với golden chỉ phát hiện hồi quy sau này, không chứng minh độ giống video ban đầu.
+Loại khỏi phép so ảnh phần hệ điều hành, dữ liệu nhận diện và hình hiệu thay thế. Không loại toàn thẻ hay toàn màn chỉ vì có một trường động. Sau khi duyệt, lưu ảnh chuẩn **của bản demo bằng dữ liệu giả** cho golden test Flutter. So khớp với golden chỉ phát hiện hồi quy sau này, không chứng minh độ giống video ban đầu.

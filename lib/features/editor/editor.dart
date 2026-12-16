@@ -9,6 +9,17 @@ import '../../core/ui.dart';
 import '../../core/localization.dart';
 
 class EditorPage extends StatefulWidget {
+  /// End the current exercise so that a changed scenario cannot leave an
+  /// open form pointing at a bank or recipient that no longer exists.
+  static void open(BuildContext context) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    ScaffoldMessenger.of(context).clearSnackBars();
+    Navigator.of(context).pushAndRemoveUntil<void>(
+      MaterialPageRoute<void>(builder: (_) => const EditorPage()),
+      (route) => route.isFirst,
+    );
+  }
+
   const EditorPage({super.key});
   @override
   State<EditorPage> createState() => _EditorPageState();

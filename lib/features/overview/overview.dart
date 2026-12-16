@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/ui.dart';
 import '../../core/art.dart';
 import '../../data/scenario.dart';
+import '../editor/editor.dart';
 import '../transfer/transfer.dart';
 import 'statement.dart';
 
@@ -69,6 +70,8 @@ class _OverviewState extends State<Overview> {
         ),
         child: SafeArea(
           top: false,
+          // A Home-button phone has no bottom inset for the raised centre tab.
+          minimum: const EdgeInsets.only(bottom: 8),
           child: SizedBox(
             height:
                 53 +
@@ -90,6 +93,9 @@ class _OverviewState extends State<Overview> {
                         behavior: HitTestBehavior.opaque,
                         key: Key('tab-$i'),
                         onTap: () => select(i),
+                        onLongPress: i == 4
+                            ? () => EditorPage.open(context)
+                            : null,
                         child: i == 2
                             ? OverflowBox(
                                 minWidth: 0,
@@ -206,30 +212,51 @@ class _DashboardState extends State<_Dashboard> {
                     const Art('training', 21),
                     const SizedBox(width: 5),
                     Expanded(
-                      child: Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              s.bankAndBranch,
-                              style: jp(13, weight: 570),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(s.owner['accountNumber'], style: jp(14)),
-                          const SizedBox(width: 6),
-                          const Art("copy", 15, tint: muted),
-                        ],
+                      child: LayoutBuilder(
+                        builder: (context, c) {
+                          final scaler = MediaQuery.textScalerOf(context);
+                          final branch = Text(
+                            s.bankAndBranch,
+                            style: jp(13, weight: 570),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          );
+                          final number = Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(s.owner['accountNumber'], style: jp(14)),
+                              const SizedBox(width: 6),
+                              const Art('copy', 15, tint: muted),
+                            ],
+                          );
+                          if (c.maxWidth <
+                              scaler.scale(13) * 9 +
+                                  scaler.scale(14) * 4.5 +
+                                  29) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                branch,
+                                FittedBox(fit: BoxFit.scaleDown, child: number),
+                              ],
+                            );
+                          }
+                          return Row(
+                            children: [
+                              Flexible(child: branch),
+                              const SizedBox(width: 8),
+                              number,
+                            ],
+                          );
+                        },
                       ),
                     ),
                     IconButton(
                       key: const Key('toggle-balance'),
-                      visualDensity: VisualDensity.compact,
                       padding: const EdgeInsets.all(3),
                       constraints: const BoxConstraints(
-                        minWidth: 40,
-                        minHeight: 40,
+                        minWidth: 44,
+                        minHeight: 44,
                       ),
                       onPressed: () => setState(() => hidden = !hidden),
                       icon: CircleAvatar(
@@ -287,7 +314,12 @@ class _DashboardState extends State<_Dashboard> {
               ],
             ),
           ),
-          const SizedBox(height: 46),
+          SizedBox(
+            height: (MediaQuery.sizeOf(context).height * .1 - 36).clamp(
+              20.0,
+              46.0,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: MediaQuery.disableAnimationsOf(context)
@@ -477,98 +509,113 @@ class _Grid extends StatelessWidget {
   Widget build(BuildContext context) {
     final h = grouped ? 103.0 : 77.0;
     return LayoutBuilder(
-      builder: (context, c) => Wrap(
-        children: [
-          for (final i in items)
-            SizedBox(
-              width:
-                  c.maxWidth /
-                  (c.maxWidth < MediaQuery.textScalerOf(context).scale(72) * 4
-                      ? 3
-                      : 4),
-              child: Semantics(
-                button: true,
-                child: PressScale(
-                  onTap: () => open(context, i),
-                  key: Key('${grouped ? "all" : "home"}-$i'),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: h),
-                    child: Column(
-                      children: [
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Container(
-                              width: grouped ? 58 : 35,
-                              height: grouped ? 58 : 35,
-                              decoration: BoxDecoration(
-                                color: grouped ? panel : Colors.white,
-                                shape: BoxShape.circle,
+      builder: (context, c) {
+        // Measure at the label's size for nonlinear system text scaling.
+        final label = MediaQuery.textScalerOf(context).scale(11.2);
+        final columns = c.maxWidth >= label * 6.4 * 4
+            ? 4
+            : c.maxWidth >= label * 5.5 * 3
+            ? 3
+            : 2;
+        return Wrap(
+          children: [
+            for (final i in items)
+              SizedBox(
+                width: c.maxWidth / columns,
+                child: Semantics(
+                  button: true,
+                  child: PressScale(
+                    onTap: () => open(context, i),
+                    key: Key('${grouped ? "all" : "home"}-$i'),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: h),
+                      child: Column(
+                        children: [
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                width: grouped ? 58 : 35,
+                                height: grouped ? 58 : 35,
+                                decoration: BoxDecoration(
+                                  color: grouped ? panel : Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                alignment: Alignment.center,
+                                child: Art(services[i].$1, 32),
                               ),
-                              alignment: Alignment.center,
-                              child: Art(services[i].$1, 32),
-                            ),
-                            if (grouped && _hasLink(i))
-                              const Positioned(
-                                right: 0,
-                                bottom: 0,
-                                child: Art('external', 12),
-                              ),
-                          ],
-                        ),
-                        SizedBox(height: grouped ? 7 : 3),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 1),
-                          child: Text.rich(
-                            TextSpan(
-                              text: services[i].$2,
-                              children: [
-                                if (!grouped && _hasLink(i))
-                                  const WidgetSpan(
-                                    alignment: PlaceholderAlignment.middle,
-                                    child: Padding(
-                                      padding: EdgeInsets.only(left: 2),
-                                      child: Art('external', 11),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            textAlign: TextAlign.center,
-                            style: jp(
-                              c.maxWidth < 320 ? 10 : 11.2,
-                              weight: 455,
-                            ).copyWith(height: 1.55),
+                              if (grouped && _hasLink(i))
+                                const Positioned(
+                                  right: 0,
+                                  bottom: 0,
+                                  child: Art('external', 12),
+                                ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(height: 5),
-                      ],
+                          SizedBox(height: grouped ? 7 : 3),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 1),
+                            child: Text.rich(
+                              TextSpan(
+                                text: services[i].$2,
+                                children: [
+                                  if (!grouped && _hasLink(i))
+                                    const WidgetSpan(
+                                      alignment: PlaceholderAlignment.middle,
+                                      child: Padding(
+                                        padding: EdgeInsets.only(left: 2),
+                                        child: Art('external', 11),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              textAlign: TextAlign.center,
+                              style: jp(
+                                c.maxWidth < 320 ? 10 : 11.2,
+                                weight: 455,
+                              ).copyWith(height: 1.55),
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 }
 
-Widget _title(String name, {bool bell = false}) => SizedBox(
-  height: 32,
-  child: Stack(
-    alignment: Alignment.center,
-    children: [
-      Center(child: Text(name, style: jp(17, weight: 700))),
-      if (bell)
-        const Positioned(
-          right: 17,
-          child: Badge(
-            backgroundColor: Color(0xffef525b),
-            smallSize: 7,
-            child: Art("bell", 24),
+Widget _title(String name, {bool bell = false}) => ConstrainedBox(
+  constraints: const BoxConstraints(minHeight: 44),
+  child: SizedBox(
+    width: double.infinity,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 6),
+          child: Text(
+            name,
+            textAlign: TextAlign.center,
+            style: jp(17, weight: 700),
           ),
         ),
-    ],
+        if (bell)
+          const Positioned(
+            right: 17,
+            child: Badge(
+              backgroundColor: Color(0xffef525b),
+              smallSize: 7,
+              child: Art("bell", 24),
+            ),
+          ),
+      ],
+    ),
   ),
 );
 
@@ -661,7 +708,7 @@ class _Account extends StatelessWidget {
     final text = switch (label) {
       '利用規約' => '研修専用のアプリです。架空の情報だけを入力してください。実際の口座への接続や送金は行いません。',
       'よくあるご質問' =>
-        '画面上部の「デモ・送金されません」を長押しすると設定を変更できます。振り込み画面の「？」で練習する振込先を確認できます。',
+        'ホーム画面のアプリアイコンか、下部の「アカウント」を長押しすると設定を変更できます。振り込み画面の「？」で練習する振込先を確認できます。',
       'お問い合わせ' => '設定や練習内容については研修担当者にお問い合わせください。',
       'ログインパターン再登録' => '練習用のパターンは保存されません。次回も自由に描けます。',
       'バージョン' => data.home['versionLabel'] as String,

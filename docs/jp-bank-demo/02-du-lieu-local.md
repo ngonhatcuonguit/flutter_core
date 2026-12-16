@@ -2,9 +2,9 @@
 
 [Tổng quan](README.md) · [Kịch bản mẫu](scenario.example.json) · [JSON Schema v1](scenario.schema.json)
 
-## Chỉnh dữ liệu trong bản 0.4.0
+## Chỉnh dữ liệu trong bản 0.4.1
 
-1. Nhấn giữ nhãn **デモ・送金されません** ở trên cùng. Ứng dụng kết thúc lượt hiện tại và mở **デモ設定** bằng tiếng Nhật. Khi bàn phím đã đóng, có thể chuyển sang **Tiếng Việt** mà vẫn giữ nội dung đang soạn.
+1. Nhấn giữ icon ngân hàng ở hàng 5, cột 3 của Home mô phỏng hoặc tab **アカウント** ở thanh điều hướng của ứng dụng. Ứng dụng kết thúc lượt hiện tại và mở **デモ設定** bằng tiếng Nhật. Khi bàn phím đã đóng, có thể chuyển sang **Tiếng Việt** mà vẫn giữ nội dung đang soạn.
 2. Chạm tên nhóm để mở. Với dòng sao kê, người nhận hoặc ngân hàng, chạm từng dòng để sửa. Chọn **反映** để đưa thay đổi vào bản nháp chung. Khi quay lại mà chưa áp dụng, có thể bỏ thay đổi riêng của dòng đó.
 3. Chọn **プレビュー** để kiểm tra tài khoản, số dư từng dòng, người nhận, số tiền gợi ý và thông báo cuối. Đóng bảng để sửa tiếp. Bước này chưa ghi dữ liệu.
 4. Chọn **保存して開始** để lưu và bắt đầu lại. Nếu một ô nhập sai, nhóm có ô đó sẽ mở. Nếu việc ghi thất bại, hãy giữ màn hình đang mở và thử lưu lại. **初期データに戻す** yêu cầu xác nhận và thay dữ liệu đã lưu bằng bản mẫu.

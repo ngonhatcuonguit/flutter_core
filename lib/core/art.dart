@@ -22,9 +22,15 @@ class Art extends StatelessWidget {
 
 /// A short press response that also cancels when a scroll wins the gesture.
 class PressScale extends StatefulWidget {
-  const PressScale({required this.child, required this.onTap, super.key});
+  const PressScale({
+    required this.child,
+    required this.onTap,
+    this.onLongPress,
+    super.key,
+  });
   final Widget child;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
   @override
   State<PressScale> createState() => _PressScaleState();
 }
@@ -42,6 +48,7 @@ class _PressScaleState extends State<PressScale> {
     onTapCancel: () => hold(false),
     onTapUp: (_) => hold(false),
     onTap: widget.onTap,
+    onLongPress: widget.onLongPress,
     child: AnimatedScale(
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero

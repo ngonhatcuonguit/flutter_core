@@ -32,18 +32,30 @@ class TestStore extends ScenarioStore {
 
 Finder byKey(String key) => find.byKey(Key(key));
 const boundaryKey = Key('screen');
-Future<void> mount(WidgetTester tester, TestStore store, Size size) async {
+// Synthetic portrait profiles, including compact layouts and enlarged call/status
+// areas. The product reads actual insets from the OS, never a list of models.
+FakeViewPadding safeInsets(Size size) => switch (size.height) {
+  780 || 844 => const FakeViewPadding(top: 47, bottom: 34),
+  812 || 896 || 926 => const FakeViewPadding(top: 44, bottom: 34),
+  852 || 932 => const FakeViewPadding(top: 59, bottom: 34),
+  874 || 956 => const FakeViewPadding(top: 62, bottom: 34),
+  _ => const FakeViewPadding(top: 20),
+};
+
+Future<void> mount(
+  WidgetTester tester,
+  TestStore store,
+  Size size, {
+  double dpr = 1,
+}) async {
   rootBundle.clear();
   final view = tester.view;
-  view.devicePixelRatio = 1;
-  view.physicalSize = size;
+  view.devicePixelRatio = dpr;
+  view.physicalSize = size * dpr;
+  final logical = safeInsets(size);
   final safe = FakeViewPadding(
-    top: size.height >= 852
-        ? 59
-        : size.height > 800
-        ? 47
-        : 20,
-    bottom: size.height > 800 ? 34 : 0,
+    top: logical.top * dpr,
+    bottom: logical.bottom * dpr,
   );
   view.padding = safe;
   view.viewPadding = safe;
@@ -89,7 +101,9 @@ Future<void> launch(WidgetTester tester, {bool viaSearch = false}) async {
   await tester.pump();
   if (viaSearch) {
     await tester.pump(const Duration(milliseconds: 530));
-    await preview(tester, '14-splash', settle: false);
+    if (tester.view.physicalSize.width / tester.view.devicePixelRatio == 390) {
+      await preview(tester, '14-splash', settle: false);
+    }
   }
   await tester.pump(const Duration(milliseconds: 1050));
   await tester.pumpAndSettle();
@@ -186,20 +200,54 @@ void main() {
     Size(320, 568),
     Size(360, 780),
     Size(375, 667),
+    Size(375, 812),
     Size(390, 844),
     Size(393, 852),
+    Size(402, 874),
+    Size(414, 736),
+    Size(414, 896),
+    Size(428, 926),
     Size(430, 932),
+    Size(440, 956),
   ]) {
     testWidgets('direct launch, practice, tabs and statement at $size', (
       tester,
     ) async {
       await mount(tester, TestStore(), size);
       final capture = size.width == 390;
+      final comparison = size.height == 667 || size.height == 932;
+      final safe = safeInsets(size);
+      final tiles = find.byType(TileArt);
+      expect(tiles, findsNWidgets(26));
+      expect(tester.getTopLeft(tiles.first).dy, greaterThanOrEqualTo(safe.top));
+      expect(
+        tester.getBottomLeft(tiles.last).dy,
+        lessThanOrEqualTo(size.height - safe.bottom),
+      );
+      final search = tester.getRect(byKey('open-search'));
+      expect(search.height, greaterThanOrEqualTo(44));
+      expect(search.top, greaterThan(tester.getBottomLeft(tiles.at(21)).dy));
+      expect(search.bottom, lessThan(tester.getTopLeft(tiles.at(22)).dy));
+      expect(byKey('demo-badge'), findsNothing);
       if (capture) await preview(tester, '01-launcher');
+      if (comparison) {
+        await preview(tester, 'iphone/${size.height.toInt()}-launcher');
+      }
       await launch(tester);
       if (capture) await preview(tester, '03-practice');
       await skip(tester);
       if (capture) await preview(tester, '04-overview');
+      if (comparison) {
+        await preview(tester, 'iphone/${size.height.toInt()}-overview');
+      }
+      expect(
+        tester.getTopLeft(byKey('toggle-balance')).dy,
+        greaterThanOrEqualTo(safe.top),
+      );
+      expect(
+        tester.getBottomLeft(byKey('tab-4')).dy,
+        lessThanOrEqualTo(size.height - (safe.bottom == 0 ? 8 : safe.bottom)),
+      );
       await press(tester, byKey('tab-4'));
       if (capture) await preview(tester, '05-account');
       expect(find.text('研修 太郎 様'), findsOneWidget);
@@ -208,17 +256,120 @@ void main() {
       await press(tester, byKey('all-2'));
       expect(find.text('普通預金取引明細照会'), findsOneWidget);
       if (capture) await preview(tester, '07-statement');
+      expect(
+        tester.getTopLeft(byKey('close-flow')).dy,
+        greaterThanOrEqualTo(safe.top),
+      );
+      expect(
+        tester.getBottomLeft(find.byType(AppBar)).dy,
+        closeTo(safe.top + 45, .1),
+      );
       await press(tester, byKey('close-flow'));
       expect(byKey('all-2'), findsOneWidget);
       await press(tester, byKey('tab-0'));
       await press(tester, byKey('home-0'));
       if (capture) await preview(tester, '08-transfer');
+      if (comparison) {
+        await preview(tester, 'iphone/${size.height.toInt()}-transfer');
+      }
+      expect(
+        tester.getBottomLeft(find.text('新しい振込先')).dy,
+        lessThan(size.height - safe.bottom),
+      );
       await press(tester, find.text('新しい振込先'));
       if (capture) await preview(tester, '09-banks');
       expect(find.text('さくらデモ銀行'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
+  testWidgets(
+    'iPhone 14 Pro Max at 3x respects live changes to top and bottom insets and opens settings',
+    (tester) async {
+      const size = Size(430, 932);
+      final store = TestStore();
+      await mount(tester, store, size, dpr: 3);
+      await press(tester, byKey('open-search'));
+      await tester.enterText(byKey('launcher-query'), '銀行');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 363 * 3);
+      tester.view.padding = const FakeViewPadding(top: 59 * 3);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getBottomLeft(byKey('launcher-query')).dy,
+        lessThan(size.height - 363),
+      );
+      expect(byKey('result-icon').hitTestable(), findsOneWidget);
+      tester.view.resetViewInsets();
+      tester.view.padding = tester.view.viewPadding;
+      await tester.pumpAndSettle();
+      await launch(tester, viaSearch: true);
+      await skip(tester);
+      expect(find.text('デモ・送金されません'), findsNothing);
+      await press(tester, byKey('home-2'));
+      expect(tester.getTopLeft(byKey('close-flow')).dy, closeTo(59, .1));
+      tester.view.padding = tester.view.viewPadding = const FakeViewPadding(
+        top: 75 * 3,
+        bottom: 21 * 3,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(byKey('flow-help')).dy, closeTo(75, .1));
+      await press(tester, byKey('close-flow'));
+      expect(tester.getBottomLeft(byKey('tab-4')).dy, closeTo(932 - 21, .1));
+      await tester.longPress(byKey('tab-4'));
+      await tester.pumpAndSettle();
+      expect(find.text('デモ設定'), findsOneWidget);
+      await tester.enterText(byKey('displayName'), 'あおば 太郎');
+      await press(tester, byKey('save-settings'));
+      expect(store.current.owner['displayName'], 'あおば 太郎');
+      expect(byKey('launch-icon'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'compact iPhone, large text and kana keyboard keep search and bank choices accessible',
+    (tester) async {
+      final platform = tester.platformDispatcher;
+      platform.textScaleFactorTestValue = 2;
+      addTearDown(platform.clearTextScaleFactorTestValue);
+      await mount(tester, TestStore(), const Size(320, 568));
+      await press(tester, byKey('open-search'));
+      await tester.enterText(byKey('launcher-query'), 'ぎんこう');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 285);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getBottomLeft(byKey('launcher-query')).dy,
+        lessThan(568 - 285),
+      );
+      expect(byKey('result-icon').hitTestable(), findsOneWidget);
+      await press(tester, find.byTooltip('キャンセル'));
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      await launch(tester);
+      await skip(tester);
+      expect(
+        tester.getTopLeft(find.text('0000101')).dy,
+        greaterThan(tester.getTopLeft(find.text(sample.bankAndBranch)).dy),
+      );
+      expect(
+        tester.getTopLeft(byKey('home-2')).dy,
+        greaterThan(tester.getTopLeft(byKey('home-0')).dy),
+      );
+      await press(tester, byKey('tab-1'));
+      await press(tester, byKey('all-2'));
+      await press(tester, byKey('close-flow'));
+      await press(tester, byKey('tab-0'));
+      await press(tester, byKey('home-0'));
+      await press(tester, find.text('新しい振込先'));
+      final bank = find.text('さくらデモ銀行');
+      await tester.ensureVisible(bank);
+      await tester.pumpAndSettle();
+      expect(bank.hitTestable(), findsOneWidget);
+      await press(tester, bank);
+      expect(byKey('directory'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('privacy is a session preference and only changes the drawing', (
     tester,
   ) async {
@@ -288,7 +439,7 @@ void main() {
     expect(byKey('launcher-query'), findsOneWidget);
     await press(tester, find.text('キャンセル'));
     expect(byKey('launcher-query'), findsNothing);
-    await tester.longPress(byKey('demo-badge'));
+    await tester.longPress(byKey('launch-icon'));
     await tester.pumpAndSettle();
     expect(find.text('デモ設定'), findsOneWidget);
     await tester.enterText(byKey('balance'), '10');
@@ -330,7 +481,7 @@ void main() {
   ) async {
     final store = TestStore();
     await mount(tester, store, const Size(390, 844));
-    await tester.longPress(byKey('demo-badge'));
+    await tester.longPress(byKey('launch-icon'));
     await tester.pumpAndSettle();
     await preview(tester, '10-editor');
     expect(find.text('デモ設定'), findsOneWidget);
@@ -536,7 +687,7 @@ void main() {
     Size size = const Size(390, 844),
   }) async {
     await mount(tester, store, size);
-    await tester.longPress(byKey('demo-badge'));
+    await tester.longPress(byKey('launch-icon'));
     await tester.pumpAndSettle();
   }
 
@@ -825,7 +976,7 @@ void main() {
       expect(store.current.recipients, hasLength(1));
       expect(store.current.recent, isEmpty);
       expect(store.current.exercise['errorTitle'], '研修中のお知らせ');
-      await tester.longPress(byKey('demo-badge'));
+      await tester.longPress(byKey('launch-icon'));
       await tester.pumpAndSettle();
       await press(tester, find.text('初期データに戻す'));
       await press(tester, find.text('初期化'));
@@ -925,7 +1076,10 @@ void main() {
       expect(tester.getCenter(byKey('home-0')).dx, closeTo(59, 2));
       expect(tester.getCenter(byKey('home-3')).dx, closeTo(331, 2));
       await press(tester, byKey('home-2'));
-      expect(tester.getBottomLeft(find.byType(AppBar)).dy, closeTo(99, 2));
+      expect(
+        tester.getBottomLeft(find.byType(AppBar)).dy,
+        closeTo(47 + 44 + 1, 0.1),
+      );
       final rows = find.text('メモ');
       for (int i = 1; i < 3; i++) {
         final pitch =

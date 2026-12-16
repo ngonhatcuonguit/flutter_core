@@ -1,8 +1,8 @@
 # 振込デモ · Hướng dẫn chuyển khoản bằng tiếng Nhật
 
-Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.4.0+4** chạy một kịch bản huấn luyện trên máy. Mỗi màn có nhãn **デモ・送金されません** (mô phỏng, không chuyển tiền). Dữ liệu đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
+Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.4.1+5** chạy một kịch bản huấn luyện trên máy. Dữ liệu đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
 
-[29 ảnh giao diện Flutter](docs/jp-bank-demo/previews/README.md) · [Đặc tả và kế hoạch](docs/jp-bank-demo/README.md) · [Đối chiếu video cục bộ](docs/jp-bank-demo/doi-chieu.html) · [Phân phối cho nhân viên](docs/jp-bank-demo/05-phan-phoi.md)
+[35 ảnh giao diện Flutter](docs/jp-bank-demo/previews/README.md) · [Đặc tả và kế hoạch](docs/jp-bank-demo/README.md) · [Đối chiếu video cục bộ](docs/jp-bank-demo/doi-chieu.html) · [Phân phối cho nhân viên](docs/jp-bank-demo/05-phan-phoi.md)
 
 ## Thử nhanh với bộ dữ liệu mặc định
 
@@ -12,7 +12,13 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.4
 4. Từ **ホーム** mở **振り込み** → **新しい振込先** → **さくらデモ銀行** (ô giữa). Gõ `012`, chọn **あおば支店 (012)**, giữ loại **普通**, nhập `0000123`. Chọn **受取人名確認**, bấm **次へ** qua hai bước kiểm tra người nhận.
 5. Nhập `100`, đóng bàn phím bằng **完了** nếu hiện, bấm **確認へ進む**. Ứng dụng hiện thông báo hạn chế giao dịch như cuối video. Bấm **閉じる** để xem lại lịch sử, số dư và sao kê không đổi.
 
-## Điểm mới trong bản 0.4.0
+## Điểm mới trong bản 0.4.1
+
+- Gỡ nhãn nổi. Vùng thao tác theo thanh trạng thái và mép dưới thực tế của máy.
+- Khi chữ lớn, số tài khoản có thể xuống dòng riêng, lưới dịch vụ và danh sách ngân hàng tự giảm số cột. [So sánh ba kích thước](docs/jp-bank-demo/previews/README.md#so-sánh-ba-kích-thước).
+- Runner chuyển sang `UIScene`. Xem [hướng dẫn build cho iPhone 14 Pro Max](docs/jp-bank-demo/05-phan-phoi.md#iphone-14-pro-max-với-ios-273).
+
+## Giao diện và tài nguyên
 
 - [84 biểu tượng SVG](assets/icons) dùng cho lưới ứng dụng, dock, tiện ích, ngân hàng mẫu và các nút nghiệp vụ. Máy thứ hai nhận sẵn [bản vector đã biên dịch](assets/compiled_icons) qua Git. Chỉ cần chạy [quy trình cập nhật icon](docs/jp-bank-demo/04-thiet-ke.md#bộ-hình-trong-bản-040) khi sửa SVG.
 - Căn lại lề thẻ, thanh trên, kích thước chữ, số tiền và khoảng cách từng hàng theo video. Lưới dịch vụ tự chuyển sang ba cột khi chữ lớn trên màn hẹp. Ảnh đối chiếu đã bật đổ bóng thật trong Flutter.
@@ -34,7 +40,7 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.4
 
 ## Mở cấu hình và thử lưu
 
-**Nhấn giữ nhãn xanh デモ・送金されません ở trên cùng** để vào **デモ設定**. Chọn **Tiếng Việt** ở góc trên nếu muốn chỉnh bằng tiếng Việt. Chuyển ngôn ngữ sẽ giữ nội dung đang soạn. Lượt thao tác đang dở sẽ kết thúc. Đây là lối tắt ẩn cho người trình bày, ai biết thao tác đều mở được. Chỉ nhập dữ liệu giả.
+**Nhấn giữ icon ngân hàng trong Home mô phỏng** (hàng 5, cột 3) hoặc **nhấn giữ tab アカウント** để vào **デモ設定**. Chọn **Tiếng Việt** ở góc trên nếu muốn chỉnh bằng tiếng Việt. Chuyển ngôn ngữ sẽ giữ nội dung đang soạn. Lượt thao tác đang dở sẽ kết thúc. Đây là lối tắt ẩn cho người trình bày, ai biết thao tác đều mở được. Chỉ nhập dữ liệu giả.
 
 - Đổi tên, tài khoản mẫu, chi nhánh, ngày giờ Nhật, số dư cuối kỳ, banner, điểm, lãi suất, tên dưới icon mô phỏng, từ khóa, các dòng sao kê, ngân hàng, người nhận, gợi ý số tiền và cảnh báo. Tên ứng dụng cài ở hệ điều hành vẫn là **振込デモ**.
 - Ví dụ, đổi số dư từ `371` sang `871`, chọn **保存して開始** (Lưu và bắt đầu), mở lại app. Số dư đầu kỳ tự đổi từ 16 thành 516 để khớp ba dòng tiền. Nếu số dư đầu kỳ bị âm, chỉnh lại tiền vào, tiền ra hoặc phí. Đóng hẳn app và mở lại để thử độ bền trên máy thật.
@@ -56,7 +62,7 @@ git switch feature/jp-bank-demo
 git pull --ff-only
 ```
 
-Dùng **Flutter 3.35.7** trên cả hai máy. Với FVM, chạy `fvm install 3.35.7` và `fvm use 3.35.7` trong thư mục dự án. Script dưới đây ưu tiên `.fvm/flutter_sdk` của riêng từng máy, dự phòng bằng Flutter trên PATH. Nếu không dùng FVM, trỏ VS Code tới bản SDK tương ứng. Không đồng bộ thư mục build, SDK, cấu hình ký, danh sách máy hay file dữ liệu riêng.
+**MacBook viết mã và thử Android** dùng Flutter 3.35.7 theo `.fvmrc`. Script `./tool/flutterw` ưu tiên `.fvm/flutter_sdk` rồi mới dùng Flutter trên PATH. **MacBook ký IPA** cần Flutter stable mới hỗ trợ Xcode 27 và `FlutterImplicitEngineDelegate`. Dùng trực tiếp Flutter của SDK mới theo [mục iOS](#ipa-trên-macbook-thứ-hai). Không đồng bộ thư mục build, SDK, cấu hình ký, danh sách thiết bị hay dữ liệu cá nhân.
 
 ```sh
 ./tool/flutterw --version
@@ -90,13 +96,13 @@ Nếu ổ đĩa còn ít chỗ, ưu tiên APK ARM64. Chừa thêm dung lượng 
 
 Có thể dùng Apple Developer Team đang hoạt động. **Ad Hoc** phù hợp để thử nội bộ trên danh sách iPhone cố định đã đăng ký. Không cần đưa bản thử lên App Store Connect. Chỉ gửi một tệp IPA qua tin nhắn sẽ không cấp quyền cài. Xem [hướng dẫn Apple về Ad Hoc](https://developer.apple.com/help/account/provisioning-profiles/create-an-ad-hoc-provisioning-profile/).
 
-1. Sau khi chạy các lệnh Flutter ở trên, mở `open ios/Runner.xcworkspace`. Trong **Runner → Signing & Capabilities**, chọn Team, đặt Bundle ID riêng cho app. Dự án tạm dùng `vn.training.jpbankdemo`, chưa gắn Team. Kiểm tra Xcode trên Mac thứ hai hỗ trợ thiết bị cần thử. Target đặt iOS 13, chỉ iPhone. Khả năng cài thực tế còn phải xác nhận.
+1. Theo [checklist cho iPhone 14 Pro Max và iOS 27.3](docs/jp-bank-demo/05-phan-phoi.md#iphone-14-pro-max-với-ios-273), chạy Flutter stable mới trên Mac ký để chuẩn bị Runner. Mở `ios/Runner.xcworkspace`, chọn **Runner → Signing & Capabilities** và Team. Dự án tạm dùng `vn.training.jpbankdemo`, chưa gắn Team.
 2. Dùng Finder hoặc Xcode lấy UDID của từng iPhone. Trong Apple Developer mở **Certificates, Identifiers & Profiles**, đăng ký App ID trùng Bundle ID và thêm thiết bị ở **Devices**. [Hạn mức](https://developer.apple.com/help/account/devices/devices-overview/) là 100 iPhone mỗi năm thành viên dùng chung toàn Team, gồm các máy đã dùng cho app khác.
 3. Khi ký thủ công, chọn **Apple Distribution** còn hạn và có private key trên Mac ký. Có thể dùng chứng chỉ của Team hiện tại nếu có khóa tương ứng. Nếu cần chuyển khóa, dùng Keychain và kênh bảo mật riêng của tổ chức. Không thu hồi chứng chỉ của các app khác. Tại **Profiles → + → Distribution → Ad Hoc** chọn đúng App ID, chứng chỉ và danh sách iPhone. Tải và cài profile. Nếu Xcode quản lý ký tự động, kiểm tra đúng Team và thiết bị trong profile xuất ra.
 4. Trong Xcode chọn thiết bị đích iOS thật hoặc Any iOS Device, **Product → Archive → Distribute App → Release Testing** (Ad Hoc trên một số phiên bản). Để xuất profile thủ công, dùng lựa chọn phân phối tùy chỉnh tương ứng. [Quy trình của Apple](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices). Khi đã cấu hình ký có thể dùng [Flutter CLI](https://docs.flutter.dev/deployment/ios).
 
 ```sh
-./tool/flutterw build ipa --release --export-method ad-hoc --build-number=2
+flutter build ipa --release --export-method ad-hoc
 ```
 
 5. Cài IPA từ `build/ios/ipa/` hoặc thư mục Organizer vừa xuất vào iPhone đã đăng ký bằng **Apple Configurator** hoặc **Device Hub** qua Mac. Mở lần đầu khi có Internet vì [Apple có thể yêu cầu kiểm tra chứng chỉ](https://developer.apple.com/help/account/provisioning-profiles/provisioning-profile-updates). Tắt hẳn ứng dụng, bật chế độ máy bay, kiểm tra lại toàn bộ bài tập và dữ liệu đã lưu.
@@ -104,5 +110,5 @@ Có thể dùng Apple Developer Team đang hoạt động. **Ad Hoc** phù hợp
 
 ## Kiểm tra giao diện
 
-- [Bộ kiểm thử](test/training_test.dart) có sáu kích thước logic từ 320 × 568 đến 430 × 932, vùng an toàn giả lập, thử luồng tìm kiếm, chỉnh dữ liệu, bàn phím và kết quả hạn chế. Dùng kho giả khi thử lưu. Cần thử lưu thật sau khi tắt ứng dụng trên Android và iPhone.
+- [Bộ kiểm thử](test/training_test.dart) có 12 kích thước logic từ 320 × 568 đến 440 × 956, vùng an toàn giả lập, thử luồng tìm kiếm, chỉnh dữ liệu, bàn phím và kết quả hạn chế. Dùng kho giả khi thử lưu. Cần thử lưu thật sau khi tắt ứng dụng trên Android và iPhone.
 - [Tư liệu đối chiếu và cách tạo lại ảnh Flutter](docs/jp-bank-demo/previews/README.md). Trên Android, font [Noto Sans JP](https://github.com/google/fonts/tree/main/ofl/notosansjp) dùng theo [OFL](assets/fonts/OFL.txt), được đóng gói để dùng ngoại tuyến. Icon đào tạo do dự án tự vẽ, có [mã tạo tài nguyên](tool/draw_app_icon.swift).
