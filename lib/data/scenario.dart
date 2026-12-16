@@ -7,7 +7,12 @@ typedef Json = Map<String, dynamic>;
 
 String normalize(String input) {
   return String.fromCharCodes(
-    input.runes.map((r) => r >= 0xff01 && r <= 0xff5e ? r - 0xfee0 : r),
+    input.runes.map((r) {
+      // Compare kana in a shared script without modifying composed text.
+      if (r >= 0x30a1 && r <= 0x30f6) return r - 0x60;
+      if (r >= 0xff01 && r <= 0xff5e) return r - 0xfee0;
+      return r;
+    }),
   ).toLowerCase().replaceAll(RegExp(r'[\s　]+'), '');
 }
 
@@ -102,7 +107,7 @@ class Scenario {
   factory Scenario.decode(String data) {
     final value = jsonDecode(data) as Json;
     if (value['schemaVersion'] != 1) {
-      throw const FormatException('Phiên bản dữ liệu chưa hỗ trợ.');
+      throw const FormatException('edit.schemaVersion');
     }
     final s = Scenario._(value);
     void check(bool ok, String message) {
@@ -113,7 +118,7 @@ class Scenario {
       for (final key in fields) {
         check(
           map[key] is String && (map[key] as String).trim().isNotEmpty,
-          'Thiếu thông tin $key.',
+          'edit.missingValue',
         );
       }
     }
@@ -126,18 +131,18 @@ class Scenario {
       'accountLabel',
       'lastLogin',
     ]);
-    check(validJst(s.owner['lastLogin']), 'Ngày đăng nhập chưa đúng.');
+    check(validJst(s.owner['lastLogin']), 'edit.invalidLogin');
     requiredStrings(s.home, ['banner', 'versionLabel']);
     for (final key in ['points', 'foreignRateBps', 'domesticRateBps']) {
-      check(s.home[key] is int && s.home[key] >= 0, 'Giá trị không hợp lệ.');
+      check(s.home[key] is int && s.home[key] >= 0, 'edit.invalidValue');
     }
     requiredStrings(s.exercise, ['errorTitle', 'errorMessage', 'dateLabel']);
-    check(s.exercise['result'] == 'restricted', 'Kịch bản chưa được hỗ trợ.');
+    check(s.exercise['result'] == 'restricted', 'edit.invalidExercise');
     check(
       s.banks.length == 9 &&
           s.banks.map((b) => b['id']).toSet().length == 9 &&
           s.banks.map((b) => b['code']).toSet().length == 9,
-      'Danh mục ngân hàng không hợp lệ.',
+      'edit.invalidBanks',
     );
     for (final bank in s.banks) {
       requiredStrings(bank, ['id', 'name', 'code']);
@@ -147,13 +152,13 @@ class Scenario {
         RegExp(r'^[0-9]{4}$').hasMatch(bank['code']) &&
             branches.isNotEmpty &&
             branches.map((b) => b['code']).toSet().length == branches.length,
-        'Kiểm tra lại mã ngân hàng và chi nhánh.',
+        'edit.invalidBranch',
       );
       for (final branch in branches) {
         requiredStrings(branch, ['name', 'code']);
         check(
           RegExp(r'^[0-9]{3}$').hasMatch(branch['code']),
-          'Mã chi nhánh cần 3 chữ số.',
+          'edit.invalidBranchCode',
         );
       }
     }
@@ -161,7 +166,7 @@ class Scenario {
       s.branch(person);
       check(
         RegExp(r'^[0-9]{7}$').hasMatch(person['accountNumber']),
-        'Số tài khoản mẫu cần 7 chữ số.',
+        'edit.invalidNumber',
       );
     }
     final keys = <String>{};
@@ -172,7 +177,7 @@ class Scenario {
         keys.add(
           "${r['bankId']}-${r['branchCode']}-${r['accountType']}-${r['accountNumber']}",
         ),
-        'Người nhận bị trùng.',
+        'edit.duplicate',
       );
     }
     for (final id in [...s.recent, s.exercise['recipientId'] as String]) {
@@ -182,13 +187,10 @@ class Scenario {
     final last = s.statement['to'] as String;
     check(
       validDate(first) && validDate(last) && first.compareTo(last) <= 0,
-      'Kiểm tra kỳ sao kê.',
+      'edit.invalidPeriod',
     );
     int opening = s.statement['openingYen'];
-    check(
-      opening >= 0 && opening <= 999999999,
-      'Số dư đầu kỳ không hợp lệ. Hãy kiểm tra các dòng sao kê.',
-    );
+    check(opening >= 0 && opening <= 999999999, 'edit.invalidOpening');
     var prior = '';
     for (final entry in s.ledger) {
       final row = entry.fields;
@@ -199,7 +201,7 @@ class Scenario {
             time.compareTo(prior) >= 0 &&
             time.substring(0, 10).compareTo(first) >= 0 &&
             time.substring(0, 10).compareTo(last) <= 0,
-        'Kiểm tra thứ tự và kỳ sao kê.',
+        'edit.invalidOrder',
       );
       prior = time;
       check(
@@ -208,14 +210,14 @@ class Scenario {
             row['amountYen'] <= 999999999 &&
             entry.balance >= 0 &&
             entry.balance <= 999999999,
-        'Số dư của một dòng sao kê nằm ngoài giới hạn.',
+        'edit.invalidBalance',
       );
     }
     check(
       s.exercise['suggestedYen'] is int &&
           s.exercise['suggestedYen'] > 0 &&
           s.exercise['suggestedYen'] <= s.balance,
-      'Số tiền gợi ý phải từ 1 đến số dư cuối.',
+      'edit.invalidSuggestion',
     );
     return s;
   }
@@ -239,6 +241,12 @@ class ScenarioStore {
       throw StateError('Read-back verification failed');
     }
   }
+}
+
+// Only the switch state is held for the session, never the drawing.
+class HideTraceCubit extends Cubit<bool> {
+  HideTraceCubit() : super(false);
+  void setHidden(bool hidden) => emit(hidden);
 }
 
 class ScenarioCubit extends Cubit<Scenario> {

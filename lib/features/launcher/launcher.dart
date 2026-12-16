@@ -23,6 +23,9 @@ class _LauncherState extends State<Launcher> {
   final field = FocusNode();
   bool searching = false;
   bool opening = false;
+  double drag = 0;
+  final resultOrigin = GlobalKey();
+  final homeOrigin = GlobalKey();
   @override
   void initState() {
     super.initState();
@@ -32,14 +35,12 @@ class _LauncherState extends State<Launcher> {
         showDialog<void>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Không đọc được cấu hình'),
-            content: const Text(
-              'Đang dùng mẫu tạm thời. Bản trên máy vẫn được giữ cho đến khi bạn lưu thay đổi trong Cấu hình.',
-            ),
+            title: const Text('設定を読み込めませんでした'),
+            content: const Text('一時的にサンプルを表示しています。設定を保存するまで端末内のデータは保持されます。'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Đã hiểu'),
+                child: const Text('閉じる'),
               ),
             ],
           ),
@@ -69,7 +70,10 @@ class _LauncherState extends State<Launcher> {
   Future<void> openApp(BuildContext source) async {
     if (opening) return;
     opening = true;
-    final box = source.findRenderObject() as RenderBox;
+    final origin = searching ? resultOrigin : homeOrigin;
+    final box =
+        (origin.currentContext ?? source).findRenderObject() as RenderBox;
+    final boxWidth = box.size.width;
     final center = box.localToGlobal(box.size.center(Offset.zero));
     final screen = MediaQuery.sizeOf(context);
     final anchor = Alignment(
@@ -79,21 +83,20 @@ class _LauncherState extends State<Launcher> {
     search(false);
     await Navigator.of(context).push(
       PageRouteBuilder<void>(
-        transitionDuration: Duration(
-          milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 290,
-        ),
+        transitionDuration: motion(context, 290),
+        reverseTransitionDuration: motion(context, 225),
         pageBuilder: (_, _, _) => const PracticePage(),
         transitionsBuilder: (_, animation, _, child) {
-          final curve = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          );
-          return FadeTransition(
-            opacity: curve,
-            child: ScaleTransition(
-              alignment: anchor,
-              scale: Tween<double>(begin: .17, end: 1).animate(curve),
-              child: child,
+          final t = Curves.easeOutCubic.transform(animation.value);
+          return Transform.scale(
+            alignment: anchor,
+            scale: lerpDouble(boxWidth / screen.width, 1, t)!,
+            child: Opacity(
+              opacity: (t * 2.5).clamp(0, 1),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(65 * (1 - t)),
+                child: child,
+              ),
             ),
           );
         },
@@ -119,27 +122,44 @@ class _LauncherState extends State<Launcher> {
           resizeToAvoidBottomInset: false,
           body: GestureDetector(
             behavior: HitTestBehavior.opaque,
+            onVerticalDragStart: (_) => drag = 0,
+            onVerticalDragUpdate: (event) => drag += event.primaryDelta ?? 0,
             onVerticalDragEnd: (details) {
-              if ((details.primaryVelocity ?? 0) > 140) search(true);
+              final speed = details.primaryVelocity ?? 0;
+              if (drag > 42 || speed > 170) search(true);
+              if (drag < -42 || speed < -170) search(false);
             },
             child: Stack(
               fit: StackFit.expand,
               children: [
                 const RepaintBoundary(child: CustomPaint(painter: Wallpaper())),
                 SafeArea(
-                  minimum: const EdgeInsets.only(bottom: 8),
+                  bottom: false,
+                  minimum: EdgeInsets.only(
+                    bottom: MediaQuery.viewPaddingOf(context).bottom > 0
+                        ? 10
+                        : 8,
+                  ),
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 490),
                       child: LayoutBuilder(
                         builder: (context, c) {
                           final dock = (c.maxWidth * .25).clamp(74.0, 107.0);
-                          final row = (c.maxHeight - dock - 55) / 6;
+                          final fontScale =
+                              MediaQuery.textScalerOf(context).scale(12) / 12;
+                          final strip = math.max(49.0, 28 + 19 * fontScale);
+                          final space = c.maxHeight - dock - strip;
+                          final row = math.min(space / 6, c.maxWidth * .253);
+                          final gap = math.max(0.0, space - 6 * row);
                           final size = math.min(
                             (c.maxWidth * .17).clamp(42.0, 73.0),
-                            math.max(33.0, row - 24),
+                            math.max(30.0, row - 9 - 16 * fontScale),
                           );
-                          final labelSize = (size * .19).clamp(10.0, 13.0);
+                          final labelSize = (c.maxWidth * .03).clamp(
+                            10.0,
+                            12.0,
+                          );
                           return Column(
                             children: [
                               Expanded(
@@ -175,8 +195,9 @@ class _LauncherState extends State<Launcher> {
                                   ),
                                 ),
                               ),
+                              SizedBox(height: gap),
                               SizedBox(
-                                height: 49,
+                                height: strip,
                                 child: Center(
                                   child: GestureDetector(
                                     key: const Key('open-search'),
@@ -185,8 +206,8 @@ class _LauncherState extends State<Launcher> {
                                       button: true,
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(
-                                          horizontal: 13,
-                                          vertical: 7,
+                                          horizontal: 10,
+                                          vertical: 6,
                                         ),
                                         decoration: BoxDecoration(
                                           color: Colors.white.withValues(
@@ -271,7 +292,21 @@ class _LauncherState extends State<Launcher> {
                     ),
                   ),
                 ),
-                if (searching) _searchView(data),
+                AnimatedSwitcher(
+                  duration: motion(context, 235),
+                  reverseDuration: motion(context, 170),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeIn,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      alignment: Alignment.bottomCenter,
+                      scale: Tween(begin: .97, end: 1.0).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: searching ? _searchView(data) : null,
+                ),
               ],
             ),
           ),
@@ -297,7 +332,7 @@ class _LauncherState extends State<Launcher> {
           child: Column(
             children: [
               const SizedBox(height: 3),
-              TileArt(i, size: size),
+              TileArt(i, key: primary ? homeOrigin : null, size: size),
               const SizedBox(height: 4),
               Flexible(
                 child: Padding(
@@ -305,7 +340,7 @@ class _LauncherState extends State<Launcher> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      if (i < 17 && i != 7)
+                      if (i < 17 && i != 11)
                         Icon(
                           CupertinoIcons.cloud_download,
                           size: labelSize + 1,
@@ -316,8 +351,8 @@ class _LauncherState extends State<Launcher> {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          textScaler: TextScaler.noScaling,
-                          style: jp(labelSize, color: Colors.white, weight: 415)
+
+                          style: jp(labelSize, color: Colors.white, weight: 405)
                               .copyWith(
                                 shadows: const [
                                   Shadow(
@@ -394,7 +429,11 @@ class _LauncherState extends State<Launcher> {
                                   ),
                                   child: Row(
                                     children: [
-                                      const TileArt(bankIndex, size: 56),
+                                      TileArt(
+                                        bankIndex,
+                                        key: resultOrigin,
+                                        size: 56,
+                                      ),
                                       const SizedBox(width: 16),
                                       Expanded(
                                         child: Text(
@@ -431,9 +470,10 @@ class _LauncherState extends State<Launcher> {
                         focusNode: field,
                         placeholder: context.tr('search'),
                         backgroundColor: Colors.white.withValues(alpha: .87),
-                        borderRadius: BorderRadius.circular(17),
+                        borderRadius: BorderRadius.circular(30),
                         padding: const EdgeInsets.all(12),
                         style: jp(17),
+                        keyboardType: TextInputType.text,
                         autocorrect: false,
                         onSubmitted: (value) {
                           if (data.matches(value)) openApp(context);

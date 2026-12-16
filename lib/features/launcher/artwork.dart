@@ -31,14 +31,14 @@ class Wallpaper extends CustomPainter {
     fill(
       Path()..addRect(screen),
       screen,
-      [0xffa2c8db, 0xffcedfe4, 0xff86c6ed, 0xff204ca4],
+      [0xff8dbed4, 0xffe2ebe4, 0xffc4dff6, 0xff298ee2],
       Alignment.topCenter,
       Alignment.bottomCenter,
     );
     final top = Path()
       ..moveTo(216, -55)
-      ..cubicTo(103, 106, 96, 300, 323, 488)
-      ..lineTo(450, 577)
+      ..cubicTo(115, 106, 82, 285, 330, 409)
+      ..lineTo(450, 433)
       ..lineTo(450, -55)
       ..close();
     fill(
@@ -51,7 +51,7 @@ class Wallpaper extends CustomPainter {
     fill(
       Path()
         ..moveTo(268, -45)
-        ..cubicTo(390, 165, 301, 315, 421, 469)
+        ..cubicTo(390, 165, 301, 315, 421, 419)
         ..lineTo(435, -40)
         ..close(),
       screen,
@@ -75,7 +75,7 @@ class Wallpaper extends CustomPainter {
     fill(
       aqua,
       Rect.fromLTRB(-10, 300, 363, 847),
-      [0xffcafcf7, 0xff9befe2, 0xff50d5ed, 0xff0d9ccb],
+      [0xffc2fbf1, 0xffa9eee6, 0xff6bcae3, 0xff056fa8],
       Alignment.topLeft,
       Alignment.bottomRight,
     );
@@ -142,11 +142,11 @@ const tileNames = [
   'フリーボード',
   'ジャーナル',
   'ヒント',
-  'メール',
+  'Gmail',
   '',
   'トークン',
-  '認証アプリ',
-  '仕事メール',
+  'Authenticator',
+  'Outlook',
 ];
 const bankIndex = 18;
 const _symbols = <IconData>[
@@ -231,6 +231,21 @@ class TileArt extends StatelessWidget {
           colors: _palette[index].map(Color.new).toList(),
         ),
       ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(color: const Color(0x55ffffff), width: .7),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0x4affffff),
+            Color(0x00ffffff),
+            Color(0x03000000),
+            Color(0x16000000),
+          ],
+          stops: [0, .33, .66, 1],
+        ),
+      ),
       child: ClipRRect(
         borderRadius: radius,
         child: index == bankIndex
@@ -306,6 +321,30 @@ class TileArt extends StatelessWidget {
           children: [
             glyph(_symbols[index], color: Colors.orange, width: 48),
             glyph(CupertinoIcons.house, color: Colors.amberAccent, width: 31),
+          ],
+        );
+      case 4:
+        return Stack(
+          children: [
+            circle(46, Colors.white54, stroke: 3.3),
+            circle(32, Colors.white70, stroke: 3.3),
+            Positioned(top: 18, left: 26, child: circle(12, Colors.white)),
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 21),
+                child: Container(
+                  width: 11,
+                  height: 23,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(7),
+                    color: Colors.white,
+                    boxShadow: const [
+                      BoxShadow(blurRadius: 2, color: Colors.purple),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ],
         );
       case 6:
@@ -441,11 +480,7 @@ class TileArt extends StatelessWidget {
           child: glyph(Icons.auto_stories_rounded, width: 45),
         );
       case 17:
-        return glyph(
-          _symbols[index],
-          color: const Color(0xffeb4747),
-          width: 47,
-        );
+        return const CustomPaint(painter: _Envelope());
       case 19:
         return glyph(
           _symbols[index],
@@ -474,7 +509,38 @@ class TileArt extends StatelessWidget {
           ),
         );
       case 21:
-        return glyph(_symbols[index], color: const Color(0xff1265bf));
+        return Stack(
+          children: [
+            Center(
+              child: Transform.rotate(
+                angle: -.56,
+                child: Container(
+                  width: 41,
+                  height: 37,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(9),
+                    gradient: const LinearGradient(
+                      colors: [
+                        Color(0xff23c6ff),
+                        Color(0xff2244ca),
+                        Color(0xff4536aa),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 10,
+              bottom: 7,
+              child: glyph(
+                _symbols[index],
+                width: 44,
+                color: const Color(0xff0889dd),
+              ),
+            ),
+          ],
+        );
       case 23:
         return Stack(
           children: [
@@ -494,4 +560,30 @@ class TileArt extends StatelessWidget {
         return glyph(_symbols[index]);
     }
   }
+}
+
+class _Envelope extends CustomPainter {
+  const _Envelope();
+  @override
+  void paint(Canvas canvas, Size size) {
+    void stroke(double x, double y, double u, double v, int color) {
+      canvas.drawLine(
+        Offset(x, y),
+        Offset(u, v),
+        Paint()
+          ..color = Color(color)
+          ..strokeWidth = 9
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
+    stroke(12, 17, 12, 47, 0xff4285f4);
+    stroke(52, 17, 52, 47, 0xff34a853);
+    stroke(12, 17, 32, 33, 0xffea4335);
+    stroke(32, 33, 52, 17, 0xffea4335);
+    stroke(52, 17, 52, 23, 0xfffbbc05);
+  }
+
+  @override
+  bool shouldRepaint(_Envelope oldDelegate) => false;
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../data/scenario.dart';
 import '../../core/localization.dart';
 import '../../core/ui.dart';
 import '../overview/overview.dart';
@@ -38,10 +40,26 @@ class _PracticePageState extends State<PracticePage> {
       Navigator.pushReplacement(
         context,
         PageRouteBuilder<void>(
-          transitionDuration: const Duration(milliseconds: 180),
+          transitionDuration: motion(context, 320),
           pageBuilder: (_, _, _) => const Overview(),
-          transitionsBuilder: (_, animation, _, child) =>
-              FadeTransition(opacity: animation, child: child),
+          transitionsBuilder: (_, animation, _, child) {
+            if (animation.isCompleted) return child;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                FadeTransition(opacity: animation, child: child),
+                IgnorePointer(
+                  child: FadeTransition(
+                    opacity: ReverseAnimation(animation),
+                    child: const ColoredBox(
+                      color: Colors.white60,
+                      child: Center(child: Dots()),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       );
     });
@@ -71,10 +89,14 @@ class _PracticePageState extends State<PracticePage> {
           children: [
             Column(
               children: [
-                const SizedBox(height: 5),
+                const SizedBox(height: 2),
                 Text('ログイン', style: jp(16, weight: 700)),
-                const SizedBox(height: 34),
-                Text(context.tr('practice'), style: jp(13)),
+                const SizedBox(height: 31),
+                Text(
+                  context.tr('practice'),
+                  textAlign: TextAlign.center,
+                  style: jp(13),
+                ),
                 const SizedBox(height: 5),
                 Text('実際のパターンは使わないでください', style: jp(11, color: muted)),
                 Expanded(
@@ -95,7 +117,7 @@ class _PracticePageState extends State<PracticePage> {
                   ),
                 ),
                 Container(
-                  height: 76,
+                  height: 72,
                   width: double.infinity,
                   decoration: const BoxDecoration(
                     color: Colors.white,
@@ -175,7 +197,9 @@ class _TrainingGridState extends State<_TrainingGrid> {
       onPanEnd: (_) => finish(false),
       onPanCancel: () => finish(true),
       child: CustomPaint(
-        painter: _GridPaint(List.of(visited), end),
+        painter: context.watch<HideTraceCubit>().state
+            ? _GridPaint(const [], null)
+            : _GridPaint(List.of(visited), end),
         size: Size.square(c.maxWidth),
       ),
     ),

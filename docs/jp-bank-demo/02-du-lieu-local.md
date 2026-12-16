@@ -2,11 +2,11 @@
 
 [Tổng quan](README.md) · [Kịch bản mẫu](scenario.example.json) · [JSON Schema v1](scenario.schema.json)
 
-**Bản thử 0.1.0.** Đã hỗ trợ sửa dữ liệu trên khung có sẵn gồm ba dòng sao kê và hai người nhận. Các tính năng thêm, xóa, đổi thứ tự, xem trước tại chỗ và tự cuộn tới lỗi là thiết kế cho vòng tiếp theo. [Phạm vi hiện tại](../../README.md).
+**Bản thử 0.2.0.** Đã hỗ trợ sửa dữ liệu trên khung có sẵn gồm ba dòng sao kê và hai người nhận. Các tính năng thêm, xóa, đổi thứ tự, xem trước tại chỗ và tự cuộn tới lỗi là thiết kế cho vòng tiếp theo. [Phạm vi hiện tại](../../README.md).
 
 ## Cách nhân viên sử dụng
 
-1. Nhấn giữ nhãn **デモ・送金されません** để mở **Cấu hình demo**. Lần đầu app đọc bản mẫu đóng gói. C0 nhắc chỉ dùng dữ liệu giả.
+1. Nhấn giữ nhãn **デモ・送金されません** để mở **デモ設定**. Có thể bấm **Tiếng Việt** để dùng các nhãn trong hướng dẫn này. Lần đầu app đọc bản mẫu đóng gói. C0 nhắc chỉ dùng dữ liệu giả.
 2. Chỉnh trong bản nháp. Sửa số dư cuối, ứng dụng tính ngược số dư đầu kỳ. Kiểm tra lỗi ở từng nhóm và thông báo cuối màn hình khi lưu.
 3. Chọn **Lưu và bắt đầu**. Kiểm tra toàn bộ, ghi xuống bộ nhớ riêng của ứng dụng, đọc lại để kiểm tra rồi về H0. Không yêu cầu nhân viên sửa JSON, build lại app hay truy cập cài đặt hệ thống.
 4. Để về đầu buổi, nhấn giữ nhãn demo rồi quay lại mà không sửa cấu hình. **Khôi phục dữ liệu mẫu** trong C0 yêu cầu xác nhận vì sẽ thay mọi chỉnh sửa đã lưu. Thoát khi chưa lưu có lựa chọn giữ màn sửa hoặc bỏ thay đổi.
@@ -25,7 +25,7 @@
 | Bài tập | `exercise.recipientId`, `suggestedYen`, `dateLabel` | Chọn người để hướng dẫn, số tiền gợi ý ở C0 và ngày trình diễn. T5 luôn bắt đầu rỗng với gợi ý 0円 để nhân viên tự gõ |
 | Lỗi | `exercise.result`, `errorTitle`, `errorMessage` | Kết quả v1 cố định `restricted`. Đổi được tiêu đề và giải thích tiếng Nhật ở T7. Nhãn demo do app vẽ riêng, không thể sửa hay tắt |
 
-Phần chữ tĩnh như tên tab, câu hướng dẫn, nút, nhãn đơn vị và tiêu đề màn ở tệp ngôn ngữ Nhật. C0 sử dụng tiếng Việt. Font, hình nền, biểu tượng, màu thương hiệu và tên cài đặt thuộc gói ứng dụng. Không nhận HTML, link, đường dẫn hay ảnh từ Internet. Cho xem trước chữ dài và có thể xuống dòng, không cắt mất số tiền.
+Phần chữ tĩnh như tên tab, câu hướng dẫn, nút, nhãn đơn vị và tiêu đề màn ở tệp ngôn ngữ Nhật. C0 dùng tiếng Nhật mặc định và có thể chuyển sang tiếng Việt. Font, hình nền, biểu tượng, màu thương hiệu và tên cài đặt thuộc gói ứng dụng. Không nhận HTML, link, đường dẫn hay ảnh từ Internet. Cho xem trước chữ dài và có thể xuống dòng, không cắt mất số tiền.
 
 ## Quy tắc miền dữ liệu
 
@@ -54,7 +54,7 @@ S1 hiện phí trước, sau đó lệnh đã chuyển và cuối cùng tiền v
 
 ## Lưu trữ, lỗi và nâng cấp
 
-- Duy trì một bản cấu hình đang dùng. Mẫu chỉ đọc đóng trong `assets/demo/scenario.v1.json`. Tệp làm việc `scenario.json` nằm trong thư mục riêng, không ở cache, không dùng thư mục dùng chung. Nháp chỉnh sửa, truy vấn, nét vẽ, trạng thái màn và lệnh chuyển chỉ ở RAM. Không ghi dữ liệu trường vào log, clipboard hay sự kiện phân tích.
+- Duy trì một bản cấu hình đang dùng. Mẫu chỉ đọc đóng trong `assets/demo/scenario.v1.json`. Tệp làm việc `training-v1.json` nằm trong thư mục riêng, không ở cache, không dùng thư mục dùng chung. Nháp chỉnh sửa, truy vấn, nét vẽ, trạng thái màn và lệnh chuyển chỉ ở RAM. Không ghi dữ liệu trường vào log, clipboard hay sự kiện phân tích.
 - Android dùng `getNoBackupFilesDir()` theo [hướng dẫn Auto Backup](https://developer.android.com/identity/data/autobackup). iOS dùng Application Support và đặt `isExcludedFromBackupKey` sau mỗi lần ghi hoặc thay tệp, kể cả tệp dự phòng, theo [hướng dẫn Apple](https://developer.apple.com/documentation/foundation/urlresourcekey/isexcludedfrombackupkey). Kiểm thử khôi phục bản sao lưu theo chính sách thiết bị. Không hỗ trợ đồng bộ giữa máy.
 - Lưu tuần tự, chặn nhấn hai lần. Ghi UTF-8 vào tệp tạm cùng thư mục, flush, đọc lại và kiểm tra, lưu bản tốt trước đó thành `scenario.bak` rồi thay tệp chính bằng thao tác đổi tên nguyên tử trên cùng hệ thống tệp. Kiểm tra lại tệp chính trước khi thông báo thành công. Nếu hết dung lượng hoặc lỗi ghi, giữ nháp, báo chưa lưu, khôi phục bản tốt nếu cần. Không báo đã lưu khi chỉ còn trong RAM.
 - Lần đầu dùng mẫu. Nếu tệp chính hỏng, thử backup đã kiểm tra, báo đang dùng dự phòng và cho chọn phục hồi hoặc mẫu. Nếu cả hai hỏng, không âm thầm ghi đè. Khi khôi phục mặc định thành công, xóa cả nháp, backup cũ và tệp tạm. Bản v1 từ chối ghi đè dữ liệu có phiên bản mới hơn. Khi nâng cấp phải chuyển đổi theo từng phiên bản, kiểm tra rồi mới thay.

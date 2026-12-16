@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/scenario.dart';
 import '../../core/ui.dart';
+import '../../core/localization.dart';
 
 class EditorPage extends StatefulWidget {
   const EditorPage({super.key});
@@ -11,6 +12,26 @@ class EditorPage extends StatefulWidget {
 }
 
 class _EditorPageState extends State<EditorPage> {
+  bool vietnamese = false;
+  @override
+  Widget build(BuildContext context) => Localizations.override(
+    context: context,
+    locale: vietnamese ? const Locale('vi') : const Locale('ja', 'JP'),
+    child: _EditorForm(
+      onSwitch: () => setState(() => vietnamese = !vietnamese),
+    ),
+  );
+}
+
+class _EditorForm extends StatefulWidget {
+  const _EditorForm({required this.onSwitch});
+  final VoidCallback onSwitch;
+  @override
+  State<_EditorForm> createState() => _EditorFormState();
+}
+
+class _EditorFormState extends State<_EditorForm> {
+  String tr(String key) => context.tr(key);
   final form = GlobalKey<FormState>();
   late final cubit = context.read<ScenarioCubit>();
   late final draft = cubit.state.draft();
@@ -35,7 +56,7 @@ class _EditorPageState extends State<EditorPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Hủy'),
+              child: Text(tr('edit.dismiss')),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
@@ -50,15 +71,12 @@ class _EditorPageState extends State<EditorPage> {
     if (writing) return;
     FocusManager.instance.primaryFocus?.unfocus();
     if (reset) {
-      if (!await confirm(
-            'Thay toàn bộ thay đổi bằng dữ liệu mẫu?',
-            'Khôi phục',
-          ) ||
+      if (!await confirm(tr('edit.confirmReset'), tr('edit.restore')) ||
           !mounted) {
         return;
       }
     } else if (!form.currentState!.validate()) {
-      warn('Kiểm tra lại các trường được đánh dấu đỏ.');
+      warn(tr('edit.checkFields'));
       return;
     }
     setState(() => writing = true);
@@ -73,9 +91,7 @@ class _EditorPageState extends State<EditorPage> {
             .toSet()
             .toList();
         if (aliases.length > 12 || aliases.any((key) => key.length > 30)) {
-          throw const FormatException(
-            'Dùng tối đa 12 từ khóa, mỗi từ khóa tối đa 30 ký tự.',
-          );
+          throw const FormatException('edit.aliasLimit');
         }
         draft['launcher']['aliases'] = aliases;
         final statement = draft['statement'] as Json;
@@ -93,17 +109,16 @@ class _EditorPageState extends State<EditorPage> {
       });
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Đã lưu trên thiết bị'),
-          duration: Duration(seconds: 1),
+        SnackBar(
+          content: Text(tr('edit.saved')),
+          duration: const Duration(seconds: 1),
         ),
       );
     } on FormatException catch (e) {
-      warn(e.message);
+      if (mounted) warn(tr(e.message));
     } catch (_) {
-      warn(
-        'Không lưu được. Kiểm tra mã, số dư và dung lượng trống rồi thử lại.',
-      );
+      if (!mounted) return;
+      warn(tr('edit.writeFailed'));
     } finally {
       if (mounted && writing) setState(() => writing = false);
     }
@@ -147,22 +162,22 @@ class _EditorPageState extends State<EditorPage> {
         ),
         validator: (input) {
           final value = input?.trim() ?? '';
-          if (value.isEmpty && key != 'aliases') return 'Không được để trống';
+          if (value.isEmpty && key != 'aliases') return tr('edit.required');
           if ((key == 'from' || key == 'to') && !validDate(value)) {
-            return 'Nhập ngày hợp lệ theo dạng YYYY-MM-DD';
+            return tr('edit.dateFormat');
           }
           if (digits != null && value.length != digits) {
-            return 'Nhập đủ $digits chữ số';
+            return tr('edit.digits').replaceAll('{count}', digits.toString());
           }
           if (key.endsWith('Bps') && int.parse(value) > 10000) {
-            return 'Tối đa 10.000';
+            return tr('edit.rateLimit');
           }
           if (key == 'lastLogin' || key == 'at') {
             if (!RegExp(
                   r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+09:00$',
                 ).hasMatch(value) ||
                 !validJst(value)) {
-              return 'VD 2026-04-10T10:05:00+09:00';
+              return '2026-04-10T10:05:00+09:00';
             }
           }
           return null;
@@ -196,7 +211,7 @@ class _EditorPageState extends State<EditorPage> {
     return field(
       location,
       'code',
-      'Mã chi nhánh',
+      tr('edit.branchCode'),
       id: '$prefix-branch',
       digits: 3,
       changed: (old, next) {
@@ -230,7 +245,7 @@ class _EditorPageState extends State<EditorPage> {
       canPop: !edited && !writing,
       onPopInvokedWithResult: (popped, _) async {
         if (popped || writing) return;
-        if (await confirm('Bỏ thay đổi chưa lưu?', 'Bỏ thay đổi') &&
+        if (await confirm(tr('edit.confirmDiscard'), tr('edit.discard')) &&
             context.mounted) {
           Navigator.pop(context);
         }
@@ -238,9 +253,20 @@ class _EditorPageState extends State<EditorPage> {
       child: Scaffold(
         backgroundColor: panel,
         appBar: AppBar(
-          title: const Text(
-            'Cấu hình demo',
-            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600),
+          actions: [
+            TextButton(
+              key: const Key('editor-language'),
+              onPressed: writing ? null : widget.onSwitch,
+              child: Text(
+                Localizations.localeOf(context).languageCode == 'ja'
+                    ? 'Tiếng Việt'
+                    : '日本語',
+              ),
+            ),
+          ],
+          title: Text(
+            tr('edit.settings'),
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600),
           ),
         ),
         bottomNavigationBar: Material(
@@ -250,7 +276,7 @@ class _EditorPageState extends State<EditorPage> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: ActionButton(
-                writing ? 'Đang lưu…' : 'Lưu và bắt đầu',
+                writing ? tr('edit.saving') : tr('edit.save'),
                 writing ? null : () => save(),
                 key: const Key('save-settings'),
               ),
@@ -267,124 +293,104 @@ class _EditorPageState extends State<EditorPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    'Chỉ dùng tên và số liệu hư cấu. Cấu hình này được lưu riêng trên thiết bị.',
-                    style: jp(14, color: navy),
-                  ),
+                  Text(tr('edit.notice'), style: jp(14, color: navy)),
                   const SizedBox(height: 14),
-                  group('Tài khoản và số dư', [
-                    field(owner, 'displayName', 'Tên hiển thị'),
-                    field(owner, 'senderKana', 'Tên người gửi (kana)'),
+                  group(tr('edit.balanceGroup'), [
+                    field(owner, 'displayName', tr('edit.ownerName')),
+                    field(owner, 'senderKana', tr('edit.sender')),
                     field(
                       owner,
                       'accountNumber',
-                      'Số tài khoản mẫu',
+                      tr('edit.accountNumber'),
                       digits: 7,
                     ),
-                    field(fields, 'balance', 'Số dư cuối (JPY)'),
+                    field(fields, 'balance', tr('edit.balance')),
                     const SizedBox(height: 8),
-                    Text(
-                      'Số dư đầu kỳ sẽ tự điều chỉnh để khớp với sao kê.',
-                      style: jp(12, color: muted),
-                    ),
-                    field(bank(owner), 'code', 'Mã ngân hàng', digits: 4),
+                    Text(tr('edit.openingHint'), style: jp(12, color: muted)),
+                    field(bank(owner), 'code', tr('edit.bankCode'), digits: 4),
                     field(
                       branch(owner),
                       'name',
-                      'Tên chi nhánh',
+                      tr('edit.branchName'),
                       id: 'owner-branch-name',
                       limit: 28,
                     ),
                     branchField(owner, 'owner'),
-                    field(owner, 'lastLogin', 'Lần đăng nhập trước (giờ Nhật)'),
+                    field(owner, 'lastLogin', tr('edit.lastLogin')),
                   ], open: true),
-                  group('Màn hình chính', [
+                  group(tr('edit.homeGroup'), [
                     field(
                       draft['launcher'],
                       'displayName',
-                      'Tên dưới icon',
+                      tr('edit.appTitle'),
                       id: 'launcher-name',
                       limit: 18,
                     ),
-                    field(
-                      fields,
-                      'aliases',
-                      'Từ khóa, phân cách bằng dấu phẩy',
-                      limit: 380,
-                    ),
-                    field(home, 'banner', 'Nội dung banner', limit: 80),
-                    field(
-                      home,
-                      'versionLabel',
-                      'Phiên bản hiển thị',
-                      limit: 20,
-                    ),
+                    field(fields, 'aliases', tr('edit.keywords'), limit: 380),
+                    field(home, 'banner', tr('edit.banner'), limit: 80),
+                    field(home, 'versionLabel', tr('edit.version'), limit: 20),
                     field(
                       owner,
                       'accountLabel',
-                      'Loại tài khoản hiển thị',
+                      tr('edit.accountType'),
                       limit: 16,
                     ),
-                    field(home, 'domesticRateBps', 'Lãi suất JPY (40 = 0,4%)'),
-                    field(
-                      home,
-                      'foreignRateBps',
-                      'Lãi suất ngoại tệ (200 = 2%)',
-                    ),
-                    field(home, 'points', 'Điểm'),
+                    field(home, 'domesticRateBps', tr('edit.domesticRate')),
+                    field(home, 'foreignRateBps', tr('edit.foreignRate')),
+                    field(home, 'points', tr('edit.points')),
                   ]),
-                  group('Sao kê mẫu', [
+                  group(tr('edit.statementGroup'), [
                     field(
                       draft['statement'],
                       'from',
-                      'Từ ngày (YYYY-MM-DD)',
+                      tr('edit.from'),
                       limit: 10,
                     ),
-                    field(
-                      draft['statement'],
-                      'to',
-                      'Đến ngày (YYYY-MM-DD)',
-                      limit: 10,
-                    ),
+                    field(draft['statement'], 'to', tr('edit.to'), limit: 10),
                     for (final (i, row) in entries.indexed) ...[
                       const SizedBox(height: 12),
                       Text(
-                        const {
-                          'credit': 'Tiền vào',
-                          'debit': 'Tiền ra',
-                          'fee': 'Phí',
+                        {
+                          'credit': tr('edit.credit'),
+                          'debit': tr('edit.debit'),
+                          'fee': tr('edit.fee'),
                         }[row['kind']]!,
                       ),
                       field(
                         row,
                         'label',
-                        'Nội dung',
+                        tr('edit.description'),
                         id: 'label-$i',
                         limit: 45,
                       ),
-                      field(row, 'amountYen', 'Số tiền (JPY)', id: 'amount-$i'),
-                      field(row, 'at', 'Thời điểm (giờ Nhật)', id: 'time-$i'),
+                      field(
+                        row,
+                        'amountYen',
+                        tr('edit.amount'),
+                        id: 'amount-$i',
+                      ),
+                      field(row, 'at', tr('edit.dateTime'), id: 'time-$i'),
                       field(
                         row,
                         'ref',
-                        'Mã giao dịch',
+                        tr('edit.ref'),
                         id: 'ref-$i',
                         limit: 18,
                       ),
                     ],
                   ]),
-                  group('Người nhận và bài tập', [
+                  group(tr('edit.recipientGroup'), [
                     field(
                       bank(target),
                       'name',
-                      'Ngân hàng mẫu',
+                      tr('edit.bankName'),
                       limit: 28,
                       id: 'recipient-bank',
                     ),
                     field(
                       branch(target),
                       'name',
-                      'Chi nhánh',
+                      tr('edit.branch'),
                       limit: 28,
                       id: 'recipient-branch-name',
                     ),
@@ -392,40 +398,50 @@ class _EditorPageState extends State<EditorPage> {
                     field(
                       target,
                       'accountNumber',
-                      'Tài khoản mẫu',
+                      tr('edit.targetAccount'),
                       digits: 7,
                       id: 'recipient-account',
                     ),
-                    field(target, 'nameKana', 'Tên người nhận'),
-                    field(exercise, 'suggestedYen', 'Số tiền gợi ý (JPY)'),
-                    field(exercise, 'dateLabel', 'Ngày chuyển', limit: 20),
+                    field(target, 'nameKana', tr('edit.recipient')),
+                    field(exercise, 'suggestedYen', tr('edit.suggestedAmount')),
+                    field(
+                      exercise,
+                      'dateLabel',
+                      tr('edit.transferDate'),
+                      limit: 20,
+                    ),
                     field(
                       exercise,
                       'errorTitle',
-                      'Tiêu đề cảnh báo',
+                      tr('edit.errorTitle'),
                       limit: 50,
                     ),
                     field(
                       exercise,
                       'errorMessage',
-                      'Nội dung cảnh báo',
+                      tr('edit.errorMessage'),
                       limit: 180,
                     ),
                   ]),
                   for (final r in oldRecipients)
-                    group('Lịch sử người nhận', [
-                      field(r, 'nameKana', 'Tên người nhận cũ', id: 'old-name'),
+                    group(tr('edit.recentGroup'), [
+                      field(
+                        r,
+                        'nameKana',
+                        tr('edit.recentRecipient'),
+                        id: 'old-name',
+                      ),
                       field(
                         bank(r),
                         'name',
-                        'Ngân hàng',
+                        tr('edit.bank'),
                         id: 'old-bank',
                         limit: 28,
                       ),
                       field(
                         branch(r),
                         'name',
-                        'Chi nhánh',
+                        tr('edit.branch'),
                         id: 'old-branch-name',
                         limit: 28,
                       ),
@@ -433,17 +449,17 @@ class _EditorPageState extends State<EditorPage> {
                       field(
                         r,
                         'accountNumber',
-                        'Số tài khoản mẫu',
+                        tr('edit.accountNumber'),
                         id: 'old-number',
                         digits: 7,
                       ),
                     ]),
-                  group('Các ngân hàng còn lại', [
+                  group(tr('edit.others'), [
                     for (final b in others) ...[
                       field(
                         b,
                         'name',
-                        'Ngân hàng ${b["id"]}',
+                        tr('edit.bankId').replaceAll('{id}', b['id']),
                         id: 'bank-${b["id"]}',
                         limit: 28,
                       ),
@@ -451,7 +467,7 @@ class _EditorPageState extends State<EditorPage> {
                         field(
                           location,
                           'name',
-                          'Tên chi nhánh',
+                          tr('edit.branchName'),
                           id: 'branch-${b["id"]}-${location["code"]}',
                           limit: 28,
                         ),
@@ -459,7 +475,7 @@ class _EditorPageState extends State<EditorPage> {
                   ]),
                   TextButton(
                     onPressed: () => save(reset: true),
-                    child: const Text('Khôi phục dữ liệu mẫu'),
+                    child: Text(tr('edit.resetData')),
                   ),
                 ],
               ),

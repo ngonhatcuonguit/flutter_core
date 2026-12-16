@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
+import 'package:flutter/cupertino.dart' show CupertinoSwitch;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -71,6 +72,7 @@ Future<void> preview(
 
 Future<void> press(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }
@@ -114,6 +116,8 @@ void main() {
     expect(sample.ledger.map((e) => e.balance), [50016, 516, 371]);
     expect(sample.matches('  ＢＡＮＫ '), isTrue);
     expect(sample.matches('銀行'), isTrue);
+    expect(sample.matches('ギンコウ'), isTrue);
+    expect(sample.matches('フリコミ'), isTrue);
     expect(sample.matches('JP'), isTrue);
     expect(sample.matches(' '), isFalse);
     expect(sample.matches('calendar'), isFalse);
@@ -186,6 +190,26 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+  testWidgets('privacy is a session preference and only changes the drawing', (
+    tester,
+  ) async {
+    final store = TestStore();
+    await mount(tester, store, const Size(390, 844));
+    await launch(tester);
+    await skip(tester);
+    await press(tester, byKey('tab-4'));
+    await press(tester, byKey('hide-trace'));
+    expect(tester.widget<CupertinoSwitch>(byKey('hide-trace')).value, isTrue);
+    await tester.drag(find.text('プライバシー設定'), const Offset(0, 540));
+    await tester.pumpAndSettle();
+    await press(tester, find.text('ログアウト'));
+    await launch(tester);
+    await skip(tester);
+    await press(tester, byKey('tab-4'));
+    expect(tester.widget<CupertinoSwitch>(byKey('hide-trace')).value, isTrue);
+    expect(store.current.encode(), sample.encode());
+  });
+
   testWidgets('search only the demo and enter with a practice gesture', (
     tester,
   ) async {
@@ -237,7 +261,10 @@ void main() {
     expect(byKey('launcher-query'), findsNothing);
     await tester.longPress(byKey('demo-badge'));
     await tester.pumpAndSettle();
+    expect(find.text('デモ設定'), findsOneWidget);
     await tester.enterText(byKey('balance'), '10');
+    await press(tester, byKey('editor-language'));
+    expect(tester.widget<TextFormField>(byKey('balance')).initialValue, '10');
     await tester.tap(byKey('save-settings'));
     await tester.pumpAndSettle();
     expect(find.text('Cấu hình demo'), findsOneWidget);
@@ -256,7 +283,7 @@ void main() {
       expect(
         () => Scenario.decode(
           sample.encode().replaceFirst(
-            '2026-04-10T10:05:00+09:00',
+            sample.owner['lastLogin'] as String,
             '2026-02-30T10:05:00+09:00',
           ),
         ),
@@ -277,7 +304,7 @@ void main() {
     await tester.longPress(byKey('demo-badge'));
     await tester.pumpAndSettle();
     await preview(tester, '10-editor');
-    expect(find.text('Cấu hình demo'), findsOneWidget);
+    expect(find.text('デモ設定'), findsOneWidget);
     await tester.enterText(byKey('displayName'), 'テスト 太郎');
     await tester.enterText(byKey('balance'), '871');
     await tester.tap(byKey('save-settings'));
@@ -291,6 +318,85 @@ void main() {
     await press(tester, byKey('tab-4'));
     expect(find.text('テスト 太郎 様'), findsOneWidget);
   });
+  testWidgets(
+    'iPhone text scaling, smaller displays and reduced motion',
+    (tester) async {
+      final platform = tester.platformDispatcher;
+      platform.textScaleFactorTestValue = 1.45;
+      platform.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      addTearDown(platform.clearTextScaleFactorTestValue);
+      addTearDown(platform.clearAccessibilityFeaturesTestValue);
+      await mount(tester, TestStore(), const Size(375, 667));
+      expect(
+        MediaQuery.textScalerOf(tester.element(byKey('launch-icon'))).scale(10),
+        14.5,
+      );
+      await launch(tester);
+      await skip(tester);
+      await press(tester, byKey('toggle-balance'));
+      expect(find.textContaining('•••••', findRichText: true), findsOneWidget);
+      await press(tester, byKey('toggle-balance'));
+      await press(tester, byKey('toggle-services'));
+      expect(byKey('home-6'), findsNothing);
+      await press(tester, byKey('tab-4'));
+      await press(tester, byKey('tab-1'));
+      await press(tester, byKey('all-2'));
+      await press(tester, byKey('close-flow'));
+      await press(tester, byKey('tab-0'));
+      await press(tester, byKey('home-0'));
+      await press(tester, find.text('新しい振込先'));
+      await press(tester, find.text('さくらデモ銀行'));
+      await tester.enterText(byKey('directory'), 'あおば');
+      await tester.pumpAndSettle();
+      await press(tester, find.text('あおば支店 (012)'));
+      await tester.enterText(byKey('account-number'), '0000123');
+      await tester.pumpAndSettle();
+      await press(tester, find.text('受取人名確認'));
+      await press(tester, find.text('次へ'));
+      await press(tester, find.text('次へ'));
+      expect(byKey('amount'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'Japanese input retains composition and clears the branch field',
+    (tester) async {
+      await mount(tester, TestStore(), const Size(390, 844));
+      await launch(tester);
+      await skip(tester);
+      await press(tester, byKey('home-0'));
+      await press(tester, find.text('新しい振込先'));
+      await press(tester, find.text('さくらデモ銀行'));
+      const composing = TextEditingValue(
+        text: 'あおば',
+        selection: TextSelection.collapsed(offset: 3),
+        composing: TextRange(start: 0, end: 3),
+      );
+      tester.testTextInput.updateEditingValue(composing);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 340);
+      await tester.pumpAndSettle();
+      final input = tester.widget<TextField>(byKey('directory'));
+      expect(input.controller!.value, composing);
+      expect(find.text('あおば支店 (012)'), findsOneWidget);
+      expect(find.text('完了'), findsOneWidget);
+      await press(tester, find.byTooltip('クリア'));
+      expect(input.controller!.text, isEmpty);
+      await tester.enterText(byKey('directory'), '０１２');
+      await tester.pumpAndSettle();
+      await press(tester, find.text('あおば支店 (012)'));
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(byKey('account-number')).keyboardType,
+        TextInputType.number,
+      );
+    },
+  );
+
   testWidgets(
     'two-step name confirmation ends in a restriction without changing the ledger',
     (tester) async {
@@ -339,6 +445,10 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(find.text('エラーが発生しました。'), findsOneWidget);
+      expect(
+        tester.getTopLeft(byKey('restriction-backdrop')).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.byType(AppBar)).dy),
+      );
       await preview(tester, '13-restriction');
       await press(tester, find.text('閉じる'));
       expect(find.text('新しい振込先'), findsOneWidget);

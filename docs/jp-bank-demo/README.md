@@ -1,12 +1,12 @@
 # Mô phỏng chuyển khoản tại Nhật cho đội sale
 
-**Bản thử 0.1.0+1 · 16/12/2026 · Flutter cho Android và iPhone**
+**Bản thử 0.2.0+2 · 16/12/2026 · Flutter cho Android và iPhone**
 
 Nhân viên chọn một bộ dữ liệu mẫu trên điện thoại, tìm biểu tượng ứng dụng, hướng dẫn khách xem tài khoản, tra cứu giao dịch và nhập lệnh chuyển khoản. Khi hệ thống mô phỏng báo hạn chế giao dịch, nhân viên giải thích kết quả rồi có thể diễn tập lại. Toàn bộ buổi hướng dẫn thực hiện được khi bật chế độ máy bay sau khi thiết bị đã cài và kích hoạt bản phát hành.
 
 **Đã có bản thử trên nhánh `feature/jp-bank-demo`** từ `core_branch@a4fe3d7`. Xem [hướng dẫn chạy, chỉnh cấu hình và ký trên hai máy Mac](../../README.md), [21 ảnh giao diện](previews/README.md) và [trang so sánh trực tiếp với video](doi-chieu.html). Nhấn giữ nhãn **デモ・送金されません** để chỉnh dữ liệu.
 
-Đã build APK ARM64 ký thử, kiểm chữ ký, quyền và nội dung gói. Phân tích tĩnh sạch, 13 bài test qua. Đã thử trang so sánh ngoại tuyến với video ở 24 mốc và tám chiều rộng. Chưa kiểm tra trên điện thoại thật hoặc xuất IPA. Các tài liệu 01–06 ghi cả thiết kế mục tiêu và các ca cần nghiệm thu tiếp. Phạm vi đã chạy được ghi trong README gốc.
+Đã build APK ARM64 ký thử, kiểm chữ ký, quyền và nội dung gói. Phân tích tĩnh sạch, 16 bài test qua. Đã thử trang so sánh ngoại tuyến với video ở 24 mốc và tám chiều rộng. Chưa kiểm tra trên điện thoại thật hoặc xuất IPA. Các tài liệu 01–06 ghi cả thiết kế mục tiêu và các ca cần nghiệm thu tiếp. Phạm vi đã chạy được ghi trong README gốc.
 
 ## Kết quả phân tích và kế hoạch ban đầu
 
@@ -41,7 +41,7 @@ Nhân viên chọn một bộ dữ liệu mẫu trên điện thoại, tìm bi�
 | Quản lý sale | Số lượng máy theo hệ điều hành, máy do công ty quản lý hay cá nhân, phiên bản thấp nhất, tần suất đổi máy và yêu cầu offline dài nhất | Thử trên một iPhone và một Android, sau đó mới mở rộng |
 | Người phụ trách nghiệp vụ | Xác nhận kịch bản kết thúc bằng lỗi, danh sách trường cần chỉnh, nội dung tiếng Nhật và số ngân hàng cần chọn được | Mẫu lỗi duy nhất, chín ô ngân hàng mẫu, một người nhận mới và một người trong lịch sử |
 | Chủ sản phẩm | Có yêu cầu dùng đúng thương hiệu và có quyền sử dụng logo, biểu tượng, hình nền, font hay chưa | Dùng tên `振込デモ`, icon tự thiết kế, dữ liệu hư cấu và nhãn `デモ・送金されません` luôn thấy |
-| Thiết kế và QA | Nếu có, cung cấp ảnh chụp gốc đã ẩn thông tin, model máy, bản iOS, cỡ chữ, Display Zoom và clip thao tác tìm kiếm mong muốn | Dùng mốc đo từ video, chọn máy chuẩn ở buổi dựng thử |
+| Thiết kế và QA | Nếu có, cung cấp PNG gốc phần ngân hàng đã che dữ liệu cá nhân, model máy và bản iOS | Dùng mốc đo từ video, chọn máy chuẩn ở buổi dựng thử |
 | IT | Apple Developer team, máy Mac hoặc CI phù hợp, quyền ký, App ID mới, người giữ khóa Android và quy trình cài thử | Chưa chia sẻ tệp cài đặt. Không gửi mật khẩu, khóa riêng hay thông tin khách hàng qua tài liệu |
 
-**Ranh giới bản đầu.** Giao diện hướng dẫn bằng tiếng Nhật, trình chỉnh sửa bằng tiếng Việt, điện thoại dọc, một kịch bản đang dùng trên mỗi máy. Có thể đặt lại lượt demo mà vẫn giữ cấu hình. Không đăng nhập ngân hàng, không xác thực người nhận thật, không API, không thống kê từ xa. Không đưa video, ảnh trích, mẫu mở khóa hoặc dữ liệu cá nhân vào mã nguồn. Mọi thay đổi cấu hình trên một máy chỉ có hiệu lực ở máy đó.
+**Ranh giới bản đầu.** Giao diện hướng dẫn bằng tiếng Nhật, trình chỉnh sửa bằng tiếng Nhật và tiếng Việt, điện thoại dọc, một kịch bản đang dùng trên mỗi máy. Có thể đặt lại lượt demo mà vẫn giữ cấu hình. Không đăng nhập ngân hàng, không xác thực người nhận thật, không API, không thống kê từ xa. Không đưa video, ảnh trích, mẫu mở khóa hoặc dữ liệu cá nhân vào mã nguồn. Mọi thay đổi cấu hình trên một máy chỉ có hiệu lực ở máy đó.

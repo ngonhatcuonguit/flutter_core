@@ -1,4 +1,4 @@
-# Ảnh thực tế từ các widget của bản 0.1.0
+# Ảnh thực tế từ các widget của bản 0.2.0
 
 [Mở trang đối chiếu](../doi-chieu.html) trong trình duyệt rồi chọn `jp_bank.mp4` trên Desktop. Chọn mốc hoặc phát liên tục để xem ảnh Flutter bên cạnh video. Trình duyệt đọc tệp cục bộ. Hai mốc cuộn dùng ảnh đầu trang tương ứng.
 
@@ -17,17 +17,14 @@
 | ![Nhập tài khoản](16-form.png) | ![Bảy số mẫu](17-number.png) | ![Thông tin tra cứu](18-confirm.png) |
 | **Đã điền tên · T3** | **Số tiền ban đầu · T5** | **Nhập 100円 · T5** |
 | ![Người nhận mẫu](11-recipient.png) | ![Chưa nhập](19-amount-start.png) | ![Đã nhập](12-amount.png) |
-| **Chờ · T6** | **Hạn chế giao dịch · T7** | **Cấu hình tiếng Việt · C0** |
+| **Chờ · T6** | **Hạn chế giao dịch · T7** | **Cấu hình tiếng Nhật · C0** |
 | ![Chờ mô phỏng](20-loading.png) | ![Thông báo hạn chế](13-restriction.png) | ![Nhấn giữ nhãn demo](10-editor.png) |
 
-## Tư liệu hữu ích nhất cho vòng chỉnh tiếp theo
+## Đối chiếu giao diện trên máy thật
 
-1. **Ưu tiên tìm kiếm.** Video hiện chỉ cho thấy đường chạm trực tiếp. Cần ảnh Home, màn tìm kiếm vừa mở, màn có đúng một kết quả và nếu có thể một clip ngắn vuốt xuống → gõ → mở app.
-2. **Ưu tiên căn chữ và bố cục.** PNG gốc toàn màn hình của lưới 3 × 3 khi chưa vẽ, Home sau đăng nhập, tab tài khoản, sao kê đầu trang và sau cuộn. Ghi model iPhone, phiên bản iOS, ngôn ngữ, cỡ chữ, chữ đậm và Display Zoom.
-3. **Đối chiếu bàn phím và vùng an toàn.** Chụp phần chọn chi nhánh, nhập tài khoản, nhập số tiền khi bàn phím mở và đóng, bảng lỗi. Thêm một bộ trên máy nhỏ hoặc Pro Max nếu có.
-4. **Tài nguyên.** Có thể cung cấp icon gốc SVG/PNG, font và hình nền nếu có quyền dùng. Bản hiện tại có icon riêng và Noto Sans JP, có thể chạy ngay.
+Không cần thêm ảnh Home hoặc Search của iPhone. Dùng [thao tác tìm kiếm của iOS 27](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27) làm tham chiếu cho phần mô phỏng. Bản cài trên Android sử dụng thanh trạng thái và bộ gõ của Android.
 
-Che thông tin nhận dạng và số tài khoản thật trên bản sao trước khi gửi. Không gửi mật khẩu, hình vẽ mở khóa, OTP, số dư thật, dữ liệu khách hàng, mã thiết bị hoặc khóa ký. Giữ nguyên tỷ lệ và kích thước pixel, tránh ảnh nén qua ứng dụng nhắn tin.
+Khi có iPhone, thử cỡ chữ và Display Zoom mặc định trước. Đối chiếu B0, B1, S1, T2, T3, T5 và T7, sau đó thử lại với chữ lớn và chế độ Giảm chuyển động. Nếu cần căn sát hơn, ảnh PNG nguyên kích thước của **phần ngân hàng** khi bàn phím Nhật mở và đóng sẽ hữu ích. Che tên, số tài khoản và thông tin cá nhân. Không chia sẻ mật khẩu, mẫu mở khóa hoặc OTP.
 
 ## Dựng lại ảnh
 

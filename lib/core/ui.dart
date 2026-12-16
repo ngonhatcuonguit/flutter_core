@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'localization.dart';
 
@@ -10,12 +11,24 @@ const panel = Color(0xfff6f6f6);
 const line = Color(0xffe7e7e7);
 const trainingLogo = 'assets/demo/training.png';
 
+// UIKit selects the system typeface and Japanese glyphs on the actual iPhone.
+bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
+String get uiFamily => _ios ? 'CupertinoSystemText' : 'Noto Sans JP';
+
+Duration motion(BuildContext context, int ms) =>
+    MediaQuery.disableAnimationsOf(context)
+    ? Duration.zero
+    : Duration(milliseconds: ms);
+
 TextStyle jp(double size, {Color color = ink, int weight = 400}) => TextStyle(
-  fontFamily: 'Noto Sans JP',
+  fontFamily: _ios && size >= 20 ? 'CupertinoSystemDisplay' : uiFamily,
   color: color,
   fontSize: size,
   height: 1.38,
-  fontVariations: [FontVariation('wght', weight.toDouble())],
+  fontWeight: _ios
+      ? FontWeight.values[(weight / 100).round().clamp(1, 9) - 1]
+      : null,
+  fontVariations: _ios ? null : [FontVariation('wght', weight.toDouble())],
 );
 
 void outside(BuildContext context) {
@@ -52,7 +65,9 @@ class ActionButton extends StatelessWidget {
       minimumSize: const Size(68, 46),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        side: outline ? const BorderSide(color: blue) : BorderSide.none,
+        side: outline && action != null
+            ? const BorderSide(color: blue)
+            : BorderSide.none,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     ),
@@ -100,12 +115,12 @@ class _DotsState extends State<Dots> with SingleTickerProviderStateMixin {
             )
             .toDouble();
         return SizedBox.square(
-          dimension: 31,
+          dimension: 30,
           child: Center(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color.lerp(navy, blue, t),
+                color: Color.lerp(const Color(0xffb7dbff), blue, t),
               ),
               child: SizedBox.square(dimension: 6 + 9 * t),
             ),

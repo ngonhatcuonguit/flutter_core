@@ -53,20 +53,17 @@ class _TrainingAppState extends State<TrainingApp> {
     final navigator = nav.currentState!;
     navigator.popUntil((route) => route.isFirst);
     await navigator.push(
-      MaterialPageRoute<void>(
-        builder: (context) => Localizations.override(
-          context: context,
-          locale: const Locale('vi'),
-          child: const EditorPage(),
-        ),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const EditorPage()),
     );
     editing = false;
   }
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) => ScenarioCubit(widget.store, widget.initial),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => ScenarioCubit(widget.store, widget.initial)),
+      BlocProvider(create: (_) => HideTraceCubit()),
+    ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       navigatorKey: nav,
@@ -79,9 +76,9 @@ class _TrainingAppState extends State<TrainingApp> {
       ],
       theme: ThemeData(
         useMaterial3: true,
-        fontFamily: 'Noto Sans JP',
+        fontFamily: uiFamily,
         textTheme: ThemeData.light().textTheme
-            .apply(fontFamily: 'Noto Sans JP')
+            .apply(fontFamily: uiFamily)
             .copyWith(
               bodyLarge: jp(16),
               bodyMedium: jp(14),
@@ -101,13 +98,22 @@ class _TrainingAppState extends State<TrainingApp> {
       ),
       builder: (context, child) {
         final mq = MediaQuery.of(context);
+        final badgeHeight = mq.textScaler.scale(11) * 1.38 + 6;
         return Stack(
           children: [
             MediaQuery(
               data: mq.copyWith(
-                padding: mq.padding.copyWith(top: mq.padding.top + 24),
+                padding: mq.padding.copyWith(
+                  top: mq.padding.top + badgeHeight + 1,
+                ),
               ),
-              child: child!,
+              child: AnnotatedRegion<SystemUiOverlayStyle>(
+                value: SystemUiOverlayStyle.dark.copyWith(
+                  statusBarColor: Colors.transparent,
+                  systemNavigationBarColor: Colors.transparent,
+                ),
+                child: child!,
+              ),
             ),
             Positioned(
               top: mq.padding.top,
@@ -118,7 +124,7 @@ class _TrainingAppState extends State<TrainingApp> {
                   key: const Key('demo-badge'),
                   onLongPress: openSettings,
                   child: Container(
-                    height: 23,
+                    height: badgeHeight,
                     padding: const EdgeInsets.symmetric(horizontal: 11),
                     decoration: BoxDecoration(
                       color: const Color(0xf01b3655),
@@ -133,14 +139,18 @@ class _TrainingAppState extends State<TrainingApp> {
                           color: Colors.white,
                         ),
                         const SizedBox(width: 5),
-                        Text(
-                          context.tr('demo'),
-                          textScaler: TextScaler.noScaling,
-                          style: jp(
-                            11,
-                            color: Colors.white,
-                            weight: 650,
-                          ).copyWith(decoration: TextDecoration.none),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              context.tr('demo'),
+                              style: jp(
+                                11,
+                                color: Colors.white,
+                                weight: 650,
+                              ).copyWith(decoration: TextDecoration.none),
+                            ),
+                          ),
                         ),
                       ],
                     ),

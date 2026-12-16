@@ -4,8 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/ui.dart';
 import '../../data/scenario.dart';
 
+const flowToolbarHeight = 40.0;
+
 AppBar flowBar(BuildContext context) => AppBar(
-  toolbarHeight: 48,
+  toolbarHeight: flowToolbarHeight,
+  scrolledUnderElevation: 0,
   leading: IconButton(
     key: const Key('close-flow'),
     icon: const Icon(CupertinoIcons.xmark, size: 22, color: muted),
@@ -23,6 +26,11 @@ AppBar flowBar(BuildContext context) => AppBar(
   ),
 );
 
+String _day(String raw) {
+  final day = DateTime.parse(raw);
+  return '${day.year}/${day.month}/${day.day}';
+}
+
 class StatementPage extends StatefulWidget {
   const StatementPage({super.key});
   @override
@@ -31,6 +39,13 @@ class StatementPage extends StatefulWidget {
 
 class _StatementPageState extends State<StatementPage> {
   bool newestFirst = true;
+  final _filterStyle = TextButton.styleFrom(
+    foregroundColor: blue,
+    textStyle: jp(14),
+    minimumSize: const Size(72, 39),
+    padding: const EdgeInsets.symmetric(horizontal: 7),
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  );
   @override
   Widget build(BuildContext context) {
     final data = context.watch<ScenarioCubit>().state;
@@ -55,15 +70,16 @@ class _StatementPageState extends State<StatementPage> {
                 color: Colors.white,
                 child: Column(
                   children: [
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Text(
-                      "${period['from']}～${period['to']}".replaceAll('-', '/'),
+                      "${_day(period['from'])}〜${_day(period['to'])}",
                       style: jp(14),
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         TextButton.icon(
+                          style: _filterStyle,
                           onPressed: () =>
                               setState(() => newestFirst = !newestFirst),
                           icon: Icon(
@@ -75,6 +91,7 @@ class _StatementPageState extends State<StatementPage> {
                           label: const Text('表示順'),
                         ),
                         TextButton.icon(
+                          style: _filterStyle,
                           onPressed: () => outside(context),
                           icon: const Icon(
                             Icons.calendar_month_outlined,
@@ -84,7 +101,7 @@ class _StatementPageState extends State<StatementPage> {
                         ),
                       ],
                     ),
-                    const Divider(height: 1),
+                    const Divider(height: 1, color: Color(0xffc3c3c3)),
                   ],
                 ),
               ),
@@ -95,9 +112,9 @@ class _StatementPageState extends State<StatementPage> {
                 children: [
                   for (final row in newestFirst ? rows.reversed : rows)
                     _Entry(row),
-                  const SizedBox(height: 62),
+                  const SizedBox(height: 74),
                   Text(
-                    '練習用の取引明細です。実際の口座やお取引とは関係ありません。\n\n入金は青色、出金と振込手数料は赤色で表示されます。\n\nメモや期間の変更はこのデモでは保存されません。',
+                    '摘要欄にリンクがある場合、お利息の内訳やお取引内容の明細をご確認いただけます。\n\n入金は青色、出金と振込手数料は赤色で表示されます。\n\nメモや期間の変更はこのデモでは保存されません。',
                     style: jp(14, color: muted),
                   ),
                   const SizedBox(height: 40),
@@ -119,7 +136,7 @@ class _Entry extends StatelessWidget {
     final f = row.fields;
     final color = row.credit
         ? const Color(0xff214c9d)
-        : const Color(0xfff55353);
+        : const Color(0xfffd5252);
     return Column(
       children: [
         const SizedBox(height: 18),
@@ -161,7 +178,7 @@ class _Entry extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        const Divider(height: 1),
+        const Divider(height: 1, color: Color(0xffc3c3c3)),
       ],
     );
   }

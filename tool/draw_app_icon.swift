@@ -1,7 +1,7 @@
 // Run from the repository root on macOS with swift tool/draw_app_icon.swift
 import AppKit
 
-// A paper roof, a yen sign, and a clearly labeled training ribbon.
+// Original folded-paper bank and yen symbol. The app name identifies training.
 func render(_ size: Int, to file: String) throws {
     let surface = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8,
         bytesPerRow: size*4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
@@ -26,6 +26,7 @@ func render(_ size: Int, to file: String) throws {
       color.setFill()
       path.fill()
     }
+    canvas.translateBy(x:0,y:-9)
     polygon([(12,71),(50,90),(88,71),(88,66),(12,66)],cherry)
     polygon([(50,90),(88,71),(88,66),(61,66)],berry)
     polygon([(21,62),(32,62),(27,39),(16,39)],cherry)
@@ -44,10 +45,7 @@ func render(_ size: Int, to file: String) throws {
     }
     cherry.setStroke()
     yen.stroke()
-    let text="DEMO" as NSString
-    let attrs:[NSAttributedString.Key:Any] = [.font:NSFont.systemFont(ofSize:16,weight:.black),
-                                             .foregroundColor:berry, .kern:1.4]
-    text.draw(at:NSPoint(x:(100-text.size(withAttributes:attrs).width)/2,y:6),withAttributes:attrs)
+    polygon([(12,35),(26,35),(44,29),(12,29)],cherry)
     NSGraphicsContext.restoreGraphicsState()
     let bitmap = NSBitmapImageRep(cgImage:surface.makeImage()!)
     try bitmap.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:file))
