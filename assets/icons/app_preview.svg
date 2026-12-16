@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#c0e7ff"/>
+<stop offset="50%" stop-color="#76b8ff"/>
+<stop offset="100%" stop-color="#477cfc"/>
+</linearGradient>
+<linearGradient id="cone" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#efffff"/>
+<stop offset="50%" stop-color="#73bfff"/>
+<stop offset="100%" stop-color="#a4e9ff"/>
+</linearGradient>
+<linearGradient id="lens" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#08121c"/>
+<stop offset="33%" stop-color="#476679"/>
+<stop offset="67%" stop-color="#132533"/>
+<stop offset="100%" stop-color="#070c15"/>
+</linearGradient>
+<linearGradient id="glass" x1="0%" y1="0%" x2="80%" y2="100%">
+<stop offset="0%" stop-color="#070b22"/>
+<stop offset="50%" stop-color="#7abede"/>
+<stop offset="100%" stop-color="#0a224f"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="64" height="64" rx="0" fill="url(#base)"/>
+<path d="M15 22H49L53 48C54 61 10 61 11 48Z" fill="url(#cone)"/>
+<path d="M15 17H49V30C49 40 15 40 15 30Z" fill="url(#lens)"/>
+<circle cx="32" cy="18" r="16" fill="#253644" transform="translate(0 9) scale(1 .5)"/>
+<path d="M20 18C20 11 44 11 44 18C44 25 20 25 20 18Z" fill="url(#glass)"/>
+<path d="M16 48C16 40 48 40 48 48S16 56 16 48Z" fill="#4776cd"/>
+</svg>

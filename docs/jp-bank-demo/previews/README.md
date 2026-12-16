@@ -1,8 +1,8 @@
-# Ảnh thực tế từ các widget của bản 0.3.0
+# Ảnh thực tế từ các widget của bản 0.4.0
 
 [Mở trang đối chiếu](../doi-chieu.html) trong trình duyệt rồi chọn `jp_bank.mp4` trên Desktop. Chọn mốc hoặc phát liên tục để xem ảnh Flutter bên cạnh video. Trình duyệt đọc tệp cục bộ. Có 26 mốc đối chiếu, gồm ba trạng thái sau khi cuộn và khung chờ mở sao kê.
 
-Ảnh dưới đây được kết xuất ở kích thước logic 390 × 844, độ phân giải PNG 585 × 1.266. Vùng trống trên cùng dành cho hệ điều hành. Widget test không hiển thị đồng hồ, Dynamic Island, bàn phím hay thanh Home thật. Chưa có kết quả đo độ giống 95% trên iPhone.
+Ảnh dưới đây được kết xuất ở kích thước logic 390 × 844, độ phân giải PNG 585 × 1.266. Vùng trống trên cùng dành cho hệ điều hành. Đã bật hiệu ứng bóng khi kết xuất. Widget test không hiển thị đồng hồ, Dynamic Island, bàn phím hay thanh Home thật. Chưa có kết quả đo độ giống 95% trên iPhone.
 
 | Điện thoại · H0 | Tìm kiếm · H1 | Khởi động · L0 |
 |---|---|---|

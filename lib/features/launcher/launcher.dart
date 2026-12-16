@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/localization.dart';
 import '../../core/ui.dart';
+import '../../core/art.dart';
 import '../../data/scenario.dart';
 import '../practice/practice.dart';
 import 'artwork.dart';
@@ -75,31 +76,50 @@ class _LauncherState extends State<Launcher> {
     final origin = searching ? resultOrigin : homeOrigin;
     final box =
         (origin.currentContext ?? source).findRenderObject() as RenderBox;
-    final boxWidth = box.size.width;
-    final center = box.localToGlobal(box.size.center(Offset.zero));
+    final start = box.localToGlobal(Offset.zero) & box.size;
     final screen = MediaQuery.sizeOf(context);
-    final anchor = Alignment(
-      center.dx * 2 / screen.width - 1,
-      center.dy * 2 / screen.height - 1,
-    );
     search(false);
     await Navigator.of(context).push(
       PageRouteBuilder<void>(
-        transitionDuration: motion(context, 290),
+        transitionDuration: motion(context, 385),
         reverseTransitionDuration: motion(context, 225),
         pageBuilder: (_, _, _) => const PracticePage(),
         transitionsBuilder: (_, animation, _, child) {
-          final t = Curves.easeOutCubic.transform(animation.value);
-          return Transform.scale(
-            alignment: anchor,
-            scale: lerpDouble(boxWidth / screen.width, 1, t)!,
-            child: Opacity(
-              opacity: (t * 2.5).clamp(0, 1),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(65 * (1 - t)),
-                child: child,
+          if (animation.isCompleted) return child;
+          final t = const Cubic(.22, .72, .16, 1).transform(animation.value);
+          final frame = Rect.lerp(start, Offset.zero & screen, t)!;
+          // Expand the visible window from the tapped square, without stretching
+          // the content to the phone aspect ratio.
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: ColoredBox(
+                  color: Colors.black.withValues(alpha: .16 * t),
+                ),
               ),
-            ),
+              Positioned.fromRect(
+                rect: frame,
+                child: ClipRSuperellipse(
+                  key: const Key('launch-window'),
+                  borderRadius: BorderRadius.circular(
+                    lerpDouble(start.width * .24, 42, t)! * (1 - t * t * t * t),
+                  ),
+                  child: ColoredBox(
+                    color: Colors.white,
+                    child: OverflowBox(
+                      minWidth: screen.width,
+                      maxWidth: screen.width,
+                      minHeight: screen.height,
+                      maxHeight: screen.height,
+                      child: Transform.scale(
+                        scale: lerpDouble(.48, 1, t),
+                        child: child,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           );
         },
       ),
@@ -158,7 +178,7 @@ class _LauncherState extends State<Launcher> {
                             (c.maxWidth * .17).clamp(42.0, 73.0),
                             math.max(30.0, row - 9 - 16 * fontScale),
                           );
-                          final labelSize = (c.maxWidth * .03).clamp(
+                          final labelSize = (c.maxWidth * .0305).clamp(
                             10.0,
                             12.0,
                           );
@@ -213,7 +233,7 @@ class _LauncherState extends State<Launcher> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: Colors.white.withValues(
-                                            alpha: .22,
+                                            alpha: .13,
                                           ),
                                           borderRadius: BorderRadius.circular(
                                             32,
@@ -253,7 +273,7 @@ class _LauncherState extends State<Launcher> {
                                 ),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(
-                                    dock * .36,
+                                    dock * .405,
                                   ),
                                   child: BackdropFilter(
                                     filter: ImageFilter.blur(
@@ -263,13 +283,21 @@ class _LauncherState extends State<Launcher> {
                                     child: Container(
                                       height: dock,
                                       decoration: BoxDecoration(
-                                        color: const Color(0x3a9ce6ff),
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [
+                                            Color(0x7d1850bd),
+                                            Color(0x5d2362b1),
+                                            Color(0x36a1ebff),
+                                          ],
+                                        ),
                                         border: Border.all(
                                           width: .8,
                                           color: Colors.white38,
                                         ),
                                         borderRadius: BorderRadius.circular(
-                                          dock * .36,
+                                          dock * .405,
                                         ),
                                       ),
                                       child: Row(
@@ -323,8 +351,7 @@ class _LauncherState extends State<Launcher> {
         ? data.launcher['displayName'] as String
         : tileNames[i];
     return Builder(
-      builder: (ctx) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      builder: (ctx) => PressScale(
         key: primary ? const Key('launch-icon') : null,
         onTap: () => primary ? openApp(ctx) : outside(ctx),
         child: Semantics(
@@ -333,7 +360,7 @@ class _LauncherState extends State<Launcher> {
           excludeSemantics: true,
           child: Column(
             children: [
-              const SizedBox(height: 3),
+              const SizedBox(height: 1),
               TileArt(i, key: primary ? homeOrigin : null, size: size),
               const SizedBox(height: 4),
               Flexible(
@@ -342,10 +369,10 @@ class _LauncherState extends State<Launcher> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      if (i < 17 && i != 11)
+                      if (i < 17 && i != 11 && i != 15)
                         Icon(
                           CupertinoIcons.cloud_download,
-                          size: labelSize + 1,
+                          size: labelSize + 1.5,
                           color: Colors.white,
                         ),
                       Flexible(
@@ -353,16 +380,22 @@ class _LauncherState extends State<Launcher> {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-
-                          style: jp(labelSize, color: Colors.white, weight: 405)
-                              .copyWith(
+                          style:
+                              jp(
+                                labelSize,
+                                color: const Color(0xf5ffffff),
+                                weight: 380,
+                              ).copyWith(
                                 shadows: const [
                                   Shadow(
-                                    blurRadius: 4,
-                                    offset: Offset(0, 1),
-                                    color: Colors.black54,
+                                    blurRadius: 3,
+                                    offset: Offset(0, .8),
+                                    color: Color(0x85001f3e),
                                   ),
-                                  Shadow(blurRadius: 6, color: Colors.black38),
+                                  Shadow(
+                                    blurRadius: 7,
+                                    color: Color(0x51053251),
+                                  ),
                                 ],
                               ),
                         ),

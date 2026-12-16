@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fff"/>
+<stop offset="50%" stop-color="#fafafa"/>
+<stop offset="100%" stop-color="#edf0f6"/>
+</linearGradient>
+<linearGradient id="aqua" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#02f997"/>
+<stop offset="50%" stop-color="#00d843"/>
+<stop offset="100%" stop-color="#03ac29"/>
+</linearGradient>
+<linearGradient id="beam" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#00bfff"/>
+<stop offset="50%" stop-color="#0077ff"/>
+<stop offset="100%" stop-color="#013de0" stop-opacity="0.23"/>
+</linearGradient>
+<linearGradient id="blue" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#0bc6fa"/>
+<stop offset="100%" stop-color="#117af4"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="64" height="64" rx="0" fill="url(#base)"/>
+<circle cx="32" cy="32" r="27.5" fill="url(#aqua)"/>
+<circle cx="32" cy="32" r="20" fill="none" stroke="#fff" stroke-width="0.7" opacity=".7"/>
+<circle cx="32" cy="32" r="13" fill="none" stroke="#fff" stroke-width="0.7" opacity=".7"/>
+<path d="M32 33L20 8A28 28 0 0 1 44 8Z" fill="url(#beam)"/>
+<circle cx="32" cy="32" r="8" fill="#efffff"/>
+<circle cx="32" cy="32" r="6" fill="url(#blue)"/>
+</svg>

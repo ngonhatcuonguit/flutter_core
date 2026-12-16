@@ -31,7 +31,7 @@ Nguồn `jp_bank.mp4` dài **144,83 giây**, dọc **384 × 848 px**, 3.760 khun
 | 02:17,3–02:22,5 | T7 | Biểu tượng tam giác cam, エラーが発生しました。, nội dung 取引制限エラー và nút 閉じる | Lỗi do kịch bản định sẵn. Không suy ra thiếu tiền, mất mạng hay trạng thái tài khoản thật |
 | 02:22,5–02:24,8 | T0 | Đóng bảng lỗi về lịch sử chuyển ban đầu | Xóa lệnh nháp. Số dư, sao kê và danh sách người nhận cũ giữ nguyên |
 
-## Điều hướng của bản 0.3.0
+## Điều hướng của bản 0.4.0
 
 ```mermaid
 flowchart TD

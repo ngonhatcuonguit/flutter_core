@@ -1,6 +1,6 @@
 # 振込デモ · Hướng dẫn chuyển khoản bằng tiếng Nhật
 
-Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.3.0+3** chạy một kịch bản huấn luyện trên máy. Mỗi màn có nhãn **デモ・送金されません** (mô phỏng, không chuyển tiền). Dữ liệu đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
+Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.4.0+4** chạy một kịch bản huấn luyện trên máy. Mỗi màn có nhãn **デモ・送金されません** (mô phỏng, không chuyển tiền). Dữ liệu đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
 
 [29 ảnh giao diện Flutter](docs/jp-bank-demo/previews/README.md) · [Đặc tả và kế hoạch](docs/jp-bank-demo/README.md) · [Đối chiếu video cục bộ](docs/jp-bank-demo/doi-chieu.html) · [Phân phối cho nhân viên](docs/jp-bank-demo/05-phan-phoi.md)
 
@@ -12,7 +12,13 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.3
 4. Từ **ホーム** mở **振り込み** → **新しい振込先** → **さくらデモ銀行** (ô giữa). Gõ `012`, chọn **あおば支店 (012)**, giữ loại **普通**, nhập `0000123`. Chọn **受取人名確認**, bấm **次へ** qua hai bước kiểm tra người nhận.
 5. Nhập `100`, đóng bàn phím bằng **完了** nếu hiện, bấm **確認へ進む**. Ứng dụng hiện thông báo hạn chế giao dịch như cuối video. Bấm **閉じる** để xem lại lịch sử, số dư và sao kê không đổi.
 
-## Điểm mới trong bản 0.3.0
+## Điểm mới trong bản 0.4.0
+
+- [84 biểu tượng SVG](assets/icons) dùng cho lưới ứng dụng, dock, tiện ích, ngân hàng mẫu và các nút nghiệp vụ. Máy thứ hai nhận sẵn [bản vector đã biên dịch](assets/compiled_icons) qua Git. Chỉ cần chạy [quy trình cập nhật icon](docs/jp-bank-demo/04-thiet-ke.md#bộ-hình-trong-bản-040) khi sửa SVG.
+- Căn lại lề thẻ, thanh trên, kích thước chữ, số tiền và khoảng cách từng hàng theo video. Lưới dịch vụ tự chuyển sang ba cột khi chữ lớn trên màn hẹp. Ảnh đối chiếu đã bật đổ bóng thật trong Flutter.
+- Mở từ vị trí biểu tượng được chạm. Hiệu ứng nhấn tự hủy khi cuộn. Khung chờ, nhịp năm chấm và bảng lỗi có thời lượng riêng, tuân theo chế độ Giảm chuyển động.
+
+## Chức năng chính
 
 - **Cấu hình tiếng Nhật** có năm nhóm. Bấm vào một giao dịch, người nhận hoặc ngân hàng để sửa. **反映** đưa thay đổi về bản nháp, **プレビュー** để kiểm tra số dư và **保存して開始** để lưu vào máy. Xem [hướng dẫn từng nhóm](docs/jp-bank-demo/02-du-lieu-local.md).
 - **Sao kê** có khung chờ riêng và kỳ xem ghim khi cuộn. Chọn **期間選択** để lọc ngày, **全期間** để bỏ lọc, **表示順** để đảo thứ tự hoặc **メモ** để đọc ghi chú.

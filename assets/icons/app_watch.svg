@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#161616"/>
+<stop offset="50%" stop-color="#242426"/>
+<stop offset="100%" stop-color="#08090c"/>
+</linearGradient>
+<linearGradient id="steel" x1="0%" y1="0%" x2="100%" y2="12%">
+<stop offset="0%" stop-color="#fff"/>
+<stop offset="25%" stop-color="#777"/>
+<stop offset="50%" stop-color="#ddd"/>
+<stop offset="75%" stop-color="#929292"/>
+<stop offset="100%" stop-color="#fff"/>
+</linearGradient>
+<linearGradient id="case" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#8e8e90"/>
+<stop offset="25%" stop-color="#e4e4e4"/>
+<stop offset="50%" stop-color="#a1a1a3"/>
+<stop offset="75%" stop-color="#565659"/>
+<stop offset="100%" stop-color="#bbb"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="64" height="64" rx="0" fill="url(#base)"/>
+<circle cx="32" cy="32" r="23.4" fill="none" stroke="url(#steel)" stroke-width="2.2"/>
+<rect x="9" y="16" width="7" height="32" rx="3" fill="url(#case)"/>
+<rect x="8" y="22" width="6" height="8" rx="2.5" fill="url(#steel)"/>
+<path d="M12 32V41" fill="none" stroke="#fff" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M17 14C29 3 47 9 53 22" fill="none" stroke="#ededee" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

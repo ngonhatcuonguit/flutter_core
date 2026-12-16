@@ -3,36 +3,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/ui.dart';
+import '../../core/art.dart';
 import '../../data/scenario.dart';
 import '../transfer/transfer.dart';
 import 'statement.dart';
-import 'service_art.dart';
 
-typedef Service = (IconData, String);
+typedef Service = (String, String);
 const services = <Service>[
-  (Icons.account_balance_outlined, '振り込み'),
-  (Icons.phone_android_outlined, 'スマホATM'),
-  (Icons.history, '取引明細'),
-  (Icons.payments_outlined, 'カードローン'),
-  (Icons.calendar_month_outlined, '円定期預金'),
-  (Icons.credit_card, 'Visaデビット'),
-  (Icons.savings_outlined, '預金革命'),
-  (Icons.show_chart, '証券'),
-  (Icons.attach_money_outlined, '外貨預金'),
-  (Icons.currency_exchange, 'FX'),
-  (Icons.home_outlined, '住宅ローン'),
-  (Icons.account_balance_wallet_outlined, '投資信託'),
-  (CupertinoIcons.gift, 'キャンペーン'),
-  (Icons.waving_hand_outlined, 'Welcome\nPage'),
-  (Icons.receipt_long_outlined, '口座振替'),
-  (Icons.qr_code, 'ペイジー'),
-  (Icons.public, '海外送金'),
-  (Icons.link, 'URL入金'),
-  (Icons.currency_yen_rounded, '手数料'),
-  (Icons.insights, '金利'),
-  (Icons.credit_score, 'ローン'),
-  (Icons.candlestick_chart, 'FX'),
-  (Icons.verified_user_outlined, 'トークン'),
+  ('svc_transfer', '振り込み'),
+  ('svc_atm', 'スマホATM'),
+  ('svc_history', '取引明細'),
+  ('svc_loan', 'カードローン'),
+  ('svc_term', '円定期預金'),
+  ('svc_debit', 'Visaデビット'),
+  ('svc_savings', '預金革命'),
+  ('svc_securities', '証券'),
+  ('svc_exchange', '外貨預金'),
+  ('svc_fx', 'FX'),
+  ('svc_mortgage', '住宅ローン'),
+  ('svc_fund', '投資信託'),
+  ('svc_gift', 'キャンペーン'),
+  ('svc_welcome', 'Welcome\nPage'),
+  ('svc_autodebit', '口座振替'),
+  ('svc_direct', 'ペイジー'),
+  ('svc_overseas', '海外送金'),
+  ('svc_link', 'URL入金'),
+  ('svc_fees', '手数料'),
+  ('svc_rates', '金利'),
+  ('svc_cards', 'ローン'),
+  ('svc_chart', 'FX'),
+  ('svc_token', 'トークン'),
 ];
 
 class Overview extends StatefulWidget {
@@ -76,11 +76,11 @@ class _OverviewState extends State<Overview> {
             child: Row(
               children: [
                 for (final (i, item) in const <Service>[
-                  (CupertinoIcons.house, 'ホーム'),
-                  (CupertinoIcons.square_grid_2x2, 'すべて'),
-                  (Icons.payment, '支払う'),
-                  (Icons.savings_outlined, '預金革命'),
-                  (CupertinoIcons.person_circle, 'アカウント'),
+                  ('house', 'ホーム'),
+                  ('all', 'すべて'),
+                  ('training', '支払う'),
+                  ('svc_savings', '預金革命'),
+                  ('profile', 'アカウント'),
                 ].indexed)
                   Expanded(
                     child: Semantics(
@@ -118,10 +118,10 @@ class _OverviewState extends State<Overview> {
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          const Icon(
-                                            CupertinoIcons.creditcard_fill,
-                                            color: Colors.white,
-                                            size: 27,
+                                          const Art(
+                                            'training',
+                                            29,
+                                            tint: Colors.white,
                                           ),
                                           Text(
                                             item.$2,
@@ -140,15 +140,18 @@ class _OverviewState extends State<Overview> {
                             : Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
+                                  const SizedBox(height: 9),
                                   Badge(
                                     isLabelVisible: i == 4,
-                                    child: Icon(
+                                    backgroundColor: const Color(0xffef525b),
+                                    smallSize: 7,
+                                    child: Art(
                                       item.$1,
-                                      color: i == tab ? blue : muted,
-                                      size: 22,
+                                      24,
+                                      tint: i == tab ? blue : muted,
                                     ),
                                   ),
-                                  const SizedBox(height: 3),
+                                  const SizedBox(height: 4),
                                   Flexible(
                                     child: FittedBox(
                                       fit: BoxFit.scaleDown,
@@ -189,213 +192,227 @@ class _DashboardState extends State<_Dashboard> {
   Widget build(BuildContext context) {
     final s = widget.data;
     final grid = _Grid(items: List.generate(expanded ? 14 : 4, (i) => i));
-    return ListView(
+    return SingleChildScrollView(
       key: const PageStorageKey('dashboard'),
-      padding: EdgeInsets.zero,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Image.asset(trainingLogo, width: 20, height: 20),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            s.bankAndBranch,
-                            style: jp(13, weight: 570),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(s.owner['accountNumber'], style: jp(14)),
-                        const SizedBox(width: 6),
-                        const Icon(Icons.copy_outlined, size: 14, color: muted),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    key: const Key('toggle-balance'),
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.all(3),
-                    constraints: const BoxConstraints(
-                      minWidth: 40,
-                      minHeight: 40,
-                    ),
-                    onPressed: () => setState(() => hidden = !hidden),
-                    icon: CircleAvatar(
-                      radius: 17,
-                      backgroundColor: panel,
-                      child: Icon(
-                        hidden ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
-                        color: muted,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text('円普通預金', style: jp(12, weight: 500)),
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: motion(context, 140),
-                      layoutBuilder: (child, previous) => Stack(
-                        alignment: Alignment.centerLeft,
-                        children: [...previous, ?child],
-                      ),
-                      child: Money(
-                        hidden ? '•••••' : yen(s.balance),
-                        size: 30,
-                        key: ValueKey(hidden),
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => outside(context),
-                    child: Text(
-                      '各種残高 〉',
-                      style: jp(13, color: blue, weight: 600),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 36),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: MediaQuery.disableAnimationsOf(context)
-              ? grid
-              : AnimatedSize(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.topCenter,
-                  child: grid,
-                ),
-        ),
-        SizedBox(
-          height: 44,
-          child: IconButton(
-            key: const Key('toggle-services'),
-            onPressed: () => setState(() => expanded = !expanded),
-            icon: Icon(
-              expanded
-                  ? CupertinoIcons.chevron_up
-                  : CupertinoIcons.chevron_down,
-              color: blue,
-              size: 16,
-            ),
-          ),
-        ),
-        ColoredBox(
-          color: panel,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
             child: Column(
               children: [
-                if (banner)
-                  _card(
-                    Row(
-                      children: [
-                        const SizedBox(width: 13),
-                        const Icon(
-                          CupertinoIcons.gift_fill,
-                          color: Color(0xffdc0842),
-                          size: 31,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            s.home['banner'],
-                            style: jp(13, weight: 650),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => setState(() => banner = false),
-                          icon: const Icon(Icons.close, color: muted),
-                        ),
-                      ],
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  child: Row(
-                    children: [
-                      Text('預金革命', style: jp(13, weight: 600)),
-                      const Spacer(),
-                      Text('もっと見る', style: jp(13, weight: 600, color: blue)),
-                    ],
-                  ),
-                ),
-                _card(
-                  Column(
-                    children: [
-                      Row(
+                Row(
+                  children: [
+                    const Art('training', 21),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Row(
                         children: [
-                          Text('金利', style: jp(14)),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Row(
-                                  children: [
-                                    const _CurrencyFlag(japan: false),
-                                    const SizedBox(width: 5),
-                                    Text(
-                                      "${rate(s.home['foreignRateBps'])}%",
-                                      style: jp(17, weight: 700, color: muted),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    const _CurrencyFlag(japan: true),
-                                    const SizedBox(width: 5),
-                                    Text(
-                                      "${rate(s.home['domesticRateBps'])}%",
-                                      style: jp(
-                                        17,
-                                        weight: 700,
-                                        color: const Color(0xff0b9672),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                          Flexible(
+                            child: Text(
+                              s.bankAndBranch,
+                              style: jp(13, weight: 570),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
+                          const SizedBox(width: 8),
+                          Text(s.owner['accountNumber'], style: jp(14)),
+                          const SizedBox(width: 6),
+                          const Art("copy", 15, tint: muted),
                         ],
                       ),
-                      const Divider(height: 22, color: line),
-                      _pair('ポイント', "${yen(s.home['points'])} pt"),
-                    ],
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 11,
-                  ),
+                    ),
+                    IconButton(
+                      key: const Key('toggle-balance'),
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.all(3),
+                      constraints: const BoxConstraints(
+                        minWidth: 40,
+                        minHeight: 40,
+                      ),
+                      onPressed: () => setState(() => hidden = !hidden),
+                      icon: CircleAvatar(
+                        radius: 17,
+                        backgroundColor: panel,
+                        child: hidden
+                            ? const Icon(
+                                CupertinoIcons.eye_slash,
+                                size: 20,
+                                color: muted,
+                              )
+                            : const Art('eye', 21, tint: muted),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 14),
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('最初に戻る'),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('円普通預金', style: jp(12, weight: 500)),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: motion(context, 140),
+                        layoutBuilder: (child, previous) => Stack(
+                          alignment: Alignment.centerLeft,
+                          children: [...previous, ?child],
+                        ),
+                        child: Money(
+                          hidden ? '•••••' : yen(s.balance),
+                          size: 30,
+                          key: ValueKey(hidden),
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: const Size(60, 37),
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                      ),
+                      onPressed: () => showGuide(
+                        context,
+                        '各種残高',
+                        hidden ? '円普通預金　••••• 円' : "円普通預金　${yen(s.balance)} 円",
+                      ),
+                      child: Text(
+                        '各種残高 〉',
+                        style: jp(13, color: blue, weight: 600),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-        ),
-      ],
+          const SizedBox(height: 46),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: MediaQuery.disableAnimationsOf(context)
+                ? grid
+                : AnimatedSize(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: grid,
+                  ),
+          ),
+          SizedBox(
+            height: 48,
+            child: IconButton(
+              key: const Key('toggle-services'),
+              onPressed: () => setState(() => expanded = !expanded),
+              icon: Icon(
+                expanded
+                    ? CupertinoIcons.chevron_up
+                    : CupertinoIcons.chevron_down,
+                color: blue,
+                size: 16,
+              ),
+            ),
+          ),
+          ColoredBox(
+            color: panel,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              child: Column(
+                children: [
+                  if (banner)
+                    _card(
+                      border: true,
+                      Row(
+                        children: [
+                          const SizedBox(width: 13),
+                          const Art('promo', 33),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              s.home['banner'],
+                              style: jp(12.5, weight: 620),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () => setState(() => banner = false),
+                            icon: const Art('close', 22, tint: muted),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    child: Row(
+                      children: [
+                        Text('預金革命', style: jp(13, weight: 600)),
+                        const Spacer(),
+                        Text('もっと見る', style: jp(13, weight: 600, color: blue)),
+                      ],
+                    ),
+                  ),
+                  _card(
+                    Column(
+                      children: [
+                        Row(
+                          children: [
+                            Text('金利', style: jp(14)),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(
+                                    children: [
+                                      const _CurrencyFlag(japan: false),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        "${rate(s.home['foreignRateBps'])}%",
+                                        style: jp(
+                                          17,
+                                          weight: 700,
+                                          color: muted,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      const _CurrencyFlag(japan: true),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        "${rate(s.home['domesticRateBps'])}%",
+                                        style: jp(
+                                          17,
+                                          weight: 700,
+                                          color: const Color(0xff0b9672),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Divider(height: 22, color: line),
+                        _pair('ポイント', "${yen(s.home['points'])} pt"),
+                      ],
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 11,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('最初に戻る'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -404,6 +421,7 @@ class _Grid extends StatelessWidget {
   const _Grid({required this.items, this.grouped = false});
   final List<int> items;
   final bool grouped;
+  bool _hasLink(int i) => const {10, 12, 13, 16, 18, 19}.contains(i);
   void open(BuildContext context, int i) {
     if (i != 0 && i != 2) {
       outside(context);
@@ -412,8 +430,8 @@ class _Grid extends StatelessWidget {
     Navigator.push(
       context,
       PageRouteBuilder<void>(
-        transitionDuration: motion(context, 820),
-        reverseTransitionDuration: motion(context, 470),
+        transitionDuration: motion(context, i == 2 ? 1740 : 1450),
+        reverseTransitionDuration: motion(context, i == 2 ? 1150 : 460),
         pageBuilder: (_, _, _) =>
             i == 0 ? const TransferPage() : const StatementPage(),
         transitionsBuilder: (context, animation, _, child) {
@@ -422,26 +440,30 @@ class _Grid extends StatelessWidget {
           final closing = animation.status == AnimationStatus.reverse;
           final veil = closing ? const Interval(0, .5).transform(t) : 1.0;
           final body = Interval(
-            closing ? .65 : .72,
+            closing ? .84 : .86,
             1,
             curve: Curves.easeOutCubic,
           ).transform(t);
-          final frame = closing ? 0.0 : const Interval(.1, .3).transform(t);
+          final frame = closing ? 0.0 : const Interval(.14, .245).transform(t);
           return AbsorbPointer(
             child: Stack(
               fit: StackFit.expand,
               children: [
                 ColoredBox(color: Colors.white.withValues(alpha: .7 * veil)),
                 if (frame > 0)
-                  Opacity(
-                    opacity: frame,
-                    child: Scaffold(appBar: flowBar(context)),
-                  ),
+                  Opacity(opacity: frame, child: const FlowScaffold()),
                 if (body > 0) Opacity(opacity: body, child: child),
-                if (t > .07)
+                if (t > .025 && (closing || t < .76))
                   Opacity(
-                    opacity: (1 - body) * veil,
-                    child: const Center(child: Dots()),
+                    opacity: closing
+                        ? (1 - body) * veil
+                        : 1 - const Interval(.61, .76).transform(t),
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        top: closing ? 18 : 18 + frame * 46,
+                      ),
+                      child: const Center(child: Dots()),
+                    ),
                   ),
               ],
             ),
@@ -459,48 +481,62 @@ class _Grid extends StatelessWidget {
         children: [
           for (final i in items)
             SizedBox(
-              width: c.maxWidth / 4,
+              width:
+                  c.maxWidth /
+                  (c.maxWidth < MediaQuery.textScalerOf(context).scale(72) * 4
+                      ? 3
+                      : 4),
               child: Semantics(
                 button: true,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                child: PressScale(
                   onTap: () => open(context, i),
                   key: Key('${grouped ? "all" : "home"}-$i'),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minHeight: h),
                     child: Column(
                       children: [
-                        Container(
-                          width: grouped ? 57 : 35,
-                          height: grouped ? 57 : 35,
-                          decoration: BoxDecoration(
-                            color: grouped ? panel : Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: i < 14
-                                ? CustomPaint(
-                                    size: Size.square(grouped ? 32 : 31),
-                                    painter: ServiceArt(i),
-                                  )
-                                : Icon(
-                                    services[i].$1,
-                                    color: i > 19
-                                        ? const Color(0xffdc1645)
-                                        : navy,
-                                    size: 28,
-                                  ),
-                          ),
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Container(
+                              width: grouped ? 58 : 35,
+                              height: grouped ? 58 : 35,
+                              decoration: BoxDecoration(
+                                color: grouped ? panel : Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: Art(services[i].$1, 32),
+                            ),
+                            if (grouped && _hasLink(i))
+                              const Positioned(
+                                right: 0,
+                                bottom: 0,
+                                child: Art('external', 12),
+                              ),
+                          ],
                         ),
-                        const SizedBox(height: 6),
+                        SizedBox(height: grouped ? 7 : 3),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 1),
-                          child: Text(
-                            services[i].$2,
+                          child: Text.rich(
+                            TextSpan(
+                              text: services[i].$2,
+                              children: [
+                                if (!grouped && _hasLink(i))
+                                  const WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: Padding(
+                                      padding: EdgeInsets.only(left: 2),
+                                      child: Art('external', 11),
+                                    ),
+                                  ),
+                              ],
+                            ),
                             textAlign: TextAlign.center,
                             style: jp(
-                              c.maxWidth < 320 ? 10 : 11,
-                              weight: 465,
+                              c.maxWidth < 320 ? 10 : 11.2,
+                              weight: 455,
                             ).copyWith(height: 1.55),
                           ),
                         ),
@@ -518,7 +554,7 @@ class _Grid extends StatelessWidget {
 }
 
 Widget _title(String name, {bool bell = false}) => SizedBox(
-  height: 38,
+  height: 32,
   child: Stack(
     alignment: Alignment.center,
     children: [
@@ -526,7 +562,11 @@ Widget _title(String name, {bool bell = false}) => SizedBox(
       if (bell)
         const Positioned(
           right: 17,
-          child: Badge(child: Icon(CupertinoIcons.bell, size: 24, color: navy)),
+          child: Badge(
+            backgroundColor: Color(0xffef525b),
+            smallSize: 7,
+            child: Art("bell", 24),
+          ),
         ),
     ],
   ),
@@ -560,7 +600,7 @@ class _Catalog extends StatelessWidget {
                 child: Text(group.key, style: jp(12, weight: 650)),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(8, 30, 8, 8),
+                padding: const EdgeInsets.fromLTRB(8, 34, 8, 5),
                 child: _Grid(items: group.value, grouped: true),
               ),
             ],
@@ -571,26 +611,36 @@ class _Catalog extends StatelessWidget {
   );
 }
 
-Widget _card(Widget child, {EdgeInsets padding = const EdgeInsets.all(16)}) =>
-    Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      padding: padding,
-      child: child,
-    );
+Widget _card(
+  Widget child, {
+  bool border = false,
+  EdgeInsets padding = const EdgeInsets.all(16),
+}) => Container(
+  decoration: BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(border ? 8 : 12),
+    border: border
+        ? Border.all(color: const Color(0xffdfdfdf), width: .85)
+        : null,
+  ),
+  padding: padding,
+  child: child,
+);
 Widget _pair(String name, String value) => Padding(
-  padding: const EdgeInsets.symmetric(vertical: 5),
+  padding: const EdgeInsets.symmetric(vertical: 4),
   child: Row(
     children: [
-      Text(name, style: jp(12, color: muted)),
+      Expanded(
+        flex: 2,
+        child: Text(name, style: jp(12, color: ink)),
+      ),
       const SizedBox(width: 8),
       Expanded(
+        flex: 3,
         child: Text(
           value,
           textAlign: TextAlign.right,
-          style: jp(15, weight: 650),
+          style: jp(15.5, weight: 620).copyWith(letterSpacing: .18),
         ),
       ),
     ],
@@ -674,37 +724,92 @@ class _Account extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 13),
+                        const SizedBox(height: 9),
                         _pair('銀行コード', data.bank(owner['bankId'])['code']),
                         _pair('支店名 (店番号)', data.bankAndBranch),
                         _pair('口座番号', owner['accountNumber']),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 6),
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            for (final title in ['ポイント', '証券'])
+                            for (final item in const [
+                              ('promo', 'ポイント', '残高をチェック'),
+                              ('svc_securities', '証券', '資産をチェック'),
+                            ])
                               Expanded(
-                                child: Container(
-                                  margin: const EdgeInsets.all(3),
-                                  padding: const EdgeInsets.all(9),
-                                  decoration: BoxDecoration(
-                                    color: panel,
-                                    borderRadius: BorderRadius.circular(9),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
                                   ),
-                                  child: Row(
+                                  child: Column(
                                     children: [
-                                      Icon(
-                                        title == 'ポイント'
-                                            ? CupertinoIcons.gift_fill
-                                            : CupertinoIcons
-                                                  .chart_bar_square_fill,
-                                        color: const Color(0xffdb2540),
-                                        size: 24,
+                                      DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xfff4ab10),
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 1,
+                                          ),
+                                          child: Text(
+                                            item.$3,
+                                            style: jp(
+                                              9,
+                                              weight: 600,
+                                              color: Colors.white,
+                                            ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ),
                                       ),
-                                      const SizedBox(width: 5),
-                                      Flexible(
-                                        child: Text(
-                                          '$title\n連携する',
-                                          style: jp(11, color: navy),
+                                      const SizedBox(height: 5),
+                                      Container(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          9,
+                                          8,
+                                          6,
+                                          8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: panel,
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Art(item.$1, 25),
+                                            const SizedBox(width: 6),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    item.$2,
+                                                    style: jp(11.5),
+                                                  ),
+                                                  Text(
+                                                    '連携する',
+                                                    style: jp(
+                                                      11.5,
+                                                      color: blue,
+                                                      weight: 575,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            const Icon(
+                                              CupertinoIcons.chevron_right,
+                                              size: 14,
+                                              color: muted,
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ],
@@ -723,7 +828,7 @@ class _Account extends StatelessWidget {
                                   Text('前回ログイン日時', style: jp(12, color: muted)),
                                   Text(
                                     japanTime(owner['lastLogin']),
-                                    style: jp(13, weight: 650),
+                                    style: jp(14, weight: 630),
                                   ),
                                 ],
                               ),
@@ -758,22 +863,13 @@ class _Account extends StatelessWidget {
                   ),
                 ),
                 for (final group in const <String, List<Service>>{
-                  '口座管理': [
-                    (Icons.price_change_outlined, '限度額変更'),
-                    (Icons.account_balance_outlined, 'お手続き'),
-                  ],
-                  '設定': [
-                    (Icons.privacy_tip_outlined, 'プライバシー設定'),
-                    (CupertinoIcons.settings, 'ログインパターン再登録'),
-                  ],
-                  'サポート': [
-                    (CupertinoIcons.question_circle, 'お問い合わせ'),
-                    (CupertinoIcons.chat_bubble_2, 'よくあるご質問'),
-                  ],
+                  '口座管理': [('limits', '限度額変更'), ('forms', 'お手続き')],
+                  '設定': [('privacy', 'プライバシー設定'), ('pattern', 'ログインパターン再登録')],
+                  'サポート': [('help', 'お問い合わせ'), ('chat', 'よくあるご質問')],
                   'このアプリについて': [
-                    (CupertinoIcons.doc_text, '利用規約'),
-                    (CupertinoIcons.doc, 'ライセンス情報'),
-                    (CupertinoIcons.device_phone_portrait, 'バージョン'),
+                    ('terms', '利用規約'),
+                    ('license', 'ライセンス情報'),
+                    ('phone', 'バージョン'),
                   ],
                 }.entries)
                   Container(
@@ -789,8 +885,8 @@ class _Account extends StatelessWidget {
                           ListTile(
                             contentPadding: EdgeInsets.zero,
                             minLeadingWidth: 22,
-                            minTileHeight: 59,
-                            leading: Icon(item.$1, color: navy, size: 21),
+                            minTileHeight: 60,
+                            leading: Art(item.$1, 23),
                             title: Text(item.$2, style: jp(15)),
                             subtitle: item.$2 == 'プライバシー設定'
                                 ? Text(

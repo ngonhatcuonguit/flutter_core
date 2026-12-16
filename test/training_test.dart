@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'package:jp_bank_training/features/editor/inputs.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:flutter/cupertino.dart' show CupertinoSwitch;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -9,7 +9,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:jp_bank_training/data/scenario.dart';
+import 'package:jp_bank_training/features/editor/inputs.dart';
+import 'package:jp_bank_training/features/launcher/artwork.dart';
 import 'package:jp_bank_training/main.dart';
+import 'package:vector_graphics/vector_graphics.dart' show vg, AssetBytesLoader;
 
 final sample = Scenario.decode(
   File('assets/demo/scenario.v1.json').readAsStringSync(),
@@ -101,8 +104,19 @@ Future<void> skip(WidgetTester tester) async {
   expect(byKey('home-0'), findsOneWidget);
 }
 
+// Flutter normally flattens shadows in widget tests. Render actual blur when
+// exporting the comparison gallery so depth and edge treatments can be judged.
+class PreviewBinding extends AutomatedTestWidgetsFlutterBinding {
+  @override
+  bool get disableShadows => false;
+}
+
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
+  if (const bool.fromEnvironment('WRITE_PREVIEWS')) {
+    PreviewBinding();
+  } else {
+    TestWidgetsFlutterBinding.ensureInitialized();
+  }
   setUpAll(() async {
     await initializeDateFormatting('ja_JP');
     for (final item in {
@@ -726,7 +740,7 @@ void main() {
       await press(tester, byKey('tab-0'));
       await tester.tap(byKey('home-2'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 360));
+      await tester.pump(const Duration(milliseconds: 750));
       expect(byKey('close-flow'), findsOneWidget);
       expect(find.text('普通預金取引明細照会'), findsNothing);
       await preview(tester, '24-opening', settle: false);
@@ -841,4 +855,124 @@ void main() {
     await press(tester, find.text('全期間'));
     expect(find.text('振込　デモ入金'), findsOneWidget);
   });
+
+  testWidgets(
+    'every local vector decodes with its viewBox and has a matching source',
+    (tester) async {
+      final sources = Directory(
+        'assets/icons',
+      ).listSync().whereType<File>().where((f) => f.path.endsWith('.svg'));
+      final compiled = Directory(
+        'assets/compiled_icons',
+      ).listSync().whereType<File>().where((f) => f.path.endsWith('.vec'));
+      expect(sources.length, compiled.length);
+      for (final source in sources) {
+        final name = source.uri.pathSegments.last.replaceFirst('.svg', '');
+        final contents = source.readAsStringSync();
+        expect(contents, isNot(contains('<image')), reason: name);
+        final info = await vg.loadPicture(
+          AssetBytesLoader('assets/compiled_icons/$name.vec'),
+          null,
+        );
+        expect(
+          info.size,
+          Size.square(name.startsWith('app_') || name == 'training' ? 64 : 32),
+          reason: name,
+        );
+        info.picture.dispose();
+      }
+    },
+  );
+  testWidgets(
+    'opening starts at the app icon, and a cancelled press has no effect',
+    (tester) async {
+      await mount(tester, TestStore(), const Size(390, 844));
+      final launcher = byKey('launch-icon');
+      final icon = find.descendant(
+        of: launcher,
+        matching: find.byType(TileArt),
+      );
+      final rect = tester.getRect(icon);
+      expect(rect.width, closeTo(66, 1));
+      expect(rect.center.dx, closeTo(240, 3));
+      final finger = await tester.startGesture(rect.center);
+      await tester.pump(const Duration(milliseconds: 140));
+      await tester.pump(const Duration(milliseconds: 72));
+      await finger.cancel();
+      await tester.pumpAndSettle();
+      expect(tester.getRect(icon), rect);
+      await tester.tap(launcher);
+      await tester.pump();
+      // ModalRoute lays out its first frame offstage at t=0.
+      await tester.pump(const Duration(microseconds: 100));
+      final clip = find.byKey(const Key('launch-window'));
+      expect(tester.getRect(clip).center.dx, closeTo(rect.center.dx, 1));
+      expect(tester.getRect(clip).center.dy, closeTo(rect.center.dy, 1));
+      await tester.pump(const Duration(milliseconds: 100));
+      final opening = tester.getRect(clip);
+      expect(opening.width, greaterThan(rect.width));
+      expect(opening.width, lessThan(390));
+      await tester.pumpAndSettle();
+      expect(byKey('practice-grid'), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'reference layout keeps the transfer action, header and statement rows aligned',
+    (tester) async {
+      await mount(tester, TestStore(), const Size(390, 844));
+      await launch(tester);
+      await skip(tester);
+      expect(tester.getCenter(byKey('home-0')).dx, closeTo(59, 2));
+      expect(tester.getCenter(byKey('home-3')).dx, closeTo(331, 2));
+      await press(tester, byKey('home-2'));
+      expect(tester.getBottomLeft(find.byType(AppBar)).dy, closeTo(99, 2));
+      final rows = find.text('メモ');
+      for (int i = 1; i < 3; i++) {
+        final pitch =
+            tester.getTopLeft(rows.at(i)).dy -
+            tester.getTopLeft(rows.at(i - 1)).dy;
+        expect(pitch, closeTo(141, 3));
+      }
+      await press(tester, byKey('close-flow'));
+      await press(tester, byKey('home-0'));
+      final action = tester.getRect(
+        find.widgetWithText(FilledButton, '新しい振込先'),
+      );
+      expect(action.height, closeTo(46, 2));
+      expect(action.left, closeTo(17, 1));
+      expect(action.bottom, lessThan(844 - 34));
+    },
+  );
+
+  testWidgets(
+    'long Japanese data, three-column grid and filters on a very small device',
+    (tester) async {
+      final platform = tester.platformDispatcher;
+      platform.textScaleFactorTestValue = 1.55;
+      addTearDown(platform.clearTextScaleFactorTestValue);
+      final draft = sample.draft();
+      draft['owner']['displayName'] = 'とても長い表示名を使った研修用サンプル';
+      draft['home']['versionLabel'] = '研修用バージョン１２３４５６７８';
+      draft['banks'][0]['branches'][0]['name'] = 'ながい支店名の表示を確認するためのデモ支店';
+      draft['statement']['openingYen'] = 900000000;
+      final store = TestStore()..current = Scenario.decode(jsonEncode(draft));
+      await mount(tester, store, const Size(320, 568));
+      await launch(tester);
+      await skip(tester);
+      expect(
+        tester.getTopLeft(byKey('home-3')).dy,
+        greaterThan(tester.getTopLeft(byKey('home-0')).dy),
+      );
+      await press(tester, byKey('toggle-services'));
+      await press(tester, byKey('tab-4'));
+      await tester.drag(byKey('account-scroll'), const Offset(0, -1400));
+      await tester.pumpAndSettle();
+      await press(tester, byKey('tab-0'));
+      await press(tester, byKey('home-2'));
+      await press(tester, find.text('期間選択'));
+      await press(tester, find.text('表示'));
+      expect(find.text('全期間'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

@@ -3,13 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'localization.dart';
 
-const blue = Color(0xff308aff);
+const blue = Color(0xff308afe);
 const ink = Color(0xff202020);
 const muted = Color(0xff707070);
-const navy = Color(0xff123965);
-const panel = Color(0xfff6f6f6);
+const navy = Color(0xff103354);
+const panel = Color(0xfff5f5f5);
 const line = Color(0xffe7e7e7);
-const trainingLogo = 'assets/demo/training.png';
 
 // UIKit selects the system typeface and Japanese glyphs on the actual iPhone.
 bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
@@ -57,10 +56,10 @@ class ActionButton extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton(
     onPressed: action,
     style: FilledButton.styleFrom(
-      textStyle: jp(14, weight: 650),
+      textStyle: jp(14.3, weight: 570),
       foregroundColor: outline ? blue : Colors.white,
       backgroundColor: outline ? Colors.white : blue,
-      disabledBackgroundColor: const Color(0xffebebeb),
+      disabledBackgroundColor: const Color(0xffeaeaea),
       disabledForegroundColor: const Color(0xffaaaaba),
       minimumSize: const Size(68, 46),
       shape: RoundedRectangleBorder(
@@ -84,14 +83,14 @@ class Dots extends StatefulWidget {
 class _DotsState extends State<Dots> with SingleTickerProviderStateMixin {
   late final controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 840),
+    duration: const Duration(milliseconds: 1375),
   );
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
       controller.stop();
-    } else {
+    } else if (!controller.isAnimating) {
       controller.repeat();
     }
   }
@@ -115,12 +114,12 @@ class _DotsState extends State<Dots> with SingleTickerProviderStateMixin {
             )
             .toDouble();
         return SizedBox.square(
-          dimension: 30,
+          dimension: 31,
           child: Center(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color.lerp(const Color(0xffb7dbff), blue, t),
+                color: Color.lerp(navy, blue, t),
               ),
               child: SizedBox.square(dimension: 6 + 9 * t),
             ),
@@ -142,13 +141,14 @@ class Money extends StatelessWidget {
     alignment: Alignment.centerLeft,
     child: Text.rich(
       TextSpan(
-        style: jp(
-          size,
-          color: color,
-          weight: 660,
-        ).copyWith(height: 1.18, letterSpacing: -.5),
+        style: jp(size, color: color, weight: 680).copyWith(
+          height: 1.15,
+          letterSpacing: -.28,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
         children: [
           TextSpan(text: amount),
+          TextSpan(text: ' ', style: jp(6)),
           TextSpan(
             text: '円',
             style: jp(size * .52, color: color, weight: 600),

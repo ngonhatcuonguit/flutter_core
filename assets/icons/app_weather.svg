@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#0d91eb"/>
+<stop offset="50%" stop-color="#087ad9"/>
+<stop offset="100%" stop-color="#063f96"/>
+</linearGradient>
+<linearGradient id="sun" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#ffed5a"/>
+<stop offset="50%" stop-color="#ffbc12"/>
+<stop offset="100%" stop-color="#f48707"/>
+</linearGradient>
+<linearGradient id="cloud" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fff"/>
+<stop offset="33%" stop-color="#edf8ff"/>
+<stop offset="67%" stop-color="#90c0ec"/>
+<stop offset="100%" stop-color="#6897cc"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="64" height="64" rx="0" fill="url(#base)"/>
+<circle cx="45" cy="24" r="12.4" fill="url(#sun)"/>
+<path d="M15 49C2 48 4 32 13 31C16 15 39 15 42 31C55 31 55 49 43 49Z" fill="url(#cloud)"/>
+<path d="M8 36Q9 33 14 32C17 16 38 17 41 31Q47 31 50 37" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>
+</svg>

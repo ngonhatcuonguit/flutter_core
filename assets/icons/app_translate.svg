@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#152635"/>
+<stop offset="50%" stop-color="#3378a1"/>
+<stop offset="100%" stop-color="#30b6db"/>
+</linearGradient>
+<linearGradient id="tile" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fff"/>
+<stop offset="100%" stop-color="#b2f6ff"/>
+</linearGradient>
+<linearGradient id="bubble" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#1a4a65"/>
+<stop offset="100%" stop-color="#0e2037"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="64" height="64" rx="0" fill="url(#base)"/>
+<path d="M9 17Q9 13 14 13H34Q39 13 39 18V32Q39 36 34 36H22L15 42V36H13Q9 36 9 32Z" fill="url(#tile)"/>
+<path d="M18 30L23 18H24L29 30M20 26H27" fill="none" stroke="#253746" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28 30Q28 26 33 26H51Q56 26 56 31V44Q56 48 51 48H50V54L43 48H33Q28 48 28 44Z" fill="url(#bubble)"/>
+<path d="M36 33H48M42 30V33M39 35Q41 42 47 44M45 34Q44 41 37 44" fill="none" stroke="#f4ffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

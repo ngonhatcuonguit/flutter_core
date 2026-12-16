@@ -1,49 +1,58 @@
 import 'package:flutter/material.dart';
+import '../../core/art.dart';
 import '../../core/ui.dart';
 
-/// Each fictional institution has a stable mark, independent of filtering.
+/// Stable identities for the local training directory, even after filtering.
 class BankMark extends StatelessWidget {
   const BankMark(this.index, {super.key});
   final int index;
-
   static const emblems = [
-    (Icons.wb_sunny_rounded, Color(0xffde3457), 'ASAHI'),
-    (Icons.forest_rounded, Color(0xff036752), 'MORI'),
-    (Icons.waves_rounded, Color(0xffbd4640), 'SHIO'),
-    (Icons.eco, Color(0xff258c35), 'MIDORI'),
-    (Icons.local_florist_rounded, Color(0xff26376f), 'SAKURA'),
-    (Icons.auto_awesome_rounded, Color(0xffa82b55), 'HOSHI'),
-    (Icons.ac_unit, Color(0xff1266a4), 'YUKI'),
-    (Icons.cloud_rounded, Color(0xff2977a3), 'SORA'),
-    (Icons.nightlight_round, Color(0xff437d4b), 'TSUKI'),
+    ('training', Color(0xffe30638)),
+    ('mori', Color(0xff00513a)),
+    ('shio', Color(0xff303134)),
+    ('midori', Color(0xff128132)),
+    ('sakura', Color(0xff21165c)),
+    ('hoshi', Color(0xffa30017)),
+    ('yuki', Color(0xff12649f)),
+    ('sora', Color(0xff2977a3)),
+    ('tsuki', Color(0xff0b7540)),
   ];
 
   @override
   Widget build(BuildContext context) {
-    if (index == 0) return Image.asset(trainingLogo, height: 44, width: 44);
-    final (glyph, color, title) = emblems[index];
+    if (index == 0) return const Art('training', 44);
+    final (name, color) = emblems[index];
+    final horizontal = const {1, 2, 4, 6, 7}.contains(index);
+    final logo = Art('bank_$name', horizontal ? 19 : 24);
+    final title = Text(
+      name.toUpperCase(),
+      style: jp(
+        horizontal ? 14 : 12,
+        color: index == 1 ? Colors.white : color,
+        weight: 765,
+      ).copyWith(height: 1.16, letterSpacing: .45),
+    );
     return ExcludeSemantics(
       child: SizedBox(
         height: 44,
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Column(
-            children: [
-              Icon(
-                glyph,
-                color: index == 4 ? const Color(0xffd45686) : color,
-                size: 27,
-              ),
-              Text(
-                title,
-                style: jp(
-                  11,
-                  color: color,
-                  weight: 800,
-                ).copyWith(letterSpacing: .45),
-              ),
-            ],
-          ),
+          child: horizontal
+              ? Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 3,
+                    vertical: 2,
+                  ),
+                  color: index == 1 ? color : null,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [logo, const SizedBox(width: 2), title],
+                  ),
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [logo, const SizedBox(height: 2), title],
+                ),
         ),
       ),
     );

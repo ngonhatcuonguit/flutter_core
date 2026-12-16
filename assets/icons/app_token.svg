@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fff"/>
+<stop offset="50%" stop-color="#fff"/>
+<stop offset="100%" stop-color="#f1f2f4"/>
+</linearGradient>
+<linearGradient id="red" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fa1240"/>
+<stop offset="50%" stop-color="#e30535"/>
+<stop offset="100%" stop-color="#d70a30"/>
+</linearGradient>
+<linearGradient id="r" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fa0f49"/>
+<stop offset="100%" stop-color="#b70435"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="64" height="64" rx="0" fill="url(#base)"/>
+<circle cx="32" cy="23" r="16" fill="none" stroke="url(#r)" stroke-width="3.4"/>
+<path d="M22 18L32 14 42 18V23Q42 31 32 34Q22 29 22 23Z" fill="url(#r)"/>
+<circle cx="32" cy="22" r="3" fill="#fff"/>
+<rect x="31" y="22" width="2" height="6" rx="1" fill="#fff"/>
+<g transform="translate(6 41) scale(.27)">
+<path d="M8 19L32 7 56 19V23H8ZM14 26H21L18 44H11ZM45 26H52L49 44H42ZM8 47H55V52H8Z" fill="url(#red)"/>
+<path d="M32 7L56 19V23H40ZM19 47H55V52H32Z" fill="#af0325"/>
+<path d="M26 27L32 33 38 27M32 33V43M26 34H38M26 38H38" fill="none" stroke="#e30638" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M28 45H52M28 49H48M28 53H52" fill="none" stroke="#30323e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

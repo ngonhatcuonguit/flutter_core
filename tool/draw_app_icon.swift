@@ -60,4 +60,3 @@ for entry in meta["images"] as! [[String:String]] {
 for (name,size) in ["mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192] {
   try render(size,to:"android/app/src/main/res/mipmap-" + name + "/ic_launcher.png")
 }
-try render(288,to:"assets/demo/training.png")

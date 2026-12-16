@@ -1,10 +1,47 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/ui.dart';
+import '../../core/art.dart';
 import '../../data/scenario.dart';
 
-const flowToolbarHeight = 40.0;
+const flowToolbarHeight = 44.0;
+
+// Only the sides of this toolbar have controls. Its empty center shares the
+// top strip with the training badge while retaining the OS safe area.
+double _headerInset(BuildContext context) {
+  final mq = MediaQuery.of(context);
+  final room = (mq.padding.top - mq.viewPadding.top).clamp(0.0, 15.0);
+  return mq.padding.top - room;
+}
+
+double flowContentTop(BuildContext context) =>
+    _headerInset(context) + flowToolbarHeight + 1;
+
+class FlowScaffold extends StatelessWidget {
+  const FlowScaffold({
+    super.key,
+    this.body,
+    this.help,
+    this.background = Colors.white,
+  });
+  final Widget? body;
+  final VoidCallback? help;
+  final Color background;
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    return MediaQuery(
+      data: mq.copyWith(
+        padding: mq.padding.copyWith(top: _headerInset(context)),
+      ),
+      child: Scaffold(
+        backgroundColor: background,
+        appBar: flowBar(context, help: help),
+        body: body,
+      ),
+    );
+  }
+}
 
 void showGuide(BuildContext context, String title, String details) {
   showModalBottomSheet<void>(
@@ -20,7 +57,7 @@ void showGuide(BuildContext context, String title, String details) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: jp(18, weight: 700)),
+            Text(title, style: jp(18.2, weight: 660)),
             const SizedBox(height: 16),
             Text(details, style: jp(15).copyWith(height: 1.65)),
             const SizedBox(height: 20),
@@ -37,11 +74,12 @@ AppBar flowBar(BuildContext context, {VoidCallback? help}) => AppBar(
   scrolledUnderElevation: 0,
   leading: IconButton(
     key: const Key('close-flow'),
-    icon: const Icon(CupertinoIcons.xmark, size: 22, color: muted),
+    icon: const Art('close', 23, tint: muted),
     onPressed: () => Navigator.pop(context),
   ),
   actions: [
     IconButton(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       key: const Key('flow-help'),
       onPressed:
           help ??
@@ -50,7 +88,7 @@ AppBar flowBar(BuildContext context, {VoidCallback? help}) => AppBar(
             '明細の見方',
             '「期間選択」で表示する日付を絞り込めます。「表示順」で新しい順と古い順を切り替えます。明細の「メモ」を押すと取引内容を確認できます。',
           ),
-      icon: const Icon(CupertinoIcons.question_circle, color: navy, size: 24),
+      icon: const Art('help', 23),
     ),
   ],
   bottom: const PreferredSize(
@@ -109,8 +147,7 @@ class _StatementPageState extends State<StatementPage> {
       final date = (e.fields['at'] as String).substring(0, 10);
       return date.compareTo(from) >= 0 && date.compareTo(to) <= 0;
     }).toList();
-    return Scaffold(
-      appBar: flowBar(context),
+    return FlowScaffold(
       body: SafeArea(
         top: false,
         child: CustomScrollView(
@@ -120,8 +157,8 @@ class _StatementPageState extends State<StatementPage> {
               child: Container(
                 color: panel,
                 alignment: Alignment.center,
-                height: 68,
-                child: Text('普通預金取引明細照会', style: jp(18, weight: 700)),
+                constraints: const BoxConstraints(minHeight: 69),
+                child: Text('普通預金取引明細照会', style: jp(18.2, weight: 660)),
               ),
             ),
             PinnedHeaderSliver(
@@ -131,28 +168,24 @@ class _StatementPageState extends State<StatementPage> {
                   children: [
                     const SizedBox(height: 12),
                     Text("${_day(from)}〜${_day(to)}", style: jp(14)),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
                       children: [
                         TextButton.icon(
                           style: _filterStyle,
                           onPressed: () =>
                               setState(() => newestFirst = !newestFirst),
-                          icon: Icon(
-                            newestFirst
-                                ? Icons.arrow_drop_down_circle_outlined
-                                : Icons.arrow_circle_up_outlined,
-                            size: 17,
+                          icon: AnimatedRotation(
+                            duration: motion(context, 180),
+                            turns: newestFirst ? 0 : .5,
+                            child: const Art('sort', 16),
                           ),
                           label: const Text('表示順'),
                         ),
                         TextButton.icon(
                           style: _filterStyle,
                           onPressed: () => selectPeriod(period),
-                          icon: const Icon(
-                            Icons.calendar_month_outlined,
-                            size: 17,
-                          ),
+                          icon: const Art('calendar', 17),
                           label: const Text('期間選択'),
                         ),
                         if (filter != null)
@@ -202,8 +235,8 @@ class _Entry extends StatelessWidget {
   Widget build(BuildContext context) {
     final f = row.fields;
     final color = row.credit
-        ? const Color(0xff214c9d)
-        : const Color(0xfffd5252);
+        ? const Color(0xff1f4c9f)
+        : const Color(0xfffc5153);
     return Column(
       children: [
         const SizedBox(height: 18),
@@ -215,7 +248,7 @@ class _Entry extends StatelessWidget {
               backgroundColor: color,
               child: Text(
                 row.credit ? '入金' : '出金',
-                style: jp(12, color: Colors.white),
+                style: jp(12, color: Colors.white, weight: 380),
               ),
             ),
             const SizedBox(width: 9),
@@ -223,14 +256,19 @@ class _Entry extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(japanTime(f['at']), style: jp(13, color: muted)),
-                  Text(f['label'], style: jp(14, weight: 650)),
+                  Text(
+                    japanTime(f['at']),
+                    style: jp(13.5, color: muted).copyWith(letterSpacing: .1),
+                  ),
+                  Text(f['label'], style: jp(14, weight: 610)),
                 ],
               ),
             ),
             TextButton(
               style: TextButton.styleFrom(
-                minimumSize: const Size(44, 40),
+                alignment: Alignment.topRight,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                minimumSize: const Size(44, 42),
                 padding: EdgeInsets.zero,
               ),
               onPressed: () => showGuide(
@@ -252,12 +290,12 @@ class _Entry extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-        const SizedBox(height: 7),
+        const SizedBox(height: 6),
         Align(
           alignment: Alignment.centerRight,
           child: Money(yen(f['amountYen']), color: color),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 15),
         Align(
           alignment: Alignment.centerRight,
           child: Text(

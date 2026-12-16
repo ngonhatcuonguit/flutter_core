@@ -2,7 +2,7 @@
 
 [Tổng quan](README.md) · [Kịch bản mẫu](scenario.example.json) · [JSON Schema v1](scenario.schema.json)
 
-## Chỉnh dữ liệu trong bản 0.3.0
+## Chỉnh dữ liệu trong bản 0.4.0
 
 1. Nhấn giữ nhãn **デモ・送金されません** ở trên cùng. Ứng dụng kết thúc lượt hiện tại và mở **デモ設定** bằng tiếng Nhật. Khi bàn phím đã đóng, có thể chuyển sang **Tiếng Việt** mà vẫn giữ nội dung đang soạn.
 2. Chạm tên nhóm để mở. Với dòng sao kê, người nhận hoặc ngân hàng, chạm từng dòng để sửa. Chọn **反映** để đưa thay đổi vào bản nháp chung. Khi quay lại mà chưa áp dụng, có thể bỏ thay đổi riêng của dòng đó.

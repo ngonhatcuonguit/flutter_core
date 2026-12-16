@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/scenario.dart';
 import '../../core/localization.dart';
 import '../../core/ui.dart';
+import '../../core/art.dart';
 import '../overview/overview.dart';
 
 class PracticePage extends StatefulWidget {
@@ -14,33 +15,33 @@ class PracticePage extends StatefulWidget {
 }
 
 class _PracticePageState extends State<PracticePage> {
-  late Timer timer;
+  Timer? timer;
   bool launching = true;
   bool busy = false;
   @override
-  void initState() {
-    super.initState();
-    timer = Timer(
-      const Duration(milliseconds: 900),
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    timer ??= Timer(
+      motion(context, 1380),
       () => setState(() => launching = false),
     );
   }
 
   @override
   void dispose() {
-    timer.cancel();
+    timer?.cancel();
     super.dispose();
   }
 
   void enter() {
     if (busy) return;
     setState(() => busy = true);
-    timer = Timer(const Duration(milliseconds: 620), () {
+    timer = Timer(motion(context, 690), () {
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       Navigator.pushReplacement(
         context,
         PageRouteBuilder<void>(
-          transitionDuration: motion(context, 320),
+          transitionDuration: motion(context, 420),
           pageBuilder: (_, _, _) => const Overview(),
           transitionsBuilder: (_, animation, _, child) {
             if (animation.isCompleted) return child;
@@ -68,18 +69,19 @@ class _PracticePageState extends State<PracticePage> {
   @override
   Widget build(BuildContext context) {
     if (launching) {
-      return const Scaffold(
-        body: Stack(
-          alignment: Alignment.center,
-          children: [
-            Center(
-              child: Opacity(
-                opacity: .18,
-                child: Image(image: AssetImage(trainingLogo), width: 116),
-              ),
-            ),
-            Dots(),
-          ],
+      return Scaffold(
+        body: TweenAnimationBuilder<double>(
+          duration: motion(context, 585),
+          tween: Tween(begin: 0, end: 1),
+          curve: Curves.easeOutCubic,
+          builder: (context, t, child) => Opacity(opacity: t, child: child),
+          child: const Stack(
+            alignment: Alignment.center,
+            children: [
+              Center(child: Opacity(opacity: .2, child: Art('training', 145))),
+              Padding(padding: EdgeInsets.only(top: 18), child: Dots()),
+            ],
+          ),
         ),
       );
     }
@@ -123,7 +125,7 @@ class _PracticePageState extends State<PracticePage> {
                     color: Colors.white,
                     boxShadow: [
                       BoxShadow(
-                        color: Color(0x11000000),
+                        color: Color(0x18000000),
                         offset: Offset(0, -6),
                         blurRadius: 22,
                       ),
@@ -238,7 +240,7 @@ class _GridPaint extends CustomPainter {
       canvas.drawCircle(
         center,
         size.width * .026,
-        Paint()..color = active ? blue : const Color(0xff888888),
+        Paint()..color = active ? blue : const Color(0xff858585),
       );
     }
   }

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#1e1c2a"/>
+<stop offset="50%" stop-color="#252331"/>
+<stop offset="100%" stop-color="#0d0e21"/>
+</linearGradient>
+<linearGradient id="left" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#565fee"/>
+<stop offset="50%" stop-color="#a070fc"/>
+<stop offset="100%" stop-color="#ef85cc"/>
+</linearGradient>
+<linearGradient id="right" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#ef768d"/>
+<stop offset="50%" stop-color="#ffad95"/>
+<stop offset="100%" stop-color="#ffd19c"/>
+</linearGradient>
+<linearGradient id="fold" x1="0%" y1="0%" x2="90%" y2="95%">
+<stop offset="0%" stop-color="#e7508b"/>
+<stop offset="100%" stop-color="#5837bc"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="64" height="64" rx="0" fill="url(#base)"/>
+<path d="M10 10Q22 11 30 20V54Q22 45 10 43Z" fill="url(#left)"/>
+<path d="M54 10Q42 11 34 20V54Q42 45 54 43Z" fill="url(#right)"/>
+<path d="M10 32Q26 32 30 53Q17 50 16 44V35Z" fill="url(#fold)"/>
+<path d="M54 32Q37 32 34 53Q47 48 48 43V35Z" fill="url(#fold)"/>
+</svg>

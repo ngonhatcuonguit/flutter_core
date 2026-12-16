@@ -37,14 +37,14 @@ Giữ tỷ lệ vị trí theo vùng nội dung sau khi trừ safe area, nhãn �
 | Vai trò | Mã tham chiếu | Vùng kiểm tra |
 |---|---|---|
 | Nền thẻ và trang trắng | `#FFFFFF` | 14 s, 68 s |
-| Nền nhóm | `#F6F6F6` | 14 s tại (12,580), 72 s trong ô tìm |
-| Nút chính | `#308AFF` | 68 s tại (41,760) và 134 s bên trong CTA |
-| Nút vô hiệu hóa | `#EBEBEB` | 94 s tại (153,752) |
+| Nền nhóm | `#F5F5F5` | 14 s tại (12,580), 72 s trong ô tìm |
+| Nút chính | `#308AFE` | 68 s tại (41,760) và 134 s bên trong CTA |
+| Nút vô hiệu hóa | `#EAEAEA` | 94 s tại (153,752) |
 | Nền chú ý | `#E1F0FE` | 108 s, vùng quanh thông báo tra tên |
 | Chữ số dư | `#202020` | 14 s, nét đậm trong cụm số |
 | Chấm đăng nhập | `#858585` | 7 s tại (88,231) |
 | Nút tròn giữa | `#525C75` | 14 s, nền đậm ở giữa thanh dưới |
-| Tiền ra / tiền vào | `#FD5252` / `#214C9D` | 48,25 s, hai huy hiệu đỏ và xanh |
+| Tiền ra / tiền vào | `#FC5153` / `#1F4C9F` | 48,25 s, hai huy hiệu đỏ và xanh |
 | Cảnh báo | `#F19C61` | 140 s, nét tam giác. Độ chắc chắn thấp hơn mảng nền |
 | Lớp làm tối | Đen khoảng 64% | Nền trắng thành xấp xỉ `#5B5B5B` ở 140 s |
 
@@ -60,25 +60,31 @@ Tách màu nút khỏi màu liên kết. Kiểm tương phản chữ trên thi�
 | Icon hành động | Tự vẽ nét SVG hai tông hoặc dùng [Lucide](https://lucide.dev/license) làm cơ sở, giữ thông báo giấy phép tương ứng. Tạo nhóm Home, lưới, tài khoản, mắt, sao chép, chuông, chuyển, ATM, lịch sử, cờ trợ giúp, đóng, cảnh báo, quay lại, tìm kiếm và nhóm trang trí | Không cần chuẩn bị từng icon chức năng thông dụng |
 | Nhận diện và nền | Tự thiết kế icon đào tạo 1024², splash, bản adaptive cho Android, 9 dấu hiệu ngân hàng mẫu, nền hình học và icon trang trí. Tái sử dụng vector giữa Home và T1 | Nếu cần nhận diện thật, cung cấp bản gốc SVG/PDF/PNG và quyền sử dụng. Không tự lấy logo từ app hay cắt ảnh có dữ liệu thật |
 
-### Danh sách giao cho người làm tài nguyên
+### Bộ hình trong bản 0.4.0
 
-Đọc mỗi hàng từ trái sang phải. Tên SVG là đề xuất để quản lý tài nguyên nội bộ. Các biểu tượng này có thể tự vẽ, không bắt buộc tải một bộ icon thương mại.
+Có **84 tệp SVG** tại [assets/icons](../../assets/icons). Dùng bản vẽ vector thay cho ảnh cắt từ video. Các ngân hàng dùng tên và dấu hiệu đào tạo. Biểu tượng ứng dụng cài thật sử dụng các kích thước PNG riêng cho Android và iOS.
 
-| Vị trí | Nội dung cần biểu đạt | Tên tệp đề xuất, cùng đuôi SVG |
-|---|---|---|
-| B0 hàng 1 | Chuyển khoản, ATM qua điện thoại, sao kê, vay qua thẻ | `transfer`, `phone_atm`, `statement`, `card_loan` |
-| B0 hàng 2 | Tiền gửi kỳ hạn, thẻ ghi nợ, tiện ích tiền gửi, chứng khoán | `term_deposit`, `debit_card`, `deposit`, `securities` |
-| B0 hàng 3 | Ngoại tệ, FX, vay nhà, quỹ đầu tư | `currency`, `fx`, `mortgage`, `fund` |
-| B0 hàng 4 | Khuyến mại, trang chào mừng | `gift`, `welcome` |
-| B2 bổ sung | Ghi nợ tự động, thanh toán hóa đơn, chuyển quốc tế, nhận qua đường dẫn, biểu phí, lãi suất, ba ứng dụng liên quan | `autopay`, `bill`, `international`, `link`, `fees`, `rates`, `loan_app`, `fx_app`, `token_app` |
-| T0 hàng đầu | Chi tiết chuyển, hạn mức, hủy hẹn, xóa người nhận | `transfer_history`, `limit`, `cancel_schedule`, `remove_recipient` |
-| H0 và T1 | 22 vị trí ở lưới điện thoại gồm 1 app đào tạo, dock 4 vị trí. 9 ô ngân hàng | Icon trang trí gốc, `training_app`, dấu hiệu theo ID `b1` đến `b9`. Tái sử dụng `training_app` ở H1 và L0 |
+| Nhóm | Số tệp | Cách nhận biết |
+|---|---:|---|
+| Lưới ứng dụng và dock | 26 | Tiền tố `app_`, khung 64 × 64. Nền chuyển sắc, ánh sáng và viền nằm trong biểu tượng. Flutter vẽ bóng và cắt góc ở kích thước thực |
+| Tổng quan và danh mục | 23 | Tiền tố `svc_`, khung 32 × 32. Dùng chung giữa Home và Tất cả |
+| Ngân hàng và biểu tượng đào tạo | 9 | `training.svg` và các tệp `bank_*`. Dùng cùng mã vị trí sau khi lọc tìm kiếm |
+| Điều hướng và chức năng | 26 | Thanh dưới, chuông, tài khoản, trợ giúp, lịch, sắp xếp, cảnh báo, thao tác chuyển khoản và biểu tượng phụ |
 
-Đề xuất thư mục `assets/demo/icons/` cho SVG, `assets/demo/fonts/` cho font và giấy phép, `assets/demo/art/` cho nền và minh họa. Lưu manifest tài nguyên khi triển khai gồm tên tệp, nguồn, phiên bản, giấy phép và nơi dùng. Ưu tiên làm trước icon app, chuyển khoản, sao kê, thanh tab, cảnh báo và các glyph trong T3. Kiểm nét tại kích cỡ hiển thị thật rồi mới hoàn thành nhóm còn lại.
+Trên Mac thứ hai, đồng bộ cả hai thư mục `assets/icons` và `assets/compiled_icons` qua Git. App đọc bản vector đã biên dịch sẵn. Khi sửa SVG, chạy lần lượt từ thư mục gốc dự án, giữ các thay đổi của cả hai thư mục trong cùng commit.
 
-**Khởi điểm typography** trên bố cục rộng tương đương video. Nhãn tab và tiện ích 10–12, chú thích 12–13, thân 14–15, tiêu đề 17–18 đậm, số dư 29–31 đậm, tiền sao kê 26–29 đậm, hậu tố 円 14–16. Dùng số có độ rộng đều nếu font hỗ trợ. Kiểm tra `普通預金取引明細照会`, `サンプル　ハナコ`, `0000123`, `9,999,999円` và ký tự nửa chiều rộng ở 100% và cỡ lớn. Khóa style sau khi so chiều rộng dòng, baseline và vị trí ngắt trên cả hai hệ điều hành.
+```sh
+./tool/flutterw pub get
+.fvm/flutter_sdk/bin/dart tool/compile_icons.dart
+.fvm/flutter_sdk/bin/dart tool/compile_icons.dart --check
+./tool/flutterw test --dart-define=WRITE_PREVIEWS=true test/training_test.dart
+```
 
-**Chuyển động.** Video cho thấy mở icon khoảng 0,2–0,3 giây, chuyển tab gần như tức thời, T6 chờ khoảng 0,5 giây trước khi đổi nền, bảng lỗi lên và xuống khoảng 0,2–0,3 giây. Dùng các giá trị này để dựng thử. Năm chấm thay đổi bán kính theo pha. Với thao tác xem sao kê và mở chuyển khoản, có thể rút khoảng trống chờ mạng trong clip xuống 300–600 ms, ghi nhận đây là khác biệt chủ đích. Tôn trọng giảm chuyển động của hệ điều hành. Không tự động bấm theo đồng hồ video.
+Trình biên dịch xử lý tuần tự trong một tiến trình Dart. Nếu xóa một SVG, xóa cả tệp `.vec` trùng tên. Lệnh `--check` phát hiện tệp thiếu, khác nội dung hoặc còn dư. Widget test kiểm tra việc giải mã và kích thước của từng hình.
+
+**Bố cục và chữ.** Dùng 4 cột ở kích thước mặc định. Lưới dịch vụ chuyển sang 3 cột khi mỗi ô không đủ 72 điểm theo tỉ lệ chữ, để tên tiếng Nhật có chỗ xuống dòng. Nút giữa rộng 61 điểm. Nhãn ứng dụng khoảng 10–12 điểm, nhãn dịch vụ khoảng 11, tiêu đề nghiệp vụ khoảng 18, số tiền 28–30. Đo lại trên iPhone vì bộ chữ và thước đo phông của hệ điều hành có thể khác Android.
+
+**Chuyển động.** Cửa sổ mở từ khung biểu tượng được chạm trong 385 ms. Vòng sáng năm chấm mất 1.375 ms, mỗi chấm cách chấm kế tiếp 275 ms. Mở sao kê mất 1.740 ms, mở chuyển khoản 1.450 ms, bước chờ cuối 520 ms và bảng hạn chế trượt trong 295 ms. Đây là thời lượng cục bộ được chọn theo video. Khi bật Giảm chuyển động, app bỏ phần chuyển động và thời gian chờ mô phỏng.
 
 ## Cách nghiệm thu mục tiêu trên 95%
 
