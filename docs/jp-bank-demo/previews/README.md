@@ -1,6 +1,16 @@
-# Ảnh thực tế từ các widget của bản 0.5.0
+# Ảnh thực tế từ các widget của bản 0.6.0
 
 [Mở trang đối chiếu](../doi-chieu.html) trong trình duyệt rồi chọn `jp_bank.mp4` trên Desktop. Chọn mốc hoặc phát liên tục để xem ảnh Flutter bên cạnh video. Bấm **Chồng ảnh** để kiểm tra vị trí và khoảng cách, dùng thanh trượt để điều chỉnh độ đậm ảnh Flutter. Trình duyệt đọc tệp cục bộ. Có 26 mốc đối chiếu, gồm ba trạng thái sau khi cuộn và khung chờ mở sao kê.
+
+## Home và Search ở 430 × 932 điểm
+
+| Home một trang | Gợi ý trước khi nhập | Vùng trên bàn phím |
+|---|---|---|
+| ![Lưới, nhãn 検索 và dock](iphone/932-launcher.png) | ![Gợi ý ở trạng thái chưa hiện bàn phím](iphone/932-search.png) | ![Vùng Flutter trên bàn phím 320 điểm](iphone/932-search-ime.png) |
+
+Ảnh cuối chỉ chụp vùng Flutter phía trên bàn phím. [Xem tiêu chí đo theo ảnh tham chiếu](../07-home-search.md) và [ảnh thẻ gợi ý ở 390 × 844](30-suggestions.png).
+
+## Luồng thực hành
 
 Ảnh dưới đây được kết xuất ở kích thước logic 390 × 844, độ phân giải PNG 585 × 1.266. Vùng trống trên cùng dành cho hệ điều hành. Đã bật hiệu ứng bóng khi kết xuất. Widget test không hiển thị đồng hồ, Dynamic Island, bàn phím hay thanh Home thật. Chưa có kết quả đo độ giống 95% trên iPhone.
 

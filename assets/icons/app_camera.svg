@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#f9f9f9"/>
+<stop offset="50%" stop-color="#bcbcbf"/>
+<stop offset="100%" stop-color="#a7a7a9"/>
+</linearGradient>
+<linearGradient id="metal" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#27272a"/>
+<stop offset="50%" stop-color="#a0a0a4"/>
+<stop offset="100%" stop-color="#e9ebef"/>
+</linearGradient>
+<linearGradient id="cone" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#171718"/>
+<stop offset="33%" stop-color="#242528"/>
+<stop offset="67%" stop-color="#52565b"/>
+<stop offset="100%" stop-color="#60666a"/>
+</linearGradient>
+<linearGradient id="edge" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#333438"/>
+<stop offset="33%" stop-color="#17181c"/>
+<stop offset="67%" stop-color="#131a2b"/>
+<stop offset="100%" stop-color="#33384b"/>
+</linearGradient>
+<radialGradient id="lens"><stop offset="0%" stop-color="#02040a"/><stop offset="54%" stop-color="#121424"/><stop offset="78%" stop-color="#203355"/><stop offset="100%" stop-color="#0a1020"/></radialGradient>
+<radialGradient id="ice"><stop offset="0%" stop-color="#75c5ff"/><stop offset="100%" stop-color="#75c5ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="white"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="red"><stop offset="0%" stop-color="#dc5c50"/><stop offset="100%" stop-color="#dc5c50" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="64" height="64" fill="url(#base)"/>
+<circle cx="32" cy="33.4" r="25.8" fill="#000" opacity=".18"/>
+<circle cx="32" cy="32" r="25.8" fill="url(#metal)" stroke="#d6d6dc"/>
+<circle cx="32" cy="32" r="24" fill="url(#cone)" stroke="#131316" stroke-width=".65"/>
+<circle cx="32" cy="32" r="19.8" fill="url(#edge)" stroke="#08090b" stroke-width=".7"/>
+<circle cx="32" cy="32" r="17.4" fill="url(#lens)" stroke="#0a0d18" stroke-width="1.1"/>
+<circle cx="32" cy="32" r="14.5" fill="none" stroke="#7d8deb" stroke-opacity=".32" stroke-width=".75"/>
+<g transform="rotate(-38 32 32)">
+<ellipse cx="32" cy="20" rx="10" ry="6" fill="url(#ice)"/>
+<ellipse cx="30" cy="22.5" rx="9" ry="6.8" fill="url(#white)"/>
+<ellipse cx="31" cy="22.1" rx="2.7" ry="2.1" fill="#fff"/>
+<circle cx="26.3" cy="22.7" r="1.55" fill="#fff"/>
+<ellipse cx="42" cy="40" rx="6" ry="6" fill="url(#red)" opacity=".65"/>
+<ellipse cx="31" cy="43.5" rx="11" ry="6" fill="url(#ice)"/>
+<ellipse cx="31" cy="42.4" rx="7.5" ry="4" fill="url(#white)"/>
+<ellipse cx="31" cy="42" rx="4.8" ry="1.3" fill="#efffff"/>
+<path d="M21 39Q31 52 43 39M25 46Q33 50 40 44" fill="none" stroke="#7db9fe" stroke-width=".75" stroke-linecap="round"/>
+</g>
+</svg>

@@ -1,12 +1,12 @@
 # Mô phỏng chuyển khoản tại Nhật cho đội sale
 
-**Bản thử 0.5.0+6 · 17/12/2026 · Flutter cho Android và iPhone**
+**Bản thử 0.6.0+7 · 17/12/2026 · Flutter cho Android và iPhone**
 
 Nhân viên chọn một bộ dữ liệu mẫu trên điện thoại, tìm biểu tượng ứng dụng, hướng dẫn khách xem tài khoản, tra cứu giao dịch và nhập lệnh chuyển khoản. Khi hệ thống mô phỏng báo hạn chế giao dịch, nhân viên giải thích kết quả rồi có thể diễn tập lại. Toàn bộ buổi hướng dẫn thực hiện được khi bật chế độ máy bay sau khi thiết bị đã cài và kích hoạt bản phát hành.
 
-**Đã có bản thử trên nhánh `feature/jp-bank-demo`** từ `core_branch@a4fe3d7`. Xem [hướng dẫn chạy, chỉnh cấu hình và ký trên hai máy Mac](../../README.md), [35 ảnh giao diện](previews/README.md) và [trang so sánh trực tiếp với video](doi-chieu.html). Nhấn giữ icon ngân hàng trên Home mô phỏng hoặc tab **アカウント** để chỉnh dữ liệu.
+**Đã có bản thử trên nhánh `feature/jp-bank-demo`** từ `core_branch@a4fe3d7`. Xem [hướng dẫn chạy, chỉnh cấu hình và ký trên hai máy Mac](../../README.md), [38 ảnh giao diện](previews/README.md) và [trang so sánh trực tiếp với video](doi-chieu.html). Nhấn giữ icon ngân hàng trên Home mô phỏng hoặc tab **アカウント** để chỉnh dữ liệu.
 
-Đã build APK ARM64 ký thử, kiểm chữ ký, quyền và nội dung gói. Phân tích tĩnh sạch, 39 bài kiểm thử đạt. Đã kiểm tra [13 vị trí bố cục](04-thiet-ke.md#kết-quả-đo) và thử chế độ **Chồng ảnh** ngoại tuyến tại 26 mốc trên Chrome. Chưa kiểm tra trên điện thoại thật hoặc xuất IPA. Các tài liệu 01–06 ghi cả thiết kế mục tiêu và các ca cần nghiệm thu tiếp. Phạm vi đã chạy được ghi trong README gốc.
+Đã build APK ARM64 ký thử, kiểm chữ ký, quyền và nội dung gói. Phân tích tĩnh sạch, 42 bài kiểm thử đạt. Đã kiểm tra [13 vị trí bố cục](04-thiet-ke.md#kết-quả-đo) và thử chế độ **Chồng ảnh** ngoại tuyến tại 26 mốc trên Chrome. Chưa kiểm tra trên điện thoại thật hoặc xuất IPA. Các tài liệu 01–06 ghi cả thiết kế mục tiêu và các ca cần nghiệm thu tiếp. Phạm vi đã chạy được ghi trong README gốc.
 
 ## Kết quả phân tích và kế hoạch ban đầu
 
@@ -14,7 +14,7 @@ Nhân viên chọn một bộ dữ liệu mẫu trên điện thoại, tìm bi�
 |---|---|
 | App nào trong video? | **PayPay銀行** là app đang dùng. **みずほ銀行** là ngân hàng nhận được chọn. **ゆうちょ銀行 / JP Bank** chỉ là một ô trong danh sách. Tên file dễ gây nhầm khi tìm tài nguyên. |
 | Điểm kết thúc | Ở khoảng 02:17, thao tác đi tiếp với 100円 dẫn về lịch sử chuyển và mở thông báo **取引制限エラー**. Không suy diễn lý do tài khoản bị hạn chế. Không trừ tiền, không sinh chứng từ thành công. |
-| Home và tìm kiếm | Mô phỏng trang điện thoại trong ứng dụng, lưới bốn cột và một kết quả tìm kiếm duy nhất. Video chỉ ghi thao tác chạm icon. Nhánh tìm kiếm được đặc tả riêng theo yêu cầu. |
+| Home và tìm kiếm | Mô phỏng trang điện thoại trong ứng dụng, lưới bốn cột và một kết quả tìm kiếm duy nhất. Video chỉ ghi thao tác chạm icon. [Home và Search](07-home-search.md) được kiểm tra thêm theo hai ảnh tham chiếu. Ô tìm rỗng hiện bốn gợi ý trang trí. |
 | Độ giống trên 95% | Có thể đặt mục tiêu cho **bố cục và thao tác** trên một máy chuẩn. Cần chấm trên iPhone thật trước khi cam kết. Video 384 × 848 đã nén không xác định được chính xác font, ảnh gốc hay kích cỡ theo point. |
 | Tái sử dụng core | Giữ cách tổ chức, Cubit, thiết lập ngôn ngữ và mẫu kiểm thử. Dựng lại phần khởi động và cấu hình native trên nhánh này để loại bỏ dịch vụ mạng, khóa ký và nhận diện dự án cũ. |
 | Cài cho sale | Ưu tiên APK ký riêng và Ad Hoc cho nhóm iPhone nội bộ cố định có thể đăng ký máy. Nếu đội máy thay đổi thường xuyên, đánh giá Custom App qua Apple Business. Cần kiểm tra máy build iOS ngay từ ngày đầu. [Điều kiện và nguồn chính thức](05-phan-phoi.md) |

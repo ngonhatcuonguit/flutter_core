@@ -4,7 +4,7 @@
 
 ## Kết quả đo
 
-Ngày 17/12/2026, bản **0.5.0+6** đạt dung sai ±3 px ở 13 vị trí theo chiều dọc. Trong nhóm này, sai lệch lớn nhất ở mức khoảng 1,1 px. Các mốc được ước lượng thủ công từ video. Kết quả chỉ mô tả bố cục tại các mốc đó.
+Ngày 17/12/2026, bản **0.6.0+7** đạt dung sai ±3 px ở 13 vị trí theo chiều dọc. Trong nhóm này, sai lệch lớn nhất ở mức khoảng 1,1 px. Các mốc được ước lượng thủ công từ video. Kết quả chỉ mô tả bố cục tại các mốc đó.
 
 [Kiểm thử Flutter](../../test/training_test.dart) dùng khung 390 × 844 điểm, vùng an toàn 47 điểm trên và 34 điểm dưới, cỡ chữ mặc định. Quy đổi theo công thức `y video = y Flutter × 848 / 844` để so với khung 384 × 848. Tất cả số đo lấy từ cạnh trên. Các dòng có nhiều giá trị giữ nguyên thứ tự từ trên xuống.
 
@@ -20,7 +20,7 @@ Ngày 17/12/2026, bản **0.5.0+6** đạt dung sai ±3 px ở 13 vị trí theo
 
 Để xem trực tiếp, mở [trang đối chiếu](doi-chieu.html) trong trình duyệt, chọn tệp `jp_bank.mp4` trên máy, chọn cảnh và bật **Chồng ảnh**. Ở mức 0% chỉ thấy video, 100% chỉ thấy Flutter. Giữa hai mức này, hai hình cùng hiện để kiểm tra khoảng cách, độ dày nét và vị trí. Ảnh Flutter giãn nhẹ theo hai trục do khung tham chiếu và khung thử khác tỷ lệ. Xem song song để kiểm tra tỷ lệ tự nhiên.
 
-Chưa thể gán điểm phần trăm cho toàn bộ giao diện. Cần kiểm tra lại phông chữ Nhật, bóng, bàn phím, thanh trạng thái và độ mượt trên iPhone thật. Home mô phỏng dùng biểu tượng vẽ riêng, ngân hàng và dữ liệu trong bài tập là hư cấu. Video không có cảnh tìm ứng dụng H1 nên mục này được kiểm tra bằng thao tác.
+Chưa thể gán điểm phần trăm cho toàn bộ giao diện. Cần kiểm tra lại phông chữ Nhật, bóng, bàn phím, thanh trạng thái và độ mượt trên iPhone thật. Ngân hàng và dữ liệu trong bài tập là hư cấu. Home và Search có thêm [các điểm đo từ hai ảnh bổ sung](07-home-search.md).
 
 ## Đọc khung hình
 
@@ -28,7 +28,7 @@ Tọa độ dưới đây là **pixel trên bản video 384 × 848**, gốc trê
 
 | Giây | Quan sát ước lượng | Cách dựng |
 |---|---|---|
-| 2 · H0 | Bốn tâm cột x ≈ 58, 148, 238, 327. Tâm hàng đầu y ≈ 101, bước hàng ≈ 99. Icon khoảng 65 × 65. Ô mục tiêu ở (238, 499). Viên tìm kiếm giữa y ≈ 714, dock từ y ≈ 742 | Nền tùy biến xanh lam và ngọc, lưới 4 cột có nhãn, dock mờ 4 mục. Không dùng hình nền, glyph hoặc icon Apple nguyên bản |
+| 2 · H0 | Bốn tâm cột x ≈ 58, 148, 238, 327. Tâm hàng đầu y ≈ 101, bước hàng ≈ 99. Icon khoảng 65 × 65. Ô mục tiêu ở (238, 499). Viên tìm kiếm giữa y ≈ 714, dock từ y ≈ 742 | Nền tùy biến xanh lam và ngọc, lưới 4 cột có nhãn, dock mờ 4 mục. Hình nền vẽ bằng Flutter. Bộ icon theo ảnh Home mới, có điều chỉnh khoảng cách khi vùng an toàn phía trên lớn |
 | 7 · L1 | Tâm x ≈ 88, 193, 298 và y ≈ 231, 338, 445. Chấm đường kính 16–17. Chân trắng từ y ≈ 743 | Vùng vẽ vuông, tính tâm theo kích thước thực. Vòng sáng và đường kết nối tách khỏi vùng nhận chạm |
 | 14 · B0 | Tài khoản ở x ≈ 25, y ≈ 86. Số dư lớn ở y ≈ 145. Tâm lưới x ≈ 60, 148, 237, 325, bốn hàng kết thúc với 2 mục. Khối nền xám từ y ≈ 568 | Header ngắn, lưới không cuộn độc lập, nội dung bên dưới cuộn. Tab bắt đầu y ≈ 764, nút giữa đường kính khoảng 62 nhô lên trên |
 | 18 và 23 · B1 | Header kết thúc y ≈ 99, thẻ chính x ≈ 17–370, y ≈ 116–422. Hàng tùy chọn khoảng 59 | Thẻ trắng góc bo, cột nhãn trái và giá trị phải. Header và thanh dưới đứng yên. Chú ý chuyển động khi kéo qua đáy |
@@ -76,18 +76,18 @@ Tách màu nút khỏi màu liên kết. Kiểm tương phản chữ trên thi�
 | Icon hành động | Tự vẽ nét SVG hai tông hoặc dùng [Lucide](https://lucide.dev/license) làm cơ sở, giữ thông báo giấy phép tương ứng. Tạo nhóm Home, lưới, tài khoản, mắt, sao chép, chuông, chuyển, ATM, lịch sử, cờ trợ giúp, đóng, cảnh báo, quay lại, tìm kiếm và nhóm trang trí | Không cần chuẩn bị từng icon chức năng thông dụng |
 | Nhận diện và nền | Tự thiết kế icon đào tạo 1024², splash, bản adaptive cho Android, 9 dấu hiệu ngân hàng mẫu, nền hình học và icon trang trí. Tái sử dụng vector giữa Home và T1 | Nếu cần nhận diện thật, cung cấp bản gốc SVG/PDF/PNG và quyền sử dụng. Không tự lấy logo từ app hay cắt ảnh có dữ liệu thật |
 
-### Bộ hình trong bản 0.5.0
+### Bộ hình trong bản 0.6.0
 
-Có **85 tệp SVG** tại [assets/icons](../../assets/icons). Dùng bản vẽ vector thay cho ảnh cắt từ video. Các ngân hàng dùng tên và dấu hiệu đào tạo. Biểu tượng ứng dụng cài thật sử dụng các kích thước PNG riêng cho Android và iOS.
+Có **93 tệp SVG** tại [assets/icons](../../assets/icons). Dùng bản vẽ vector thay cho ảnh cắt từ video. Các ngân hàng dùng tên và dấu hiệu đào tạo. Biểu tượng ứng dụng cài thật sử dụng các kích thước PNG riêng cho Android và iOS.
 
 | Nhóm | Số tệp | Cách nhận biết |
 |---|---:|---|
-| Lưới ứng dụng và dock | 26 | Tiền tố `app_`, khung 64 × 64. Nền chuyển sắc, ánh sáng và viền nằm trong biểu tượng. Flutter vẽ bóng và cắt góc ở kích thước thực |
+| Lưới ứng dụng và dock | 34 | Tiền tố `app_`, khung 64 × 64. Home mới dùng 12 hình vector, bộ còn lại lưu theo phiên bản trước. Xem [18 PNG và nguồn gốc](07-home-search.md) |
 | Tổng quan và danh mục | 23 | Tiền tố `svc_`, khung 32 × 32. Dùng chung giữa Home và Tất cả |
 | Ngân hàng và biểu tượng đào tạo | 9 | `training.svg` và các tệp `bank_*`. Dùng cùng mã vị trí sau khi lọc tìm kiếm |
 | Điều hướng và chức năng | 27 | Thanh dưới, chuông, tài khoản, trợ giúp, lịch, sắp xếp, thông tin, cảnh báo, thao tác chuyển khoản và biểu tượng phụ |
 
-Trên Mac thứ hai, đồng bộ cả hai thư mục `assets/icons` và `assets/compiled_icons` qua Git. App đọc bản vector đã biên dịch sẵn. Khi sửa SVG, chạy lần lượt từ thư mục gốc dự án, giữ các thay đổi của cả hai thư mục trong cùng commit.
+Trên Mac thứ hai, đồng bộ `assets/launcher`, `assets/icons` và `assets/compiled_icons` qua Git. App đọc bản vector đã biên dịch sẵn. Khi sửa SVG, chạy lần lượt từ thư mục gốc dự án, giữ các thay đổi của cả hai thư mục trong cùng commit.
 
 ```sh
 ./tool/flutterw pub get

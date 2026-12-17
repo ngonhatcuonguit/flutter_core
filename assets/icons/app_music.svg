@@ -1,16 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <defs>
 <linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
-<stop offset="0%" stop-color="#ff5267"/>
-<stop offset="50%" stop-color="#fb244e"/>
-<stop offset="100%" stop-color="#d7083b"/>
+<stop offset="0%" stop-color="#ff5866"/>
+<stop offset="50%" stop-color="#ff2346"/>
+<stop offset="100%" stop-color="#ef003d"/>
 </linearGradient>
 <linearGradient id="note" x1="0%" y1="0%" x2="0%" y2="100%">
 <stop offset="0%" stop-color="#fff"/>
-<stop offset="50%" stop-color="#fff4f9"/>
-<stop offset="100%" stop-color="#ffd9e9"/>
+<stop offset="57%" stop-color="#fff9fd"/>
+<stop offset="100%" stop-color="#ffafca"/>
 </linearGradient>
 </defs>
-<rect x="0" y="0" width="64" height="64" rx="0" fill="url(#base)"/>
-<path d="M25 17L49 11Q52 10 52 13V43C52 51 37 53 37 46Q37 40 48 39V23L29 27V47C29 55 14 58 14 50Q14 44 25 43Z" fill="url(#note)"/>
+<rect width="64" height="64" fill="url(#base)"/>
+<path d="M24 18q0-2 2-2.5L48 11q2.4-.4 2.4 2v28q0 6.7-7.5 7.9c-8.3 1.5-9.1-8.2-2.5-10.5l5.8-1.6q1.1-.4 1.1-2V22.5l-20 4v19q0 6.5-7.9 7.7c-8 1.2-8.5-8.7-1.6-10.6l5.5-1.4q.7-.3.7-1.5Z" fill="#be0633" opacity=".34" transform="translate(0 1.6)"/>
+<path d="M24 18q0-2 2-2.5L48 11q2.4-.4 2.4 2v28q0 6.7-7.5 7.9c-8.3 1.5-9.1-8.2-2.5-10.5l5.8-1.6q1.1-.4 1.1-2V22.5l-20 4v19q0 6.5-7.9 7.7c-8 1.2-8.5-8.7-1.6-10.6l5.5-1.4q.7-.3.7-1.5Z" fill="url(#note)" stroke="#fff" stroke-width=".6"/>
 </svg>

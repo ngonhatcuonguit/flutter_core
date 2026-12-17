@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#58cef9"/>
+<stop offset="50%" stop-color="#249dfe"/>
+<stop offset="100%" stop-color="#0060fe"/>
+</linearGradient>
+<linearGradient id="paper" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fff"/>
+<stop offset="50%" stop-color="#c3ddff"/>
+<stop offset="100%" stop-color="#f8faff"/>
+</linearGradient>
+<linearGradient id="flap" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fff"/>
+<stop offset="90%" stop-color="#f2f6ff"/>
+<stop offset="100%" stop-color="#fff"/>
+</linearGradient>
+<linearGradient id="front" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fff"/>
+<stop offset="76%" stop-color="#b6d6ff"/>
+<stop offset="100%" stop-color="#84b9ff"/>
+</linearGradient>
+</defs>
+<rect width="64" height="64" fill="url(#base)"/>
+<rect x="7.8" y="16.6" width="48.4" height="33" rx="5.4" fill="#0758c6" opacity=".48"/>
+<rect x="8.2" y="15.3" width="47.6" height="32.2" rx="5" fill="url(#paper)"/>
+<path d="M9 45.3 28 27q4-4 8 0l19 18.3q-1.1 2.1-5.2 2.1H14q-3.6 0-5-2.1Z" fill="url(#front)" stroke="#fff" stroke-width=".7"/>
+<path d="M8.5 19Q9 15.5 14 15.5H50q5 0 5.5 3.5L36.9 35q-4.9 4-9.8 0Z" fill="#284b8b" opacity=".14"/>
+<path d="M8.6 18.1Q9.7 15.3 14 15.3H50q4.3 0 5.4 2.8L36.7 34q-4.7 3.6-9.4 0Z" fill="url(#flap)" stroke="#fff" stroke-width=".7"/>
+<rect x="8.2" y="15.3" width="47.6" height="32.2" rx="5" fill="none" stroke="#fff" stroke-width=".7"/>
+</svg>

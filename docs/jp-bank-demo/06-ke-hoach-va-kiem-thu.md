@@ -2,20 +2,21 @@
 
 [Tổng quan](README.md) · [Luồng màn hình](01-luong-nghiep-vu.md) · [Phương pháp chấm giao diện](04-thiet-ke.md)
 
-## Kết quả của bản thử 0.5.0+6
+## Kết quả của bản thử 0.6.0+7
 
 | Hạng mục | Đã kiểm tra ngày 17/12/2026 | Việc tiếp theo |
 |---|---|---|
-| Mã nguồn | Flutter 3.35.7, định dạng Dart và phân tích tĩnh đạt, 39 bài kiểm thử đạt | Kiểm tra lại với SDK Flutter mới trên Mac build iOS |
+| Mã nguồn | Flutter 3.35.7, định dạng Dart và phân tích tĩnh đạt, 42 bài kiểm thử đạt | Kiểm tra lại với SDK Flutter mới trên Mac build iOS |
 | Bố cục | Thử mở app, tài khoản, danh mục, sao kê và chọn ngân hàng trên 320 × 568, 360 × 780, 375 × 667, 375 × 812, 390 × 844, 393 × 852, 402 × 874, 414 × 736, 414 × 896, 428 × 926, 430 × 932 và 440 × 956 điểm. Kiểm tra 430 × 932 ở 3× với thay đổi vùng an toàn khi đang mở app. Thử chữ 155% và 200% trên 320 × 568 | Kiểm tra trên máy thật có và không có Dynamic Island, bàn phím Nhật, cỡ chữ và Display Zoom |
-| Tài nguyên | Biên dịch tuần tự 85 SVG, kiểm tra từng tệp vector và kích thước khung vẽ, thử nhấn rồi hủy và tọa độ mở từ biểu tượng | So lại độ dày nét trên iPhone thật ở độ phân giải 2× và 3× |
+| Tài nguyên | Biên dịch tuần tự 93 SVG, kiểm tra từng tệp vector và kích thước khung vẽ, thử nhấn rồi hủy và tọa độ mở từ biểu tượng | So lại độ dày nét trên iPhone thật ở độ phân giải 2× và 3× |
+| [Home và tìm kiếm](07-home-search.md) | Đo vị trí hai hàng icon, dock, thẻ gợi ý, ô nhập và khoảng cách tới bàn phím trên 430 × 932 ở 3×. Thử hủy giữa lúc vuốt, mở rộng gợi ý, đóng bằng vuốt lên và mở lại. Giải mã cả 18 PNG và xác nhận kích thước 384 × 384 | So nhịp mở và bàn phím kana trên thiết bị thật |
 | Hành vi | Ở 390 × 844 kiểm tra tìm kiếm, vẽ thử, sửa cấu hình rồi dựng lại app với kho giả, nhập chữ số toàn chiều rộng và đóng bảng lỗi. Thử hủy, cỡ chữ 145% và giảm chuyển động trên 375 × 667. Kiểm tra bộ gõ đang ghép chữ, công tắc ẩn nét và chuyển ngôn ngữ cấu hình. Thử chữ 140% ở 320 × 568 trong màn chỉnh. Kiểm tra thêm, sửa, xóa, lọc ngày, đồng bộ mã chi nhánh, chọn lại người nhận, khôi phục và lưu lại sau khi giả lập lỗi ghi. Kiểm tra thêm nhịp năm chấm, số dư trước và sau khi hết chờ, đổi ô nhập từ thanh bàn phím, nút Back khi chờ tra tên và xuống dòng tên phiên bản dài | Thử ghi file thật, buộc dừng, mở lại và cập nhật đè trên cả hai hệ |
 | Bố cục tham chiếu | Ở 390 × 844, với vùng an toàn trên 47 điểm, đo đáy thanh điều hướng ở y = 98, khoảng cách hai dòng sao kê 141 ± 3 điểm, nút mở chuyển mới cao 46 ± 2 điểm | Xác nhận lại với safe area thật |
-| Giao diện | [35 ảnh Flutter](previews/README.md), [26 mốc so sánh](doi-chieu.html) đã thử với chế độ chồng ảnh trên Chrome ngoại tuyến. Đã kiểm tra thanh trượt ở 8 chiều rộng từ 320 đến 1.440 px. [13 vị trí dọc](04-thiet-ke.md#kết-quả-đo) đạt dung sai ±3 px | Xin ảnh PNG gốc đã che dữ liệu và chấm theo [tiêu chí](04-thiet-ke.md) |
-| Android | APK release ARM64 ký debug, chữ ký v2 hợp lệ, đối chiếu đủ 90 tệp tài nguyên với mã nguồn và không có quyền Internet | Chưa có máy kết nối qua ADB. Cài thử trên máy thật, cấu hình khóa phân phối riêng trước khi phát |
+| Giao diện | [38 ảnh Flutter](previews/README.md), [26 mốc so sánh](doi-chieu.html) đã thử với chế độ chồng ảnh trên Chrome ngoại tuyến. Đã kiểm tra thanh trượt ở 8 chiều rộng từ 320 đến 1.440 px. [13 vị trí dọc](04-thiet-ke.md#kết-quả-đo) đạt dung sai ±3 px | Xin ảnh PNG gốc đã che dữ liệu và chấm theo [tiêu chí](04-thiet-ke.md) |
+| Android | APK release ARM64 ký debug, chữ ký v2 hợp lệ, đối chiếu đủ 116 tệp tài nguyên với mã nguồn và không có quyền Internet | Chưa có máy kết nối qua ADB. Cài thử trên máy thật, cấu hình khóa phân phối riêng trước khi phát |
 | iOS | Kiểm tra cú pháp Swift, plist và danh sách target/scheme Runner | Chưa biên dịch, ký hay thử IPA. Làm theo [hướng dẫn MacBook thứ hai](../../README.md) |
 
-SHA-256 của tệp APK thử cục bộ `artifacts/jp-bank-demo-arm64.apk` là `ad7cfb8abcfa6c609ac8eda0c7bd41f32b9119c80dd26bb6ad057bdd79ffa576`. Tệp APK nằm ngoài Git. Các bản build lại có thể có mã băm khác.
+SHA-256 của tệp APK thử cục bộ `artifacts/jp-bank-demo-arm64.apk` là `29c532a9b0b312565a4d3f64aa0f320f976db7ad8f27b7f383f710d11d101ad9`. Tệp APK nằm ngoài Git. Các bản build lại có thể có mã băm khác.
 
 ## Lộ trình đề xuất ban đầu
 
@@ -49,7 +50,7 @@ Nhiều kịch bản cùng lúc, sao chép cấu hình giữa các máy, thao t�
 | A01 | Cài cạnh app cũ, khởi động lần đầu sau bước xác minh chữ ký của nền tảng | Tên và icon đào tạo riêng. Không hỏi quyền thông báo, danh bạ, camera, vị trí hoặc đăng nhập |
 | A02 | Bật chế độ máy bay, tắt Wi-Fi, buộc dừng rồi mở. Đi trọn video hai lần | Không kẹt splash, không banner lỗi mạng. Bài tập vẫn kết thúc bằng đúng lỗi đã cấu hình |
 | A03 | Khi máy có mạng, quan sát traffic của tiến trình trong lúc mở, chỉnh/lưu, demo, chạy nền và quay lại. Đối chiếu gói release | Không có DNS, HTTP, socket hoặc SDK đo lường do app tạo. Phân biệt với xác minh chữ ký của hệ điều hành. APK không có INTERNET. Gói không chứa .env, Firebase config, khóa cũ, video, font tải động hay endpoint cũ |
-| H01 | Tìm `BANK`, `ｂａｎｋ`, `銀行`, từ khớp nhiều bí danh, rỗng và từ lạ. Hủy và chạm trực tiếp | Truy vấn khớp luôn một icon. Rỗng hoặc lạ không có icon. Hai đường mở cùng L0. Không ảnh hưởng tìm kiếm thật |
+| H01 | Tìm `BANK`, `ｂａｎｋ`, `銀行`, từ khớp nhiều bí danh, rỗng và từ lạ. Hủy và chạm trực tiếp | Truy vấn khớp luôn một icon. Ô rỗng có gợi ý trang trí. Từ lạ không có kết quả. Hai đường mở cùng L0. Không ảnh hưởng tìm kiếm thật |
 | L01 | Vuốt thiếu điểm, vẽ đủ hoặc bỏ qua. Xoay vòng mở lại. Kiểm tra tệp và log | Không lưu nét, không nhận bí mật, chỉ tạo một B0. Lớp tải biến mất và không xuất hiện đè màn khác |
 | B01 | Chuyển Home → tài khoản → cuộn xuống và lên → tất cả → cuộn → Home | Các tab đúng, không mất vị trí vô cớ. Các mục ngoài bài không mở web hay app khác |
 | S01 | Dùng [mẫu](scenario.example.json), xem lịch sử, kéo xuống dưới, đóng | Ba hàng theo thứ tự phí, tiền ra, tiền vào. Số dư sau dòng lần lượt 371, 516, 50.016 yên. Kỳ xem ghim đúng vị trí, đóng về đúng tab |
@@ -80,7 +81,7 @@ Nhiều kịch bản cùng lúc, sao chép cấu hình giữa các máy, thao t�
 
 | Build và ngày | Máy, OS, cỡ chữ | Kênh và ngày hết hạn nếu có | Các ca đạt / lỗi | Điểm giao diện | Người duyệt và việc còn lại |
 |---|---|---|---|---|---|
-| Android · 0.5.0+6 · 17/12/2026 | Chưa thử | APK | Chưa thử | Chưa chấm | Chưa duyệt |
+| Android · 0.6.0+7 · 17/12/2026 | Chưa thử | APK | Chưa thử | Chưa chấm | Chưa duyệt |
 | iOS · chưa build | Chưa thử | Ad Hoc dự kiến | Chưa thử | Chưa chấm | Chưa duyệt |
 
 Tạm dừng phát cho sale nếu còn cuộc gọi mạng do app tạo, sai tiền, mất dữ liệu đã báo lưu, dễ bị hiểu là app giao dịch thật hoặc chưa kiểm được trên máy đích. Nếu pilot không đạt, giữ bản ổn định, dùng mã build cao hơn để phát bản sửa tương thích dữ liệu. Không gỡ app khi chưa đánh giá ảnh hưởng đến cấu hình trên máy.

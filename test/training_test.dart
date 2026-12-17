@@ -72,6 +72,23 @@ Future<void> mount(
   view.padding = safe;
   view.viewPadding = safe;
   addTearDown(view.reset);
+  // A virtual frame may finish before the platform PNG codec. Decode with the
+  // real engine and verify every referenced file before capturing the launcher.
+  if (const bool.fromEnvironment('WRITE_PREVIEWS')) {
+    await tester.pumpWidget(const SizedBox.shrink(key: Key('asset-warmup')));
+    final context = tester.element(byKey('asset-warmup'));
+    await tester.runAsync(() async {
+      await Future.wait([
+        for (final app in LauncherApp.values)
+          if (!app.vector)
+            precacheImage(
+              AssetImage(app.path),
+              context,
+              onError: (error, _) => fail('Failed to load ${app.path}: $error'),
+            ),
+      ]);
+    });
+  }
   await tester.pumpWidget(
     RepaintBoundary(
       key: boundaryKey,
@@ -85,6 +102,7 @@ Future<void> preview(
   WidgetTester tester,
   String name, {
   bool settle = true,
+  bool aboveKeyboard = false,
 }) async {
   if (!const bool.fromEnvironment('WRITE_PREVIEWS')) return;
   if (settle) await tester.pumpAndSettle();
@@ -92,7 +110,18 @@ Future<void> preview(
     find.byKey(boundaryKey),
   );
   await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 1.5);
+    final image = aboveKeyboard
+        ? await (boundary.debugLayer! as OffsetLayer).toImage(
+            Rect.fromLTWH(
+              0,
+              0,
+              boundary.size.width,
+              boundary.size.height -
+                  tester.view.viewInsets.bottom / tester.view.devicePixelRatio,
+            ),
+            pixelRatio: 1.5,
+          )
+        : await boundary.toImage(pixelRatio: 1.5);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     final file = File('docs/jp-bank-demo/previews/$name.png');
     file.parent.createSync(recursive: true);
@@ -358,7 +387,9 @@ void main() {
         lessThan(568 - 285),
       );
       expect(byKey('result-icon').hitTestable(), findsOneWidget);
-      await press(tester, find.byTooltip('キャンセル'));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(byKey('launcher-query'), findsNothing);
       tester.view.resetViewInsets();
       await tester.pumpAndSettle();
       await launch(tester);
@@ -407,11 +438,146 @@ void main() {
     expect(store.current.encode(), sample.encode());
   });
 
+  testWidgets(
+    'search matches the suggestion card, keyboard and single-page layout',
+    (tester) async {
+      await mount(tester, TestStore(), const Size(430, 932), dpr: 3);
+      expect(find.text('検索'), findsOneWidget);
+      // Normalize the visible display in the supplied Home image, excluding
+      // the silver frame and the enlarged paging illustration.
+      final home = find.byType(TileArt);
+      expect(tester.getCenter(home.first).dy, closeTo(130, 2));
+      expect(tester.getCenter(home.at(12)).dy, closeTo(452, 2));
+      expect(tester.getSize(home.first).width, closeTo(68, 1));
+      expect(tester.getTopLeft(byKey('home-dock')).dy, closeTo(806, 2));
+      expect(tester.getCenter(home.at(22)).dx, closeTo(72, 2));
+      expect(tester.getCenter(find.text('検索')).dy, closeTo(771, 3));
+      expect(find.text('FaceTime'), findsOneWidget);
+      expect(find.text('カレンダー'), findsOneWidget);
+      expect(find.text('設定'), findsOneWidget);
+      await press(tester, byKey('open-search'));
+      expect(find.text('キャンセル'), findsNothing);
+      expect(find.text('Siriからの提案'), findsOneWidget);
+      expect(find.text('さらに表示'), findsOneWidget);
+      expect(tester.testTextInput.isVisible, isTrue);
+      final panel = byKey('suggestion-panel');
+      final tiles = find.descendant(of: panel, matching: find.byType(TileArt));
+      expect(tiles, findsNWidgets(4));
+      await preview(tester, 'iphone/932-search');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 320 * 3);
+      tester.view.padding = const FakeViewPadding(top: 59 * 3);
+      await tester.pumpAndSettle();
+      final box = tester.getRect(panel);
+      final field = tester.getRect(byKey('search-capsule'));
+      // Reference image is 944 x 2046, almost exactly 430 x 932 points.
+      expect(box.left, closeTo(20, 1));
+      expect(box.top, closeTo(97, 2));
+      expect(box.height, closeTo(126, 2));
+      expect(tester.getSize(tiles.first).width, closeTo(68, 1));
+      expect(tester.getTopLeft(tiles.first).dx, closeTo(40, 1));
+      expect(tester.getTopLeft(tiles.first).dy, closeTo(117, 2));
+      expect(field.left, closeTo(8, 1));
+      expect(field.top, closeTo(556, 2));
+      expect(field.bottom, closeTo(604, 1));
+      expect(field.height, closeTo(48, 1));
+      await preview(tester, 'iphone/932-search-ime', aboveKeyboard: true);
+      expect(
+        tester.testTextInput.setClientArgs?['keyboardAppearance'],
+        'Brightness.dark',
+      );
+      await press(tester, byKey('toggle-suggestions'));
+      expect(tiles, findsNWidgets(8));
+      await press(tester, byKey('toggle-suggestions'));
+      expect(tiles, findsNWidgets(4));
+      await tester.enterText(byKey('launcher-query'), 'Facebook');
+      await tester.pumpAndSettle();
+      expect(panel, findsNothing);
+      expect(byKey('result-icon'), findsNothing);
+      await tester.enterText(byKey('launcher-query'), 'ふりこみ');
+      await tester.pumpAndSettle();
+      expect(byKey('result-icon'), findsOneWidget);
+      await tester.enterText(byKey('launcher-query'), '');
+      await tester.pumpAndSettle();
+      expect(tiles, findsNWidgets(4));
+      await tester.flingFrom(
+        const Offset(200, 430),
+        const Offset(0, -144),
+        750,
+      );
+      await tester.pumpAndSettle();
+      expect(byKey('launcher-query'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a partial pull can be cancelled and a full upward drag clears the query',
+    (tester) async {
+      await mount(tester, TestStore(), const Size(390, 844));
+      final finger = await tester.startGesture(const Offset(174, 332));
+      await finger.moveBy(const Offset(0, 24));
+      await tester.pump();
+      await finger.moveBy(const Offset(0, 22));
+      await tester.pump();
+      expect(byKey('search-backdrop'), findsOneWidget);
+      expect(tester.testTextInput.isVisible, isFalse);
+      await finger.cancel();
+      await tester.pumpAndSettle();
+      expect(byKey('search-backdrop'), findsNothing);
+      await press(tester, byKey('open-search'));
+      await tester.enterText(byKey('launcher-query'), '銀行');
+      await tester.pumpAndSettle();
+      await tester.flingFrom(
+        const Offset(185, 540),
+        const Offset(0, -260),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(byKey('launcher-query'), findsNothing);
+      await press(tester, byKey('open-search'));
+      expect(byKey('suggestion-panel'), findsOneWidget);
+      expect(byKey('result-icon'), findsNothing);
+      await tester.enterText(byKey('launcher-query'), 'ぎんこう');
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(byKey('practice-grid'), findsOneWidget);
+    },
+  );
+
+  test(
+    'launcher icons are unique local vectors or high-resolution PNGs',
+    () async {
+      expect(homeApps[18], LauncherApp.exercise);
+      expect({
+        ...homeApps,
+        ...dockApps,
+        ...suggestedApps,
+      }, LauncherApp.values.toSet());
+      expect(
+        LauncherApp.values.map((app) => app.path).toSet(),
+        hasLength(LauncherApp.values.length),
+      );
+      for (final app in LauncherApp.values) {
+        final asset = await rootBundle.load(app.path);
+        if (app.vector) continue;
+        final codec = await ui.instantiateImageCodec(
+          asset.buffer.asUint8List(asset.offsetInBytes, asset.lengthInBytes),
+        );
+        final frame = await codec.getNextFrame();
+        expect(frame.image.width, 384, reason: app.path);
+        expect(frame.image.height, 384, reason: app.path);
+        frame.image.dispose();
+        codec.dispose();
+      }
+    },
+  );
+
   testWidgets('search only the demo and enter with a practice gesture', (
     tester,
   ) async {
     await mount(tester, TestStore(), const Size(390, 844));
     await press(tester, byKey('open-search'));
+    await preview(tester, '30-suggestions');
     expect(byKey('result-icon'), findsNothing);
     await tester.enterText(byKey('launcher-query'), 'hello');
     await tester.pumpAndSettle();
@@ -464,7 +630,8 @@ void main() {
     await tester.fling(byKey('launch-icon'), const Offset(0, 120), 800);
     await tester.pumpAndSettle();
     expect(byKey('launcher-query'), findsOneWidget);
-    await press(tester, find.text('キャンセル'));
+    await tester.tapAt(const Offset(186, 374));
+    await tester.pumpAndSettle();
     expect(byKey('launcher-query'), findsNothing);
     await tester.longPress(byKey('launch-icon'));
     await tester.pumpAndSettle();

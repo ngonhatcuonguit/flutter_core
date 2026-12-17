@@ -31,11 +31,11 @@ Nguồn `jp_bank.mp4` dài **144,83 giây**, dọc **384 × 848 px**, 3.760 khun
 | 02:17,3–02:22,5 | T7 | Biểu tượng tam giác cam, エラーが発生しました。, nội dung 取引制限エラー và nút 閉じる | Lỗi do kịch bản định sẵn. Không suy ra thiếu tiền, mất mạng hay trạng thái tài khoản thật |
 | 02:22,5–02:24,8 | T0 | Đóng bảng lỗi về lịch sử chuyển ban đầu | Xóa lệnh nháp. Số dư, sao kê và danh sách người nhận cũ giữ nguyên |
 
-## Điều hướng của bản 0.5.0
+## Điều hướng của bản 0.6.0
 
 ```mermaid
 flowchart TD
-  H0["H0 · Điện thoại mô phỏng"] -->|Tìm kiếm| H1["H1 · Một kết quả"]
+  H0["H0 · Điện thoại mô phỏng"] -->|Tìm kiếm| H1["H1 · Gợi ý và tìm kiếm"]
   H0 -->|Chạm icon| L0
   H1 -->|Chạm kết quả| L0["L0 · Mở app"]
   H0 <-->|Giữ icon| C0["C0 · Dữ liệu mẫu"]
@@ -63,7 +63,7 @@ flowchart TD
 ### H0, H1, L1 và C0
 
 - Nhân viên mở app đào tạo thật để tới H0. Giao diện dùng vùng an toàn của thiết bị. Không thay launcher, không đọc danh sách app, không can thiệp Spotlight hay vẽ đè lên màn hình hệ điều hành.
-- Chạm 検索 hoặc vuốt xuống trong vùng nội dung để mở H1. Làm mờ hình nền, focus ô tìm, dùng bàn phím thiết bị. Chuẩn hóa khoảng trắng, chữ hoa và ký tự Latin toàn chiều rộng. So khớp chuỗi con trên tên hiển thị và bí danh của **một** app. Truy vấn rỗng không hiện kết quả. Khớp nhiều bí danh vẫn chỉ có một icon. Không khớp hiện `該当するアプリはありません`. Xóa đưa về rỗng. Hủy về H0. Chạm kết quả hoặc Search khi có kết quả đều đóng bàn phím rồi mở L0.
+- Chạm 検索 hoặc vuốt xuống trong vùng nội dung để mở H1. Làm mờ hình nền, focus ô tìm, dùng bàn phím thiết bị. Chuẩn hóa khoảng trắng, chữ hoa và ký tự Latin toàn chiều rộng. So khớp chuỗi con trên tên hiển thị và bí danh của **một** app. Khi ô tìm rỗng, hiện [bốn gợi ý minh họa có thể mở rộng](07-home-search.md). Khớp nhiều bí danh vẫn chỉ có một icon. Không khớp hiện `該当するアプリはありません`. Xóa đưa về thẻ gợi ý. Chạm khoảng trống hoặc vuốt lên để đóng về H0. Chạm kết quả hoặc Search khi có kết quả đều đóng bàn phím rồi mở L0.
 - Chỉ icon demo hoạt động. Các icon trang trí không điều hướng ra hệ điều hành. Home của hệ điều hành vẫn thoát app như bình thường.
 - L1 cho người hướng dẫn vuốt qua ít nhất bốn điểm khác nhau hoặc dùng nút bỏ qua bài tập. Nhấc tay sớm thì xóa nét và cho thử lại. Hiện gợi ý dùng mẫu giả, không yêu cầu mật khẩu, không lưu đường vẽ, không sao chép mẫu trong clip. Đây là bài hướng dẫn thao tác, không phải cơ chế bảo mật.
 - Nhấn giữ biểu tượng ứng dụng ở H0 hoặc tab **アカウント** ở màn chính để kết thúc lượt đang dở và mở C0. Quay lại H0 để diễn tập tiếp. [Quy tắc lưu và đặt lại](02-du-lieu-local.md).

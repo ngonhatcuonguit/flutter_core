@@ -15,7 +15,7 @@
     "domesticRateBps": 40,
     "foreignRateBps": 200,
     "points": 120,
-    "versionLabel": "0.5.0"
+    "versionLabel": "0.6.0"
   },
   "statement": {
     "from": "2026-09-14",

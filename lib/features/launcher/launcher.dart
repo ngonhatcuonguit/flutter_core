@@ -12,6 +12,7 @@ import '../../data/scenario.dart';
 import '../editor/editor.dart';
 import '../practice/practice.dart';
 import 'artwork.dart';
+import 'search.dart';
 
 class Launcher extends StatefulWidget {
   const Launcher({super.key, this.needsRecovery = false});
@@ -20,7 +21,9 @@ class Launcher extends StatefulWidget {
   State<Launcher> createState() => _LauncherState();
 }
 
-class _LauncherState extends State<Launcher> {
+class _LauncherState extends State<Launcher>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController reveal;
   final query = TextEditingController();
   final field = FocusNode();
   bool searching = false;
@@ -31,6 +34,16 @@ class _LauncherState extends State<Launcher> {
   @override
   void initState() {
     super.initState();
+    reveal = AnimationController(vsync: this)
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.dismissed && !searching) query.clear();
+      });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (final app in suggestedApps.take(4)) {
+        precacheImage(AssetImage(app.path), context);
+      }
+    });
     if (widget.needsRecovery) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -53,20 +66,54 @@ class _LauncherState extends State<Launcher> {
 
   @override
   void dispose() {
+    reveal.dispose();
     field.dispose();
     query.dispose();
     super.dispose();
   }
 
   void search(bool show) {
-    if (searching == show) return;
-    if (show) {
-      field.requestFocus();
-    } else {
-      field.unfocus();
-      query.clear();
+    if (opening && show) return;
+    if (show != searching) {
+      setState(() => searching = show);
+      if (show) {
+        field.requestFocus();
+      } else {
+        field.unfocus();
+      }
     }
-    setState(() => searching = show);
+    final target = show ? 1.0 : 0.0;
+    if (reveal.value == target && !reveal.isAnimating) {
+      if (!show && query.text.isNotEmpty) query.clear();
+      return;
+    }
+    final duration = motion(context, show ? 280 : 205);
+    if (duration == Duration.zero) {
+      reveal.value = target;
+    } else if (show) {
+      reveal.animateTo(1, duration: duration, curve: Curves.easeOutCubic);
+    } else {
+      reveal.animateBack(0, duration: duration, curve: Curves.easeOutCubic);
+    }
+  }
+
+  void dragSearch(DragUpdateDetails details) {
+    drag += details.primaryDelta ?? 0;
+    if (opening || MediaQuery.disableAnimationsOf(context)) return;
+    // Preview a downward pull without focusing the IME until it commits.
+    final pull = searching
+        ? 1 + math.min(drag, 0.0) / 135
+        : math.max(drag, 0.0) / 135;
+    reveal.value = pull.clamp(0.0, 1.0);
+  }
+
+  void endSearchDrag(DragEndDetails details) {
+    final speed = details.primaryVelocity ?? 0;
+    if (speed.abs() > 200) {
+      search(speed > 0);
+    } else {
+      search(searching ? drag > -42 : drag > 42);
+    }
   }
 
   Future<void> openApp(BuildContext source) async {
@@ -131,7 +178,10 @@ class _LauncherState extends State<Launcher> {
   @override
   Widget build(BuildContext context) {
     final data = context.watch<ScenarioCubit>().state;
-    final dock = (MediaQuery.sizeOf(context).width * .25).clamp(74.0, 107.0);
+    final screen = MediaQuery.sizeOf(context);
+    final dock = (screen.width * .25).clamp(74.0, 107.0);
+    final tallInset =
+        MediaQuery.viewPaddingOf(context).top >= 54 && screen.height >= 780;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -147,219 +197,59 @@ class _LauncherState extends State<Launcher> {
           body: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onVerticalDragStart: (_) => drag = 0,
-            onVerticalDragUpdate: (event) => drag += event.primaryDelta ?? 0,
-            onVerticalDragEnd: (details) {
-              final speed = details.primaryVelocity ?? 0;
-              if (drag > 42 || speed > 170) search(true);
-              if (drag < -42 || speed < -170) search(false);
-            },
+            onVerticalDragUpdate: dragSearch,
+            onVerticalDragEnd: endSearchDrag,
+            onVerticalDragCancel: () => search(searching),
             child: Stack(
               fit: StackFit.expand,
               children: [
                 const RepaintBoundary(child: CustomPaint(painter: Wallpaper())),
-                SafeArea(
-                  bottom: false,
-                  minimum: EdgeInsets.only(
-                    // The glass reaches into the home-indicator inset, but each
-                    // icon keeps a 44-point tap target above it.
-                    bottom: math.max(
-                      9.0,
-                      MediaQuery.viewPaddingOf(context).bottom + 22 - dock / 2,
-                    ),
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 490),
-                      child: LayoutBuilder(
-                        builder: (context, c) {
-                          final scaler = MediaQuery.textScalerOf(context);
-                          final labelSize = (c.maxWidth * .0305).clamp(
-                            10.0,
-                            12.0,
-                          );
-                          final strip = math.max(
-                            49.0,
-                            26 + scaler.scale(12) * 1.38,
-                          );
-                          final space = c.maxHeight - dock - strip;
-                          // Fit six rows between the real status bar and search.
-                          final topGap = (space - c.maxWidth * 1.42).clamp(
-                            6.0,
-                            20.0,
-                          );
-                          final row = math.min(
-                            (space - topGap) / 6,
-                            c.maxWidth * .254,
-                          );
-                          final gap = math.max(0.0, space - topGap - 6 * row);
-                          final size = math.min(
-                            (c.maxWidth * .17).clamp(42.0, 73.0),
-                            math.max(
-                              30.0,
-                              row - 8 - scaler.scale(labelSize) * 1.38,
-                            ),
-                          );
-                          return Column(
-                            children: [
-                              SizedBox(height: topGap),
-                              Expanded(
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: c.maxWidth * .035,
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      for (int i = 0; i < 6; i++)
-                                        Expanded(
-                                          child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              for (int j = 0; j < 4; j++)
-                                                Expanded(
-                                                  child:
-                                                      i * 4 + j <
-                                                          tileNames.length
-                                                      ? _icon(
-                                                          data,
-                                                          i * 4 + j,
-                                                          size,
-                                                          labelSize,
-                                                        )
-                                                      : const SizedBox.shrink(),
-                                                ),
-                                            ],
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: gap),
-                              SizedBox(
-                                height: strip,
-                                child: Center(
-                                  child: GestureDetector(
-                                    key: const Key('open-search'),
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () => search(true),
-                                    child: Semantics(
-                                      button: true,
-                                      child: Align(
-                                        widthFactor: 1,
-                                        alignment: const Alignment(0, -.2),
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 6,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white.withValues(
-                                              alpha: .13,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              32,
-                                            ),
-                                            border: Border.all(
-                                              color: Colors.white24,
-                                              width: .6,
-                                            ),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const Icon(
-                                                CupertinoIcons.search,
-                                                color: Colors.white,
-                                                size: 14,
-                                              ),
-                                              const SizedBox(width: 4),
-                                              Text(
-                                                context.tr('search'),
-                                                style: jp(
-                                                  12,
-                                                  color: Colors.white,
-                                                  weight: 600,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 11,
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(
-                                    dock * .405,
-                                  ),
-                                  child: BackdropFilter(
-                                    filter: ImageFilter.blur(
-                                      sigmaX: 19,
-                                      sigmaY: 19,
-                                    ),
-                                    child: Container(
-                                      key: const Key('home-dock'),
-                                      height: dock,
-                                      decoration: BoxDecoration(
-                                        gradient: const LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [
-                                            Color(0x701749ac),
-                                            Color(0x4d3274ce),
-                                            Color(0x3cb1f2ff),
-                                          ],
-                                        ),
-                                        border: Border.all(
-                                          width: 1.1,
-                                          color: Colors.white30,
-                                        ),
-                                        borderRadius: BorderRadius.circular(
-                                          dock * .405,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceAround,
-                                        children: [
-                                          for (int i = 22; i < 26; i++)
-                                            GestureDetector(
-                                              onTap: () => outside(context),
-                                              child: TileArt(i, size: size),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          );
-                        },
+                ExcludeSemantics(
+                  excluding: searching,
+                  child: TickerMode(
+                    enabled: !searching,
+                    child: SafeArea(
+                      bottom: false,
+                      minimum: EdgeInsets.only(
+                        // The glass reaches into the home-indicator inset, but each
+                        // icon keeps a 44-point tap target above it.
+                        bottom: math.max(
+                          tallInset ? 18.0 : 9.0,
+                          MediaQuery.viewPaddingOf(context).bottom +
+                              22 -
+                              dock / 2,
+                        ),
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 490),
+                          child: LayoutBuilder(
+                            builder: (_, c) => _grid(c, data, dock, tallInset),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-                AnimatedSwitcher(
-                  duration: motion(context, 235),
-                  reverseDuration: motion(context, 170),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeIn,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: ScaleTransition(
-                      alignment: Alignment.bottomCenter,
-                      scale: Tween(begin: .97, end: 1.0).animate(animation),
-                      child: child,
-                    ),
-                  ),
-                  child: searching ? _searchView(data) : null,
+                AnimatedBuilder(
+                  animation: reveal,
+                  builder: (context, _) {
+                    if (reveal.value == 0 && !searching) {
+                      return const SizedBox.shrink();
+                    }
+                    return IgnorePointer(
+                      ignoring: !searching,
+                      child: SearchOverlay(
+                        progress: reveal.value,
+                        focus: field,
+                        query: query,
+                        data: data,
+                        resultKey: resultOrigin,
+                        open: openApp,
+                        close: () => search(false),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -369,11 +259,146 @@ class _LauncherState extends State<Launcher> {
     );
   }
 
+  Widget _grid(BoxConstraints c, Scenario data, double dock, bool tallInset) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final labelSize = (c.maxWidth * .0315).clamp(10.0, 13.0);
+    final strip = math.max(
+      tallInset ? 64.0 : 49.0,
+      26 + scaler.scale(12) * 1.38,
+    );
+    final space = c.maxHeight - dock - strip;
+    // Fit six rows between the real status bar and search.
+    // In the tall-inset photo the first icon begins at 10.3% of the screen.
+    // Preserve the compact video spacing when there isn't that much room.
+    final topGap = tallInset
+        ? (MediaQuery.sizeOf(context).height * .103 -
+                  MediaQuery.paddingOf(context).top -
+                  1)
+              .clamp(6.0, 38.0)
+        : (space - c.maxWidth * 1.42).clamp(6.0, 20.0);
+    final row = math.min(
+      (space - topGap) / 6,
+      c.maxWidth * (tallInset ? .25 : .254),
+    );
+    final gap = math.max(0.0, space - topGap - 6 * row);
+    final size = math.min(
+      (c.maxWidth * (tallInset ? .159 : .17)).clamp(42.0, 70.0),
+      math.max(30.0, row - 8 - scaler.scale(labelSize) * 1.38),
+    );
+    return Column(
+      children: [
+        SizedBox(height: topGap),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: c.maxWidth * .035),
+            child: Column(
+              children: [
+                for (int i = 0; i < 6; i++)
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (int j = 0; j < 4; j++)
+                          Expanded(
+                            child: i * 4 + j < homeApps.length
+                                ? _icon(data, i * 4 + j, size, labelSize)
+                                : const SizedBox.shrink(),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: gap),
+        _searchButton(strip),
+        _dock(dock, size, tallInset),
+      ],
+    );
+  }
+
+  Widget _searchButton(double strip) => SizedBox(
+    height: strip,
+    child: Center(
+      child: GestureDetector(
+        key: const Key('open-search'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => search(true),
+        child: Semantics(
+          button: true,
+          child: Align(
+            widthFactor: 1,
+            alignment: const Alignment(0, -.2),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .17),
+                borderRadius: BorderRadius.circular(32),
+                border: Border.all(color: Colors.white38, width: .65),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    CupertinoIcons.search,
+                    color: Colors.white,
+                    size: 14,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    context.tr('search'),
+                    style: jp(12, color: Colors.white, weight: 600),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  Widget _dock(double dock, double size, bool tallInset) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 11),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(dock * .405),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 19, sigmaY: 19),
+        child: Container(
+          key: const Key('home-dock'),
+          height: dock,
+          padding: EdgeInsets.symmetric(horizontal: tallInset ? dock * .10 : 0),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0x486ab7cd), Color(0x352976bd), Color(0x4bb1f2ff)],
+            ),
+            border: Border.all(width: 1.1, color: Colors.white30),
+            borderRadius: BorderRadius.circular(dock * .405),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              for (final app in dockApps)
+                Semantics(
+                  button: true,
+                  label: app.label,
+                  child: GestureDetector(
+                    onTap: () => outside(context),
+                    child: TileArt(app, size: size),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
   Widget _icon(Scenario data, int i, double size, double labelSize) {
-    final primary = i == bankIndex;
-    final name = primary
-        ? data.launcher['displayName'] as String
-        : tileNames[i];
+    final app = homeApps[i];
+    final primary = app == LauncherApp.exercise;
+    final name = primary ? data.launcher['displayName'] as String : app.label;
     return Builder(
       builder: (ctx) => PressScale(
         key: primary ? const Key('launch-icon') : null,
@@ -386,46 +411,27 @@ class _LauncherState extends State<Launcher> {
           child: Column(
             children: [
               const SizedBox(height: 1),
-              TileArt(i, key: primary ? homeOrigin : null, size: size),
+              TileArt(app, key: primary ? homeOrigin : null, size: size),
               const SizedBox(height: 4),
               Flexible(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (i < 17 && i != 11 && i != 15)
-                        Icon(
-                          CupertinoIcons.cloud_download,
-                          size: labelSize + 2.5,
-                          color: Colors.white,
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: jp(labelSize, color: Colors.white, weight: 420)
+                        .copyWith(
+                          shadows: const [
+                            Shadow(
+                              blurRadius: 3.4,
+                              offset: Offset(0, 1.35),
+                              color: Color(0x80001f3e),
+                            ),
+                            Shadow(blurRadius: 7, color: Color(0x58053251)),
+                          ],
                         ),
-                      Flexible(
-                        child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              jp(
-                                labelSize,
-                                color: const Color(0xf0ffffff),
-                                weight: 400,
-                              ).copyWith(
-                                shadows: const [
-                                  Shadow(
-                                    blurRadius: 3.6,
-                                    offset: Offset(0, 1.2),
-                                    color: Color(0x78001f3e),
-                                  ),
-                                  Shadow(
-                                    blurRadius: 7,
-                                    color: Color(0x49053251),
-                                  ),
-                                ],
-                              ),
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               ),
@@ -435,138 +441,4 @@ class _LauncherState extends State<Launcher> {
       ),
     );
   }
-
-  Widget _searchView(Scenario data) => ClipRect(
-    child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-      child: ColoredBox(
-        color: const Color(0x700a1b34),
-        child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              17,
-              15,
-              17,
-              MediaQuery.viewInsetsOf(context).bottom + 6,
-            ),
-            child: Column(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => search(false),
-                    child: ValueListenableBuilder(
-                      valueListenable: query,
-                      builder: (context, text, _) {
-                        if (normalize(text.text).isEmpty) {
-                          return const SizedBox.expand();
-                        }
-                        if (!data.matches(text.text)) {
-                          return Center(
-                            child: Text(
-                              context.tr('empty'),
-                              style: jp(16, color: Colors.white),
-                            ),
-                          );
-                        }
-                        return ListView(
-                          padding: EdgeInsets.zero,
-                          children: [
-                            Text(
-                              'アプリ',
-                              style: jp(15, weight: 650, color: Colors.white),
-                            ),
-                            const SizedBox(height: 10),
-                            Builder(
-                              builder: (ctx) => GestureDetector(
-                                key: const Key('result-icon'),
-                                onTap: () => openApp(ctx),
-                                child: Container(
-                                  padding: const EdgeInsets.all(15),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: .18),
-                                    borderRadius: BorderRadius.circular(23),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      TileArt(
-                                        bankIndex,
-                                        key: resultOrigin,
-                                        size: 56,
-                                      ),
-                                      const SizedBox(width: 16),
-                                      Expanded(
-                                        child: Text(
-                                          data.launcher['displayName'],
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: jp(
-                                            17,
-                                            color: Colors.white,
-                                            weight: 600,
-                                          ),
-                                        ),
-                                      ),
-                                      const Icon(
-                                        CupertinoIcons.chevron_right,
-                                        size: 17,
-                                        color: Colors.white70,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: CupertinoSearchTextField(
-                        key: const Key('launcher-query'),
-                        controller: query,
-                        focusNode: field,
-                        placeholder: context.tr('search'),
-                        backgroundColor: Colors.white.withValues(alpha: .87),
-                        borderRadius: BorderRadius.circular(30),
-                        padding: const EdgeInsets.all(12),
-                        style: jp(17),
-                        keyboardType: TextInputType.text,
-                        autocorrect: false,
-                        onSubmitted: (value) {
-                          if (data.matches(value)) openApp(context);
-                        },
-                      ),
-                    ),
-                    if (MediaQuery.sizeOf(context).width <
-                        MediaQuery.textScalerOf(context).scale(14) * 15)
-                      IconButton(
-                        tooltip: context.tr('cancel'),
-                        onPressed: () => search(false),
-                        icon: const Icon(
-                          CupertinoIcons.xmark,
-                          color: Colors.white,
-                        ),
-                      )
-                    else
-                      TextButton(
-                        onPressed: () => search(false),
-                        child: Text(
-                          context.tr('cancel'),
-                          style: jp(14, color: Colors.white),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }
