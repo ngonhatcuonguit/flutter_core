@@ -22,6 +22,8 @@ class _TransferPageState extends State<TransferPage> {
   final lookup = TextEditingController();
   final number = TextEditingController();
   final amount = TextEditingController();
+  final amountFocus = FocusNode();
+  final senderFocus = FocusNode();
   late final sender = TextEditingController(text: scenario.owner['senderKana']);
   DateTime? scheduled;
   bool fromHistory = false;
@@ -39,6 +41,8 @@ class _TransferPageState extends State<TransferPage> {
   void dispose() {
     lookup.dispose();
     number.dispose();
+    amountFocus.dispose();
+    senderFocus.dispose();
     amount.dispose();
     sender.dispose();
     super.dispose();
@@ -133,7 +137,8 @@ class _TransferPageState extends State<TransferPage> {
     if (date != null && mounted) setState(() => scheduled = date);
   }
 
-  void findName() {
+  Future<void> findName() async {
+    if (waiting) return;
     final match = scenario.recipients
         .where(
           (r) =>
@@ -149,24 +154,32 @@ class _TransferPageState extends State<TransferPage> {
       );
       return;
     }
+    if (!await showProgress(500) || !mounted) return;
     accepted = false;
     recipient = match;
     go(_Step.confirmName);
   }
 
+  Future<bool> showProgress(int milliseconds) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final delay = motion(context, milliseconds);
+    if (delay == Duration.zero) return true;
+    setState(() => waiting = true);
+    await Future<void>.delayed(delay);
+    if (!mounted) return false;
+    setState(() => waiting = false);
+    return ModalRoute.of(context)?.isCurrent == true;
+  }
+
   Future<void> finish() async {
     if (waiting || !valid || !accepted) return;
-    FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => waiting = true);
-    await Future<void>.delayed(motion(context, 520));
-    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (!await showProgress(460) || !mounted) return;
     go(_Step.history);
-    waiting = false;
     final exercise = scenario.exercise;
     await showGeneralDialog<void>(
       context: context,
       barrierColor: Colors.transparent,
-      transitionDuration: motion(context, 295),
+      transitionDuration: motion(context, 320),
       transitionBuilder: (context, animation, _, child) {
         final progress = animation.drive(
           CurveTween(curve: Curves.easeOutCubic),
@@ -250,7 +263,9 @@ class _TransferPageState extends State<TransferPage> {
         absorbing: waiting,
         child: FlowScaffold(
           help: help,
-          background: step == _Step.account ? panel : Colors.white,
+          background: step == _Step.account || step == _Step.confirmName
+              ? panel
+              : Colors.white,
           body: SafeArea(
             top: false,
             child: Stack(
@@ -294,7 +309,7 @@ class _TransferPageState extends State<TransferPage> {
                                   step == _Step.confirmName
                                       ? '受取人名の確認'
                                       : '振り込み',
-                                  style: jp(18.2, weight: 660),
+                                  style: jp(18.3, weight: 625),
                                 ),
                               ),
                             switch (step) {
@@ -310,21 +325,7 @@ class _TransferPageState extends State<TransferPage> {
                       ),
                     ),
                     if (MediaQuery.viewInsetsOf(context).bottom > 0)
-                      ColoredBox(
-                        color: const Color(0xffefeff3),
-                        child: Row(
-                          children: [
-                            const Spacer(),
-                            TextButton(
-                              onPressed: () => FocusScope.of(context).unfocus(),
-                              child: Text(
-                                '完了',
-                                style: jp(16, weight: 600, color: blue),
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
+                      keyboardBar()
                     else if (step != _Step.confirmName)
                       footer(),
                   ],
@@ -332,7 +333,8 @@ class _TransferPageState extends State<TransferPage> {
                 if (waiting)
                   const Positioned.fill(
                     child: ColoredBox(
-                      color: Color(0xccffffff),
+                      key: Key('transfer-wait'),
+                      color: Color(0xc4ffffff),
                       child: Center(child: Dots()),
                     ),
                   ),
@@ -344,13 +346,55 @@ class _TransferPageState extends State<TransferPage> {
     );
   }
 
+  // Attach the toolbar above the platform IME. Keep the same layout on
+  // one-field pages, with unavailable directions visibly disabled.
+  Widget keyboardBar() => DecoratedBox(
+    decoration: const BoxDecoration(
+      color: Color(0xffebebed),
+      border: Border(top: BorderSide(color: Color(0xffc6c6c8), width: .5)),
+    ),
+    child: ListenableBuilder(
+      listenable: Listenable.merge([amountFocus, senderFocus]),
+      builder: (context, _) => Row(
+        children: [
+          const SizedBox(width: 5),
+          IconButton(
+            tooltip: '前の項目',
+            icon: const Icon(CupertinoIcons.chevron_up, size: 20),
+            color: blue,
+            disabledColor: const Color(0xffb0b0b4),
+            onPressed: step == _Step.amount && senderFocus.hasFocus
+                ? () => amountFocus.requestFocus()
+                : null,
+          ),
+          IconButton(
+            tooltip: '次の項目',
+            icon: const Icon(CupertinoIcons.chevron_down, size: 20),
+            color: blue,
+            disabledColor: const Color(0xffb0b0b4),
+            onPressed: step == _Step.amount && amountFocus.hasFocus
+                ? () => senderFocus.requestFocus()
+                : null,
+          ),
+          const Spacer(),
+          Flexible(
+            child: TextButton(
+              onPressed: () => FocusScope.of(context).unfocus(),
+              child: Text('完了', style: jp(16, weight: 600, color: linkBlue)),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
   Widget footer() {
     final compact = MediaQuery.sizeOf(context).height < 740;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
         horizontal: step == _Step.history || compact ? 17 : 24,
-        vertical: compact ? 12 : 22,
+        vertical: compact ? 12 : 23,
       ),
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -462,17 +506,25 @@ class _TransferPageState extends State<TransferPage> {
     onTap: () => useRecent(item),
   );
 
-  Widget notice(String text) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+  Widget notice(String text, {bool info = false}) => Container(
+    padding: EdgeInsets.symmetric(
+      horizontal: info ? 16 : 12,
+      vertical: info ? 13 : 8,
+    ),
     decoration: BoxDecoration(
-      color: const Color(0xffe1f0fe),
-      borderRadius: BorderRadius.circular(7),
+      color: info ? const Color(0xffe1f0fe) : const Color(0xffe0eefd),
+      borderRadius: BorderRadius.circular(info ? 8 : 5),
     ),
     child: Row(
+      crossAxisAlignment: info
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
-        const Art("megaphone", 18),
+        info ? const Art('info', 17) : const Art('megaphone', 18),
         const SizedBox(width: 7),
-        Expanded(child: Text(text, style: jp(12, weight: 525))),
+        Expanded(
+          child: Text(text, style: info ? jp(13.5) : jp(12, weight: 525)),
+        ),
       ],
     ),
   );
@@ -507,7 +559,7 @@ class _TransferPageState extends State<TransferPage> {
         children: [
           search('金融機関名で検索'),
           const SizedBox(height: 26),
-          Text('主な金融機関', style: jp(16, weight: 700)),
+          Text('主な金融機関', style: jp(16, weight: 645)),
           const SizedBox(height: 18),
           if (filtered.isEmpty) const Text('該当なし'),
           LayoutBuilder(
@@ -541,7 +593,7 @@ class _TransferPageState extends State<TransferPage> {
                             Text(
                               b['name'],
                               textAlign: TextAlign.center,
-                              style: jp(11, weight: 590),
+                              style: jp(11, weight: 560),
                             ),
                           ],
                         ),
@@ -633,25 +685,46 @@ class _TransferPageState extends State<TransferPage> {
   }
 
   Widget pair(String label, String value) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 5),
-    child: Row(
-      children: [
-        Expanded(
-          flex: 2,
-          child: Text(label, style: jp(13.6, color: muted)),
-        ),
-        const SizedBox(width: 5),
-        Expanded(
-          flex: 3,
-          child: Text(
-            value,
-            textAlign: TextAlign.right,
-            style: jp(14.5, weight: label == "普通預金残高" ? 425 : 610),
+    padding: EdgeInsets.symmetric(vertical: step == _Step.confirmName ? 7 : 5),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final confirming = step == _Step.confirmName;
+        final title = Text(
+          label,
+          style: jp(
+            confirming ? 12.5 : 13.6,
+            color: confirming && label == "受取人名" ? navy : muted,
           ),
-        ),
-      ],
+        );
+        final content = Text(
+          value,
+          textAlign: TextAlign.right,
+          style: jp(
+            14.5,
+            color: confirming && label == '受取人名' ? navy : ink,
+            weight: label == "普通預金残高" ? 425 : 580,
+          ),
+        );
+        // Reserve enough width for the longest field label. At larger font
+        // scales the value gets its own line, including the full account type.
+        if (constraints.maxWidth <
+            MediaQuery.textScalerOf(context).scale(13.6) * 18.5) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [title, const SizedBox(height: 3), content],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(flex: 9, child: title),
+            const SizedBox(width: 5),
+            Expanded(flex: 11, child: content),
+          ],
+        );
+      },
     ),
   );
+
   Widget summary({bool showBranch = true, bool full = false}) => Container(
     color: panel,
     padding: step == _Step.confirmName
@@ -660,11 +733,20 @@ class _TransferPageState extends State<TransferPage> {
     child: Container(
       padding: EdgeInsets.symmetric(
         horizontal: 16,
-        vertical: step == _Step.confirmName ? 20 : 13,
+        vertical: step == _Step.confirmName ? 11.5 : 13,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10),
+        boxShadow: step == _Step.confirmName
+            ? const [
+                BoxShadow(
+                  color: Color(0x16000000),
+                  blurRadius: 6,
+                  offset: Offset(0, 1),
+                ),
+              ]
+            : null,
       ),
       child: Column(
         children: [
@@ -740,7 +822,7 @@ class _TransferPageState extends State<TransferPage> {
                         isDense: true,
                         contentPadding: EdgeInsets.symmetric(vertical: 10),
                         enabledBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Color(0xff91b6db)),
+                          borderSide: BorderSide(color: Color(0xffbdbdbd)),
                         ),
                         focusedBorder: UnderlineInputBorder(
                           borderSide: BorderSide(color: blue, width: 2),
@@ -776,7 +858,7 @@ class _TransferPageState extends State<TransferPage> {
               if (number.text.isNotEmpty && !accepted)
                 const SizedBox(height: 17),
               if (number.text.isNotEmpty && !accepted)
-                notice('練習用の口座番号を入力してください。実際の情報は使用しないでください。'),
+                notice('練習用の口座番号を入力してください。実際の情報は使用しないでください。', info: true),
               const SizedBox(height: 22),
               Text('受取人名', style: jp(13, color: muted)),
               const SizedBox(height: 13),
@@ -788,23 +870,27 @@ class _TransferPageState extends State<TransferPage> {
       ],
     ),
   );
-  Widget confirm() => Column(
-    children: [
-      summary(full: true),
-      const SizedBox(height: 49),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 25),
-        child: SizedBox(
-          width: double.infinity,
-          child: ActionButton('次へ', () {
-            accepted = true;
-            go(_Step.account);
-          }),
+  Widget confirm() => ColoredBox(
+    color: Colors.white,
+    child: Column(
+      children: [
+        summary(full: true),
+        const SizedBox(height: 49),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 25),
+          child: SizedBox(
+            width: double.infinity,
+            child: ActionButton('次へ', () {
+              accepted = true;
+              go(_Step.account);
+            }),
+          ),
         ),
-      ),
-      const SizedBox(height: 20),
-      TextButton(onPressed: back, child: const Text('戻る')),
-    ],
+        const SizedBox(height: 20),
+        TextButton(onPressed: back, child: const Text('戻る')),
+        const SizedBox(height: 26),
+      ],
+    ),
   );
   Widget amountForm() => Column(
     children: [
@@ -817,6 +903,7 @@ class _TransferPageState extends State<TransferPage> {
             TextField(
               key: const Key('amount'),
               controller: amount,
+              focusNode: amountFocus,
               textAlign: TextAlign.right,
               keyboardType: TextInputType.number,
               style: jp(21),
@@ -846,50 +933,55 @@ class _TransferPageState extends State<TransferPage> {
                 border: Border.all(color: line),
                 borderRadius: BorderRadius.circular(8),
               ),
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
               child: pair('普通預金残高', '${yen(scenario.balance)}円'),
             ),
-            const SizedBox(height: 23),
+            const SizedBox(height: 26),
             Text('振込指定日', style: jp(13, color: muted)),
-            const SizedBox(height: 19),
+            const SizedBox(height: 8),
             InkWell(
               key: const Key('select-day'),
               onTap: chooseDay,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      scheduled == null
-                          ? scenario.exercise['dateLabel']
-                          : "${scheduled!.year}年${scheduled!.month}月${scheduled!.day}日",
-                      style: jp(15),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        scheduled == null
+                            ? scenario.exercise['dateLabel']
+                            : "${scheduled!.year}年${scheduled!.month}月${scheduled!.day}日",
+                        style: jp(15),
+                      ),
                     ),
-                  ),
-                  if (scheduled != null)
-                    IconButton(
-                      tooltip: '指定日を戻す',
-                      onPressed: () => setState(() => scheduled = null),
-                      icon: const Icon(Icons.close, size: 16),
+                    if (scheduled != null)
+                      IconButton(
+                        tooltip: '指定日を戻す',
+                        onPressed: () => setState(() => scheduled = null),
+                        icon: const Icon(Icons.close, size: 16),
+                      ),
+                    const Icon(
+                      CupertinoIcons.chevron_down,
+                      size: 14,
+                      color: muted,
                     ),
-                  const Icon(
-                    CupertinoIcons.chevron_down,
-                    size: 14,
-                    color: muted,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-            const Divider(),
+            const Divider(height: 1),
+            const SizedBox(height: 7),
             Text(
               "※ 練習の目安は${yen(scenario.exercise['suggestedYen'])}円です。\n実際の送金はありません。",
               style: jp(12, color: muted),
             ),
-            const SizedBox(height: 27),
+            const SizedBox(height: 23),
             Text('振込人名', style: jp(13, color: muted)),
             const SizedBox(height: 10),
             TextField(
               key: const Key('transfer-sender'),
               controller: sender,
+              focusNode: senderFocus,
               style: jp(15),
               textInputAction: TextInputAction.done,
               maxLength: 40,

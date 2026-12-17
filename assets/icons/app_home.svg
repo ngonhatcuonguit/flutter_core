@@ -12,7 +12,8 @@
 </linearGradient>
 </defs>
 <rect x="0" y="0" width="64" height="64" rx="0" fill="url(#base)"/>
-<path d="M7 27L32 8L45 18V12H51V23L57 27V30H52V52H12V30H7Z" fill="url(#house)"/>
-<path d="M16 29L32 16 48 29V48H16ZM21 31L32 22 43 31V43H21Z" fill="none" stroke="#ffe65d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M26 41V32L32 27 38 32V41Z" fill="#fff6c2"/>
+<path d="M8 27L31 8Q32 7 33 8L45 18V14Q45 12 47 12H49Q51 12 51 14V23L56 27Q60 31 54 31H52V48Q52 53 47 53H17Q12 53 12 48V31H10Q4 31 8 27Z" fill="url(#house)"/>
+<path d="M14 29L32 14L50 29V48Q50 51 47 51H17Q14 51 14 48Z" fill="#ffb02a"/>
+<path d="M16 29L32 16 48 29V48H16ZM21 31L32 22 43 31V43H21Z" fill="none" stroke="#fe8c0b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26 41V32L32 27 38 32V41Z" fill="#fff0ac"/>
 </svg>

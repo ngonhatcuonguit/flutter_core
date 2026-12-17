@@ -22,7 +22,7 @@ class _PracticePageState extends State<PracticePage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     timer ??= Timer(
-      motion(context, 1380),
+      motion(context, 1150),
       () => setState(() => launching = false),
     );
   }
@@ -36,29 +36,45 @@ class _PracticePageState extends State<PracticePage> {
   void enter() {
     if (busy) return;
     setState(() => busy = true);
-    timer = Timer(motion(context, 690), () {
+    timer = Timer(motion(context, 570), () {
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       Navigator.pushReplacement(
         context,
         PageRouteBuilder<void>(
-          transitionDuration: motion(context, 420),
+          transitionDuration: motion(context, 1210),
+          reverseTransitionDuration: motion(context, 240),
           pageBuilder: (_, _, _) => const Overview(),
           transitionsBuilder: (_, animation, _, child) {
             if (animation.isCompleted) return child;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                FadeTransition(opacity: animation, child: child),
-                IgnorePointer(
-                  child: FadeTransition(
-                    opacity: ReverseAnimation(animation),
+            // The practice view gives way to the dashboard before the
+            // indicator ends. Ignore taps until the veil clears.
+            return AbsorbPointer(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (animation.value < .89)
+                    const ExcludeSemantics(child: Overview(loading: true))
+                  else
+                    child,
+                  FadeTransition(
+                    opacity: ReverseAnimation(
+                      animation.drive(
+                        CurveTween(
+                          curve: const Interval(.89, 1, curve: Curves.easeOut),
+                        ),
+                      ),
+                    ),
                     child: const ColoredBox(
-                      color: Colors.white60,
-                      child: Center(child: Dots()),
+                      key: Key('overview-wait'),
+                      color: Color(0xc0ffffff),
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 18),
+                        child: Center(child: Dots()),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           },
         ),
@@ -78,7 +94,12 @@ class _PracticePageState extends State<PracticePage> {
           child: const Stack(
             alignment: Alignment.center,
             children: [
-              Center(child: Opacity(opacity: .2, child: Art('training', 145))),
+              Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: Center(
+                  child: Opacity(opacity: .2, child: Art('training', 145)),
+                ),
+              ),
               Padding(padding: EdgeInsets.only(top: 18), child: Dots()),
             ],
           ),
@@ -91,9 +112,11 @@ class _PracticePageState extends State<PracticePage> {
           children: [
             Column(
               children: [
-                const SizedBox(height: 2),
+                SizedBox(height: headerGap(context) + 10),
                 Text('ログイン', style: jp(16, weight: 700)),
-                const SizedBox(height: 31),
+                SizedBox(
+                  height: MediaQuery.sizeOf(context).height < 740 ? 22 : 37,
+                ),
                 Text(
                   context.tr('practice'),
                   textAlign: TextAlign.center,
@@ -109,7 +132,7 @@ class _PracticePageState extends State<PracticePage> {
                         math.min(356.0, c.maxHeight),
                       );
                       return Align(
-                        alignment: const Alignment(0, -.90),
+                        alignment: const Alignment(0, -.87),
                         child: SizedBox.square(
                           dimension: size,
                           child: _TrainingGrid(onComplete: enter),
@@ -133,6 +156,12 @@ class _PracticePageState extends State<PracticePage> {
                   ),
                   child: TextButton(
                     key: const Key('skip-practice'),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.only(
+                        top: (MediaQuery.viewPaddingOf(context).bottom * .6)
+                            .clamp(0.0, 20.0),
+                      ),
+                    ),
                     onPressed: enter,
                     child: Text(
                       context.tr('skip'),
@@ -146,7 +175,10 @@ class _PracticePageState extends State<PracticePage> {
               const Positioned.fill(
                 child: ColoredBox(
                   color: Colors.white70,
-                  child: Center(child: Dots()),
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Center(child: Dots()),
+                  ),
                 ),
               ),
           ],

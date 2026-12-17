@@ -82,7 +82,7 @@ class _LauncherState extends State<Launcher> {
     search(false);
     await Navigator.of(context).push(
       PageRouteBuilder<void>(
-        transitionDuration: motion(context, 385),
+        transitionDuration: motion(context, 275),
         reverseTransitionDuration: motion(context, 225),
         pageBuilder: (_, _, _) => const PracticePage(),
         transitionsBuilder: (_, animation, _, child) {
@@ -131,6 +131,7 @@ class _LauncherState extends State<Launcher> {
   @override
   Widget build(BuildContext context) {
     final data = context.watch<ScenarioCubit>().state;
+    final dock = (MediaQuery.sizeOf(context).width * .25).clamp(74.0, 107.0);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -159,10 +160,11 @@ class _LauncherState extends State<Launcher> {
                 SafeArea(
                   bottom: false,
                   minimum: EdgeInsets.only(
-                    // The dock glass can extend below the last tappable icon.
+                    // The glass reaches into the home-indicator inset, but each
+                    // icon keeps a 44-point tap target above it.
                     bottom: math.max(
-                      8.0,
-                      MediaQuery.viewPaddingOf(context).bottom - 10,
+                      9.0,
+                      MediaQuery.viewPaddingOf(context).bottom + 22 - dock / 2,
                     ),
                   ),
                   child: Center(
@@ -175,7 +177,6 @@ class _LauncherState extends State<Launcher> {
                             10.0,
                             12.0,
                           );
-                          final dock = (c.maxWidth * .25).clamp(74.0, 107.0);
                           final strip = math.max(
                             49.0,
                             26 + scaler.scale(12) * 1.38,
@@ -188,7 +189,7 @@ class _LauncherState extends State<Launcher> {
                           );
                           final row = math.min(
                             (space - topGap) / 6,
-                            c.maxWidth * .253,
+                            c.maxWidth * .254,
                           );
                           final gap = math.max(0.0, space - topGap - 6 * row);
                           final size = math.min(
@@ -246,6 +247,7 @@ class _LauncherState extends State<Launcher> {
                                       button: true,
                                       child: Align(
                                         widthFactor: 1,
+                                        alignment: const Alignment(0, -.2),
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: 10,
@@ -302,20 +304,21 @@ class _LauncherState extends State<Launcher> {
                                       sigmaY: 19,
                                     ),
                                     child: Container(
+                                      key: const Key('home-dock'),
                                       height: dock,
                                       decoration: BoxDecoration(
                                         gradient: const LinearGradient(
                                           begin: Alignment.topLeft,
                                           end: Alignment.bottomRight,
                                           colors: [
-                                            Color(0x7d1850bd),
-                                            Color(0x5d2362b1),
-                                            Color(0x36a1ebff),
+                                            Color(0x701749ac),
+                                            Color(0x4d3274ce),
+                                            Color(0x3cb1f2ff),
                                           ],
                                         ),
                                         border: Border.all(
-                                          width: .8,
-                                          color: Colors.white38,
+                                          width: 1.1,
+                                          color: Colors.white30,
                                         ),
                                         borderRadius: BorderRadius.circular(
                                           dock * .405,
@@ -394,7 +397,7 @@ class _LauncherState extends State<Launcher> {
                       if (i < 17 && i != 11 && i != 15)
                         Icon(
                           CupertinoIcons.cloud_download,
-                          size: labelSize + 1.5,
+                          size: labelSize + 2.5,
                           color: Colors.white,
                         ),
                       Flexible(
@@ -405,18 +408,18 @@ class _LauncherState extends State<Launcher> {
                           style:
                               jp(
                                 labelSize,
-                                color: const Color(0xf5ffffff),
-                                weight: 380,
+                                color: const Color(0xf0ffffff),
+                                weight: 400,
                               ).copyWith(
                                 shadows: const [
                                   Shadow(
-                                    blurRadius: 3,
-                                    offset: Offset(0, .8),
-                                    color: Color(0x85001f3e),
+                                    blurRadius: 3.6,
+                                    offset: Offset(0, 1.2),
+                                    color: Color(0x78001f3e),
                                   ),
                                   Shadow(
                                     blurRadius: 7,
-                                    color: Color(0x51053251),
+                                    color: Color(0x49053251),
                                   ),
                                 ],
                               ),

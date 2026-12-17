@@ -21,8 +21,9 @@
 </linearGradient>
 </defs>
 <rect x="0" y="0" width="64" height="64" rx="0" fill="url(#base)"/>
-<path d="M10 10Q22 11 30 20V54Q22 45 10 43Z" fill="url(#left)"/>
-<path d="M54 10Q42 11 34 20V54Q42 45 54 43Z" fill="url(#right)"/>
-<path d="M10 32Q26 32 30 53Q17 50 16 44V35Z" fill="url(#fold)"/>
-<path d="M54 32Q37 32 34 53Q47 48 48 43V35Z" fill="url(#fold)"/>
+<path d="M11 14Q11 9 15 11Q27 14 30.4 21V51Q23 44 12 42Z" fill="url(#left)"/>
+<path d="M53 14Q53 9 49 11Q37 14 33.6 21V51Q41 44 52 42Z" fill="url(#right)"/>
+<path d="M11 28C18 30 30 32 30.4 49C30.4 57 23 52 17 49V33Z" fill="url(#fold)"/>
+<path d="M53 28C46 30 34 32 33.6 49C33.6 57 41 52 47 49V33Z" fill="url(#fold)"/>
+<path d="M17 31L17 49Q25 46 29 38ZM47 31V49Q39 46 35 38Z" fill="#eee3ff" opacity=".22"/>
 </svg>

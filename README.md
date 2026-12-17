@@ -1,6 +1,6 @@
 # 振込デモ · Hướng dẫn chuyển khoản bằng tiếng Nhật
 
-Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.4.1+5** chạy một kịch bản huấn luyện trên máy. Dữ liệu đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
+Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.5.0+6** chạy một kịch bản huấn luyện trên máy. Dữ liệu đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
 
 [35 ảnh giao diện Flutter](docs/jp-bank-demo/previews/README.md) · [Đặc tả và kế hoạch](docs/jp-bank-demo/README.md) · [Đối chiếu video cục bộ](docs/jp-bank-demo/doi-chieu.html) · [Phân phối cho nhân viên](docs/jp-bank-demo/05-phan-phoi.md)
 
@@ -12,15 +12,16 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.4
 4. Từ **ホーム** mở **振り込み** → **新しい振込先** → **さくらデモ銀行** (ô giữa). Gõ `012`, chọn **あおば支店 (012)**, giữ loại **普通**, nhập `0000123`. Chọn **受取人名確認**, bấm **次へ** qua hai bước kiểm tra người nhận.
 5. Nhập `100`, đóng bàn phím bằng **完了** nếu hiện, bấm **確認へ進む**. Ứng dụng hiện thông báo hạn chế giao dịch như cuối video. Bấm **閉じる** để xem lại lịch sử, số dư và sao kê không đổi.
 
-## Điểm mới trong bản 0.4.1
+## Điểm mới trong bản 0.5.0
 
-- Gỡ nhãn nổi. Vùng thao tác theo thanh trạng thái và mép dưới thực tế của máy.
-- Khi chữ lớn, số tài khoản có thể xuống dòng riêng, lưới dịch vụ và danh sách ngân hàng tự giảm số cột. [So sánh ba kích thước](docs/jp-bank-demo/previews/README.md#so-sánh-ba-kích-thước).
-- Runner chuyển sang `UIScene`. Xem [hướng dẫn build cho iPhone 14 Pro Max](docs/jp-bank-demo/05-phan-phoi.md#iphone-14-pro-max-với-ios-273).
+- Căn lại lưới ứng dụng, dock, lưới luyện tập, trang tổng quan, sao kê và thẻ xác nhận. Xem [kết quả đo 13 vị trí](docs/jp-bank-demo/04-thiet-ke.md#kết-quả-đo) và [ba cỡ màn hình](docs/jp-bank-demo/previews/README.md#so-sánh-ba-kích-thước).
+- Chỉnh nét và sắc độ của 16 icon, thêm icon thông tin. Thanh trên bàn phím có nút đổi ô giữa số tiền và tên người gửi. Tên phiên bản dài tự xuống dòng trong tab tài khoản.
+- Sau khi vẽ, lớp chờ chuyển sang nền tổng quan. Năm chấm đổi kích thước lần lượt mỗi 300 ms. Khi bật Giảm chuyển động, app bỏ thời gian chờ mô phỏng.
+- Mở [trang đối chiếu](docs/jp-bank-demo/doi-chieu.html) trong trình duyệt rồi chọn `/Users/mac/Desktop/jp_bank.mp4`. Chọn mốc, bấm **Chồng ảnh** và kéo thanh trượt để xem chỗ lệch. Video được đọc trên máy.
 
 ## Giao diện và tài nguyên
 
-- [84 biểu tượng SVG](assets/icons) dùng cho lưới ứng dụng, dock, tiện ích, ngân hàng mẫu và các nút nghiệp vụ. Máy thứ hai nhận sẵn [bản vector đã biên dịch](assets/compiled_icons) qua Git. Chỉ cần chạy [quy trình cập nhật icon](docs/jp-bank-demo/04-thiet-ke.md#bộ-hình-trong-bản-040) khi sửa SVG.
+- [85 biểu tượng SVG](assets/icons) dùng cho lưới ứng dụng, dock, tiện ích, ngân hàng mẫu và các nút nghiệp vụ. Máy thứ hai nhận sẵn [bản vector đã biên dịch](assets/compiled_icons) qua Git. Chỉ cần chạy [quy trình cập nhật icon](docs/jp-bank-demo/04-thiet-ke.md#bộ-hình-trong-bản-050) khi sửa SVG.
 - Căn lại lề thẻ, thanh trên, kích thước chữ, số tiền và khoảng cách từng hàng theo video. Lưới dịch vụ tự chuyển sang ba cột khi chữ lớn trên màn hẹp. Ảnh đối chiếu đã bật đổ bóng thật trong Flutter.
 - Mở từ vị trí biểu tượng được chạm. Hiệu ứng nhấn tự hủy khi cuộn. Khung chờ, nhịp năm chấm và bảng lỗi có thời lượng riêng, tuân theo chế độ Giảm chuyển động.
 

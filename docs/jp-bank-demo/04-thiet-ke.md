@@ -2,11 +2,25 @@
 
 [Tổng quan](README.md) · [Đối chiếu video](doi-chieu.html) · [Luồng chuẩn](01-luong-nghiep-vu.md)
 
-## Có đạt trên 95% không?
+## Kết quả đo
 
-**Có cơ sở để thử đối với bố cục và thao tác chính của phần ngân hàng trên một iPhone chuẩn. Chưa có số đo của bản dựng.** Các màn chủ yếu là nền phẳng, thẻ, lưới, form, danh sách, thanh cố định và chuyển cảnh ngắn. Flutter dựng được bằng widget, thuận lợi khi thay độ dài tên và số tiền.
+Ngày 17/12/2026, bản **0.5.0+6** đạt dung sai ±3 px ở 13 vị trí theo chiều dọc. Trong nhóm này, sai lệch lớn nhất ở mức khoảng 1,1 px. Các mốc được ước lượng thủ công từ video. Kết quả chỉ mô tả bố cục tại các mốc đó.
 
-Ba yếu tố làm giảm độ chắc chắn là thiếu ảnh gốc, khác biệt font và bàn phím giữa các hệ điều hành, và việc dùng nhận diện đào tạo riêng. Không thể hứa mức giống toàn bộ pixel bao gồm Home iOS, bàn phím, logo, tên và dữ liệu. Đặc biệt H1 không có hình tham chiếu. Đánh giá chất lượng H1 bằng ca sử dụng. Không lấy điểm chuẩn của phần ngân hàng để quảng bá mức giống cho cả app.
+[Kiểm thử Flutter](../../test/training_test.dart) dùng khung 390 × 844 điểm, vùng an toàn 47 điểm trên và 34 điểm dưới, cỡ chữ mặc định. Quy đổi theo công thức `y video = y Flutter × 848 / 844` để so với khung 384 × 848. Tất cả số đo lấy từ cạnh trên. Các dòng có nhiều giá trị giữ nguyên thứ tự từ trên xuống.
+
+| Mốc | Vị trí đo | Video, px | Flutter sau quy đổi, px |
+|---|---|---:|---:|
+| H0 · 2 giây | Tâm icon đầu, tâm icon mở bài | 101 · 499 | 101,6 · 499,7 |
+| H0 | Tâm chữ tìm kiếm, mép trên dock | 714 · 742 | 714,5 · 741,0 |
+| L1 · 7 giây | Tâm ba hàng chấm | 231 · 338 · 445 | 231,2 · 338,3 · 445,4 |
+| B0 · 14 giây | Tâm nút ẩn số dư, tâm icon dịch vụ đầu tiên | 86 · 228 | 85,4 · 227,6 |
+| T0 · 68 giây | Mép trên nút mở người nhận mới | 743 | 742,5 |
+| T4 · 118 giây | Tâm nhãn đầu và cuối của thẻ xác nhận | 196 · 300 | 196,4 · 298,9 |
+| T4 | Mép trên nút 次へ | 403 | 401,9 |
+
+Để xem trực tiếp, mở [trang đối chiếu](doi-chieu.html) trong trình duyệt, chọn tệp `jp_bank.mp4` trên máy, chọn cảnh và bật **Chồng ảnh**. Ở mức 0% chỉ thấy video, 100% chỉ thấy Flutter. Giữa hai mức này, hai hình cùng hiện để kiểm tra khoảng cách, độ dày nét và vị trí. Ảnh Flutter giãn nhẹ theo hai trục do khung tham chiếu và khung thử khác tỷ lệ. Xem song song để kiểm tra tỷ lệ tự nhiên.
+
+Chưa thể gán điểm phần trăm cho toàn bộ giao diện. Cần kiểm tra lại phông chữ Nhật, bóng, bàn phím, thanh trạng thái và độ mượt trên iPhone thật. Home mô phỏng dùng biểu tượng vẽ riêng, ngân hàng và dữ liệu trong bài tập là hư cấu. Video không có cảnh tìm ứng dụng H1 nên mục này được kiểm tra bằng thao tác.
 
 ## Đọc khung hình
 
@@ -14,8 +28,8 @@ Tọa độ dưới đây là **pixel trên bản video 384 × 848**, gốc trê
 
 | Giây | Quan sát ước lượng | Cách dựng |
 |---|---|---|
-| 2 · H0 | Bốn tâm cột x ≈ 58, 148, 238, 327. Tâm hàng đầu y ≈ 102, bước hàng ≈ 99. Icon khoảng 65 × 65. Ô mục tiêu ở (238, 500). Viên tìm kiếm giữa y ≈ 714, dock từ y ≈ 742 | Nền tùy biến xanh lam và ngọc, lưới 4 cột có nhãn, dock mờ 4 mục. Không dùng hình nền, glyph hoặc icon Apple nguyên bản |
-| 7 · L1 | Tâm x ≈ 88, 193, 298 và y ≈ 231, 338, 444. Chấm đường kính 16–17. Chân trắng từ y ≈ 743 | Vùng vẽ vuông, tính tâm theo kích thước thực. Vòng sáng và đường kết nối tách khỏi vùng nhận chạm |
+| 2 · H0 | Bốn tâm cột x ≈ 58, 148, 238, 327. Tâm hàng đầu y ≈ 101, bước hàng ≈ 99. Icon khoảng 65 × 65. Ô mục tiêu ở (238, 499). Viên tìm kiếm giữa y ≈ 714, dock từ y ≈ 742 | Nền tùy biến xanh lam và ngọc, lưới 4 cột có nhãn, dock mờ 4 mục. Không dùng hình nền, glyph hoặc icon Apple nguyên bản |
+| 7 · L1 | Tâm x ≈ 88, 193, 298 và y ≈ 231, 338, 445. Chấm đường kính 16–17. Chân trắng từ y ≈ 743 | Vùng vẽ vuông, tính tâm theo kích thước thực. Vòng sáng và đường kết nối tách khỏi vùng nhận chạm |
 | 14 · B0 | Tài khoản ở x ≈ 25, y ≈ 86. Số dư lớn ở y ≈ 145. Tâm lưới x ≈ 60, 148, 237, 325, bốn hàng kết thúc với 2 mục. Khối nền xám từ y ≈ 568 | Header ngắn, lưới không cuộn độc lập, nội dung bên dưới cuộn. Tab bắt đầu y ≈ 764, nút giữa đường kính khoảng 62 nhô lên trên |
 | 18 và 23 · B1 | Header kết thúc y ≈ 99, thẻ chính x ≈ 17–370, y ≈ 116–422. Hàng tùy chọn khoảng 59 | Thẻ trắng góc bo, cột nhãn trái và giá trị phải. Header và thanh dưới đứng yên. Chú ý chuyển động khi kéo qua đáy |
 | 32 và 40 · B2 | Dải tiêu đề nhóm cao khoảng 40. Icon tròn nền xám nhạt khoảng 58, bước cột 92 | Sliver theo nhóm, cho phép tiêu đề dài hai dòng |
@@ -48,6 +62,8 @@ Giữ tỷ lệ vị trí theo vùng nội dung sau khi trừ vùng an toàn và
 | Cảnh báo | `#F19C61` | 140 s, nét tam giác. Độ chắc chắn thấp hơn mảng nền |
 | Lớp làm tối | Đen khoảng 64% | Nền trắng thành xấp xỉ `#5B5B5B` ở 140 s |
 
+Khi so trung vị từng kênh màu trong ô 3 × 3 px, video và ảnh Flutter trùng nhau ở chấm (88,231), nền (12,580), dải xanh (36,282) và nút (45,760). Dải xanh ở T0 là `#E0EEFD`. Nền nút tròn giữa ở (177,785) có màu `#555B77` trong video và `#545C76` trong ảnh Flutter. Nén video và làm mịn nét có thể thay đổi giá trị từng điểm.
+
 Tách màu nút khỏi màu liên kết. Kiểm tương phản chữ trên thiết bị thật, ưu tiên tăng tương phản nếu chữ xanh nhỏ hoặc chữ trắng khó đọc. Dùng cả nhãn 入金 / 出金 cho chiều tiền.
 
 ## Font, biểu tượng và chuyển động
@@ -60,16 +76,16 @@ Tách màu nút khỏi màu liên kết. Kiểm tương phản chữ trên thi�
 | Icon hành động | Tự vẽ nét SVG hai tông hoặc dùng [Lucide](https://lucide.dev/license) làm cơ sở, giữ thông báo giấy phép tương ứng. Tạo nhóm Home, lưới, tài khoản, mắt, sao chép, chuông, chuyển, ATM, lịch sử, cờ trợ giúp, đóng, cảnh báo, quay lại, tìm kiếm và nhóm trang trí | Không cần chuẩn bị từng icon chức năng thông dụng |
 | Nhận diện và nền | Tự thiết kế icon đào tạo 1024², splash, bản adaptive cho Android, 9 dấu hiệu ngân hàng mẫu, nền hình học và icon trang trí. Tái sử dụng vector giữa Home và T1 | Nếu cần nhận diện thật, cung cấp bản gốc SVG/PDF/PNG và quyền sử dụng. Không tự lấy logo từ app hay cắt ảnh có dữ liệu thật |
 
-### Bộ hình trong bản 0.4.0
+### Bộ hình trong bản 0.5.0
 
-Có **84 tệp SVG** tại [assets/icons](../../assets/icons). Dùng bản vẽ vector thay cho ảnh cắt từ video. Các ngân hàng dùng tên và dấu hiệu đào tạo. Biểu tượng ứng dụng cài thật sử dụng các kích thước PNG riêng cho Android và iOS.
+Có **85 tệp SVG** tại [assets/icons](../../assets/icons). Dùng bản vẽ vector thay cho ảnh cắt từ video. Các ngân hàng dùng tên và dấu hiệu đào tạo. Biểu tượng ứng dụng cài thật sử dụng các kích thước PNG riêng cho Android và iOS.
 
 | Nhóm | Số tệp | Cách nhận biết |
 |---|---:|---|
 | Lưới ứng dụng và dock | 26 | Tiền tố `app_`, khung 64 × 64. Nền chuyển sắc, ánh sáng và viền nằm trong biểu tượng. Flutter vẽ bóng và cắt góc ở kích thước thực |
 | Tổng quan và danh mục | 23 | Tiền tố `svc_`, khung 32 × 32. Dùng chung giữa Home và Tất cả |
 | Ngân hàng và biểu tượng đào tạo | 9 | `training.svg` và các tệp `bank_*`. Dùng cùng mã vị trí sau khi lọc tìm kiếm |
-| Điều hướng và chức năng | 26 | Thanh dưới, chuông, tài khoản, trợ giúp, lịch, sắp xếp, cảnh báo, thao tác chuyển khoản và biểu tượng phụ |
+| Điều hướng và chức năng | 27 | Thanh dưới, chuông, tài khoản, trợ giúp, lịch, sắp xếp, thông tin, cảnh báo, thao tác chuyển khoản và biểu tượng phụ |
 
 Trên Mac thứ hai, đồng bộ cả hai thư mục `assets/icons` và `assets/compiled_icons` qua Git. App đọc bản vector đã biên dịch sẵn. Khi sửa SVG, chạy lần lượt từ thư mục gốc dự án, giữ các thay đổi của cả hai thư mục trong cùng commit.
 
@@ -82,9 +98,18 @@ Trên Mac thứ hai, đồng bộ cả hai thư mục `assets/icons` và `assets
 
 Trình biên dịch xử lý tuần tự trong một tiến trình Dart. Nếu xóa một SVG, xóa cả tệp `.vec` trùng tên. Lệnh `--check` phát hiện tệp thiếu, khác nội dung hoặc còn dư. Widget test kiểm tra việc giải mã và kích thước của từng hình.
 
-**Bố cục và chữ.** Dùng 4 cột ở kích thước mặc định. Khi tăng cỡ chữ, lưới dịch vụ có thể giảm còn 3 hoặc 2 cột. Danh mục ngân hàng dùng 1–3 cột. Khi thiếu chiều ngang, số tài khoản nằm trên dòng riêng. Thanh công cụ ở luồng sao kê và chuyển khoản cao 44 điểm, cộng đường phân cách 1 điểm, nằm dưới vùng an toàn. Nút giữa rộng 61 điểm. Nhãn ứng dụng khoảng 10–12 điểm, nhãn dịch vụ khoảng 11, tiêu đề nghiệp vụ khoảng 18, số tiền 28–30. Đo lại trên iPhone vì bộ chữ và thước đo phông của hệ điều hành có thể khác Android.
+**Bố cục và chữ.** Dùng 4 cột ở kích thước mặc định. Khi tăng cỡ chữ, lưới dịch vụ có thể giảm còn 3 hoặc 2 cột. Danh mục ngân hàng dùng 1–3 cột. Khi thiếu chiều ngang, số tài khoản nằm trên dòng riêng. Thanh công cụ ở luồng sao kê và chuyển khoản cao 44 điểm, cộng đường phân cách 1 điểm. Khi vùng an toàn trên từ 40 đến 52 điểm, app thêm tối đa 8 điểm để căn tiêu đề. Với Dynamic Island, dùng trực tiếp khoảng cách do hệ điều hành cung cấp. Nút giữa rộng 61 điểm. Nhãn ứng dụng khoảng 10–12 điểm, nhãn dịch vụ khoảng 11, tiêu đề nghiệp vụ khoảng 18, số tiền 28–30. Đo lại trên iPhone vì bộ chữ và thước đo phông của hệ điều hành có thể khác Android.
 
-**Chuyển động.** Cửa sổ mở từ khung biểu tượng được chạm trong 385 ms. Vòng sáng năm chấm mất 1.375 ms, mỗi chấm cách chấm kế tiếp 275 ms. Mở sao kê mất 1.740 ms, mở chuyển khoản 1.450 ms, bước chờ cuối 520 ms và bảng hạn chế trượt trong 295 ms. Đây là thời lượng cục bộ được chọn theo video. Khi bật Giảm chuyển động, app bỏ phần chuyển động và thời gian chờ mô phỏng.
+**Chuyển động.** Cửa sổ mở từ vị trí chạm trong 275 ms. Màn mở đầu kéo dài khoảng 1.150 ms tính từ lúc trang được tạo. Năm chấm có đường kính từ 6 tới 16 điểm. Chấm lớn nhất dịch một vị trí mỗi 300 ms, cả chu kỳ kéo dài 1.500 ms.
+
+| Thao tác | Thời lượng cài trong Flutter |
+|---|---|
+| Hoàn thành hoặc bỏ qua bài vẽ | 570 ms trên màn vẽ rồi 1.210 ms trên tổng quan. Trong lúc chờ, số dư tạm hiển thị 0円, các ô thông tin để trống, các nút bên dưới không nhận chạm. Dữ liệu đã lưu xuất hiện khi lớp mờ bắt đầu tan |
+| Mở sao kê, mở chuyển khoản | 2.250 ms và 1.900 ms, gồm lớp mờ, khung trượt từ dưới lên và nội dung hiện dần |
+| Tra tên đúng trong kịch bản | 500 ms trước khi chuyển sang thẻ kiểm tra |
+| Bấm xác nhận cuối | Chờ 460 ms rồi trượt bảng hạn chế lên trong 320 ms |
+
+Các thời lượng này được chọn sau khi xem chậm video. Tốc độ khung hình trên thiết bị cần đo riêng. Khi bật Giảm chuyển động, app bỏ phần chuyển động và thời gian chờ mô phỏng.
 
 ## Cách nghiệm thu mục tiêu trên 95%
 

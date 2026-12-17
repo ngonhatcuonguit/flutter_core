@@ -1,9 +1,9 @@
-import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'localization.dart';
 
 const blue = Color(0xff308afe);
+const linkBlue = Color(0xff2179bc);
 const ink = Color(0xff202020);
 const muted = Color(0xff707070);
 const navy = Color(0xff103354);
@@ -13,6 +13,13 @@ const line = Color(0xffe7e7e7);
 // UIKit selects the system typeface and Japanese glyphs on the actual iPhone.
 bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
 String get uiFamily => _ios ? 'CupertinoSystemText' : 'Noto Sans JP';
+
+// Allow the same optical margin on notch displays without shrinking larger
+// insets (Dynamic Island, phone calls) or reserving space on compact phones.
+double headerGap(BuildContext context) {
+  final top = MediaQuery.paddingOf(context).top;
+  return top >= 40 ? (53 - top).clamp(0.0, 8.0) : 0;
+}
 
 Duration motion(BuildContext context, int ms) =>
     MediaQuery.disableAnimationsOf(context)
@@ -56,11 +63,11 @@ class ActionButton extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton(
     onPressed: action,
     style: FilledButton.styleFrom(
-      textStyle: jp(14.3, weight: 570),
-      foregroundColor: outline ? blue : Colors.white,
+      textStyle: jp(14.2, weight: 525),
+      foregroundColor: outline ? linkBlue : Colors.white,
       backgroundColor: outline ? Colors.white : blue,
       disabledBackgroundColor: const Color(0xffeaeaea),
-      disabledForegroundColor: const Color(0xffaaaaba),
+      disabledForegroundColor: const Color(0xff9b9b9b),
       minimumSize: const Size(68, 46),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
@@ -83,7 +90,7 @@ class Dots extends StatefulWidget {
 class _DotsState extends State<Dots> with SingleTickerProviderStateMixin {
   late final controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1375),
+    duration: const Duration(milliseconds: 1500),
   );
   @override
   void didChangeDependencies() {
@@ -107,21 +114,22 @@ class _DotsState extends State<Dots> with SingleTickerProviderStateMixin {
     builder: (_, _) => Row(
       mainAxisSize: MainAxisSize.min,
       children: List.generate(5, (i) {
-        final t = math
-            .pow(
-              (math.cos((controller.value - i / 5) * 2 * math.pi) + 1) * .5,
-              3,
-            )
-            .toDouble();
+        // Move one centre every 300ms. The peak is 16pt, the adjacent
+        // dot is 8pt and the remaining dots rest at 6pt.
+        final distance = ((controller.value * 5 - i + 2.5) % 5 - 2.5).abs();
+        final t = (1 - .8 * distance).clamp(0.0, 1.0);
         return SizedBox.square(
           dimension: 31,
           child: Center(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color.lerp(navy, blue, t),
+                color: Color.lerp(const Color(0xff052451), blue, t * t * t * t),
               ),
-              child: SizedBox.square(dimension: 6 + 9 * t),
+              child: SizedBox.square(
+                key: ValueKey('loading-dot-$i'),
+                dimension: 6 + 10 * t,
+              ),
             ),
           ),
         );

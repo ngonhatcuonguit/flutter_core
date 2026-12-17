@@ -31,7 +31,7 @@ Nguồn `jp_bank.mp4` dài **144,83 giây**, dọc **384 × 848 px**, 3.760 khun
 | 02:17,3–02:22,5 | T7 | Biểu tượng tam giác cam, エラーが発生しました。, nội dung 取引制限エラー và nút 閉じる | Lỗi do kịch bản định sẵn. Không suy ra thiếu tiền, mất mạng hay trạng thái tài khoản thật |
 | 02:22,5–02:24,8 | T0 | Đóng bảng lỗi về lịch sử chuyển ban đầu | Xóa lệnh nháp. Số dư, sao kê và danh sách người nhận cũ giữ nguyên |
 
-## Điều hướng của bản 0.4.1
+## Điều hướng của bản 0.5.0
 
 ```mermaid
 flowchart TD
@@ -85,6 +85,7 @@ flowchart TD
 | Nút tra tên sáng nhưng số chưa đủ | Khi bấm, giải thích yêu cầu 7 số của bài tập. Đủ số nhưng không có trong kịch bản thì hiện `デモデータにありません` ngay tại form. Không tự tạo tên |
 | T4 → 戻る / 次へ | Quay lại giữ số, bỏ xác nhận. Đồng ý trả kết quả về đúng T3, khóa tên chỉ đọc, cho phép 次へ. Không tạo bản sao T3 trên ngăn xếp |
 | T5 nhập trống, 0, âm, lẻ, quá số dư hoặc sai định dạng | Chặn đi tiếp, chỉ rõ lỗi. Hợp lệ khi tiền nguyên dương, không quá số dư, ngày và tên gửi có giá trị. Điều kiện này phục vụ diễn tập. Không suy diễn biểu phí |
+| Bàn phím ở T2, T3 và T5 | Dùng bộ gõ của máy. Chọn **完了** để đóng bàn phím. Ở T5, **前の項目** và **次の項目** chuyển giữa số tiền và tên người gửi. Các hướng không có ô để chuyển tới được làm mờ |
 | Đổi ngày hay tên gửi tại T5 | Dùng giá trị trong C0 khi bắt đầu. Chạm ngày để chọn lịch hoặc sửa tên trực tiếp. Thay đổi này chỉ dùng cho lượt hiện tại |
 | T6 → T7 | Khóa nút, xóa nháp, quay về một T0 duy nhất rồi trình bày bảng lỗi một lần. Bấm đóng hoặc Back hạ bảng, không khôi phục T5. Chạm nền không xác nhận gì |
 | Back, vuốt lùi, × | Ưu tiên đóng bàn phím. Sau đó Back đi một bước, × đóng toàn bộ luồng về tab đã gọi. Khi đang chờ phải hủy tác vụ trễ nếu route đã đóng. Đi khỏi luồng xóa nháp |

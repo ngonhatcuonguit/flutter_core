@@ -7,7 +7,10 @@ import '../../data/scenario.dart';
 const flowToolbarHeight = 44.0;
 
 double flowContentTop(BuildContext context) =>
-    MediaQuery.paddingOf(context).top + flowToolbarHeight + 1;
+    MediaQuery.paddingOf(context).top +
+    headerGap(context) +
+    flowToolbarHeight +
+    1;
 
 class FlowScaffold extends StatelessWidget {
   const FlowScaffold({
@@ -22,7 +25,18 @@ class FlowScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: background,
-    appBar: flowBar(context, help: help),
+    appBar: PreferredSize(
+      preferredSize: Size.fromHeight(
+        headerGap(context) + flowToolbarHeight + 1,
+      ),
+      child: ColoredBox(
+        color: Colors.white,
+        child: Padding(
+          padding: EdgeInsets.only(top: headerGap(context)),
+          child: flowBar(context, help: help),
+        ),
+      ),
+    ),
     body: body,
   );
 }
@@ -41,7 +55,7 @@ void showGuide(BuildContext context, String title, String details) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: jp(18.2, weight: 660)),
+            Text(title, style: jp(18.3, weight: 625)),
             const SizedBox(height: 16),
             Text(details, style: jp(15).copyWith(height: 1.65)),
             const SizedBox(height: 20),
@@ -113,7 +127,7 @@ class _StatementPageState extends State<StatementPage> {
   }
 
   final _filterStyle = TextButton.styleFrom(
-    foregroundColor: blue,
+    foregroundColor: linkBlue,
     textStyle: jp(14),
     minimumSize: const Size(72, 44),
     padding: const EdgeInsets.symmetric(horizontal: 7),
@@ -142,7 +156,7 @@ class _StatementPageState extends State<StatementPage> {
                 color: panel,
                 alignment: Alignment.center,
                 constraints: const BoxConstraints(minHeight: 69),
-                child: Text('普通預金取引明細照会', style: jp(18.2, weight: 660)),
+                child: Text('普通預金取引明細照会', style: jp(18.3, weight: 625)),
               ),
             ),
             PinnedHeaderSliver(
@@ -150,8 +164,11 @@ class _StatementPageState extends State<StatementPage> {
                 color: Colors.white,
                 child: Column(
                   children: [
-                    const SizedBox(height: 12),
-                    Text("${_day(from)}〜${_day(to)}", style: jp(14)),
+                    const SizedBox(height: 9),
+                    Transform.translate(
+                      offset: const Offset(0, 4),
+                      child: Text("${_day(from)}〜${_day(to)}", style: jp(14)),
+                    ),
                     Wrap(
                       alignment: WrapAlignment.center,
                       children: [
@@ -248,9 +265,9 @@ class _Entry extends StatelessWidget {
                 children: [
                   Text(
                     japanTime(f['at']),
-                    style: jp(13.5, color: muted).copyWith(letterSpacing: .1),
+                    style: jp(13.6, color: muted).copyWith(letterSpacing: .18),
                   ),
-                  Text(f['label'], style: jp(14, weight: 610)),
+                  Text(f['label'], style: jp(14.2, weight: 590)),
                 ],
               ),
             ),
@@ -266,7 +283,7 @@ class _Entry extends StatelessWidget {
                 f['label'],
                 "${japanTime(f['at'])}\n取引番号：${f['ref']}\n${row.credit ? '入金' : '出金'}：${yen(f['amountYen'])}円\n残高：${yen(row.balance)}円\n\nメモ\n${(f['memo'] as String).isEmpty ? 'メモはありません' : f['memo']}",
               ),
-              child: Text('メモ', style: jp(13, color: blue)),
+              child: Text('メモ', style: jp(13, color: linkBlue)),
             ),
           ],
         ),

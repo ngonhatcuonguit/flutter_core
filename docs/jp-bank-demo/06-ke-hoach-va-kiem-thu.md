@@ -2,20 +2,20 @@
 
 [Tổng quan](README.md) · [Luồng màn hình](01-luong-nghiep-vu.md) · [Phương pháp chấm giao diện](04-thiet-ke.md)
 
-## Kết quả của bản thử 0.4.1+5
+## Kết quả của bản thử 0.5.0+6
 
-| Hạng mục | Đã kiểm tra ngày 16/12/2026 | Việc tiếp theo |
+| Hạng mục | Đã kiểm tra ngày 17/12/2026 | Việc tiếp theo |
 |---|---|---|
-| Mã nguồn | Flutter 3.35.7, định dạng Dart và phân tích tĩnh đạt, 38 bài kiểm thử đạt | Kiểm tra lại với SDK Flutter mới trên Mac build iOS |
+| Mã nguồn | Flutter 3.35.7, định dạng Dart và phân tích tĩnh đạt, 39 bài kiểm thử đạt | Kiểm tra lại với SDK Flutter mới trên Mac build iOS |
 | Bố cục | Thử mở app, tài khoản, danh mục, sao kê và chọn ngân hàng trên 320 × 568, 360 × 780, 375 × 667, 375 × 812, 390 × 844, 393 × 852, 402 × 874, 414 × 736, 414 × 896, 428 × 926, 430 × 932 và 440 × 956 điểm. Kiểm tra 430 × 932 ở 3× với thay đổi vùng an toàn khi đang mở app. Thử chữ 155% và 200% trên 320 × 568 | Kiểm tra trên máy thật có và không có Dynamic Island, bàn phím Nhật, cỡ chữ và Display Zoom |
-| Tài nguyên | Biên dịch tuần tự 84 SVG, kiểm tra từng tệp vector và kích thước khung vẽ, thử nhấn rồi hủy và tọa độ mở từ biểu tượng | So lại độ dày nét trên iPhone thật ở độ phân giải 2× và 3× |
-| Hành vi | Ở 390 × 844 kiểm tra tìm kiếm, vẽ thử, sửa cấu hình rồi dựng lại app với kho giả, nhập chữ số toàn chiều rộng và đóng bảng lỗi. Thử hủy, cỡ chữ 145% và giảm chuyển động trên 375 × 667. Kiểm tra bộ gõ đang ghép chữ, công tắc ẩn nét và chuyển ngôn ngữ cấu hình. Thử chữ 140% ở 320 × 568 trong màn chỉnh. Kiểm tra thêm, sửa, xóa, lọc ngày, đồng bộ mã chi nhánh, chọn lại người nhận, khôi phục và lưu lại sau khi giả lập lỗi ghi | Thử ghi file thật, buộc dừng, mở lại và cập nhật đè trên cả hai hệ |
-| Bố cục tham chiếu | Ở 390 × 844, với vùng an toàn trên 47 điểm, đo đáy thanh điều hướng ở y = 92, khoảng cách hai dòng sao kê 141 ± 3 điểm, nút mở chuyển mới cao 46 ± 2 điểm | Xác nhận lại với safe area thật |
-| Giao diện | [35 ảnh Flutter](previews/README.md), [26 mốc so sánh](doi-chieu.html) để kiểm tra ngoại tuyến trên Chrome | Xin ảnh PNG gốc đã che dữ liệu và chấm theo [tiêu chí](04-thiet-ke.md) |
-| Android | APK release ARM64 ký debug, chữ ký v2 hợp lệ, kiểm tra toàn bộ asset so với mã nguồn và không có quyền Internet | Chưa có máy kết nối qua ADB. Cài thử trên máy thật, cấu hình khóa phân phối riêng trước khi phát |
+| Tài nguyên | Biên dịch tuần tự 85 SVG, kiểm tra từng tệp vector và kích thước khung vẽ, thử nhấn rồi hủy và tọa độ mở từ biểu tượng | So lại độ dày nét trên iPhone thật ở độ phân giải 2× và 3× |
+| Hành vi | Ở 390 × 844 kiểm tra tìm kiếm, vẽ thử, sửa cấu hình rồi dựng lại app với kho giả, nhập chữ số toàn chiều rộng và đóng bảng lỗi. Thử hủy, cỡ chữ 145% và giảm chuyển động trên 375 × 667. Kiểm tra bộ gõ đang ghép chữ, công tắc ẩn nét và chuyển ngôn ngữ cấu hình. Thử chữ 140% ở 320 × 568 trong màn chỉnh. Kiểm tra thêm, sửa, xóa, lọc ngày, đồng bộ mã chi nhánh, chọn lại người nhận, khôi phục và lưu lại sau khi giả lập lỗi ghi. Kiểm tra thêm nhịp năm chấm, số dư trước và sau khi hết chờ, đổi ô nhập từ thanh bàn phím, nút Back khi chờ tra tên và xuống dòng tên phiên bản dài | Thử ghi file thật, buộc dừng, mở lại và cập nhật đè trên cả hai hệ |
+| Bố cục tham chiếu | Ở 390 × 844, với vùng an toàn trên 47 điểm, đo đáy thanh điều hướng ở y = 98, khoảng cách hai dòng sao kê 141 ± 3 điểm, nút mở chuyển mới cao 46 ± 2 điểm | Xác nhận lại với safe area thật |
+| Giao diện | [35 ảnh Flutter](previews/README.md), [26 mốc so sánh](doi-chieu.html) đã thử với chế độ chồng ảnh trên Chrome ngoại tuyến. Đã kiểm tra thanh trượt ở 8 chiều rộng từ 320 đến 1.440 px. [13 vị trí dọc](04-thiet-ke.md#kết-quả-đo) đạt dung sai ±3 px | Xin ảnh PNG gốc đã che dữ liệu và chấm theo [tiêu chí](04-thiet-ke.md) |
+| Android | APK release ARM64 ký debug, chữ ký v2 hợp lệ, đối chiếu đủ 90 tệp tài nguyên với mã nguồn và không có quyền Internet | Chưa có máy kết nối qua ADB. Cài thử trên máy thật, cấu hình khóa phân phối riêng trước khi phát |
 | iOS | Kiểm tra cú pháp Swift, plist và danh sách target/scheme Runner | Chưa biên dịch, ký hay thử IPA. Làm theo [hướng dẫn MacBook thứ hai](../../README.md) |
 
-SHA-256 của tệp APK thử cục bộ `artifacts/jp-bank-demo-arm64.apk` là `63f5b710ad9948c50346a426516e8d6ecec48b1ebac392ae359e3f8fc57c8903`. Tệp APK nằm ngoài Git. Các bản build lại có thể có mã băm khác.
+SHA-256 của tệp APK thử cục bộ `artifacts/jp-bank-demo-arm64.apk` là `ad7cfb8abcfa6c609ac8eda0c7bd41f32b9119c80dd26bb6ad057bdd79ffa576`. Tệp APK nằm ngoài Git. Các bản build lại có thể có mã băm khác.
 
 ## Lộ trình đề xuất ban đầu
 
@@ -80,7 +80,7 @@ Nhiều kịch bản cùng lúc, sao chép cấu hình giữa các máy, thao t�
 
 | Build và ngày | Máy, OS, cỡ chữ | Kênh và ngày hết hạn nếu có | Các ca đạt / lỗi | Điểm giao diện | Người duyệt và việc còn lại |
 |---|---|---|---|---|---|
-| Android · 0.4.1+5 · 16/12/2026 | Chưa thử | APK | Chưa thử | Chưa chấm | Chưa duyệt |
+| Android · 0.5.0+6 · 17/12/2026 | Chưa thử | APK | Chưa thử | Chưa chấm | Chưa duyệt |
 | iOS · chưa build | Chưa thử | Ad Hoc dự kiến | Chưa thử | Chưa chấm | Chưa duyệt |
 
 Tạm dừng phát cho sale nếu còn cuộc gọi mạng do app tạo, sai tiền, mất dữ liệu đã báo lưu, dễ bị hiểu là app giao dịch thật hoặc chưa kiểm được trên máy đích. Nếu pilot không đạt, giữ bản ổn định, dùng mã build cao hơn để phát bản sửa tương thích dữ liệu. Không gỡ app khi chưa đánh giá ảnh hưởng đến cấu hình trên máy.

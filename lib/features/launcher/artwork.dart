@@ -29,27 +29,27 @@ class Wallpaper extends CustomPainter {
     fill(
       Path()..addRect(screen),
       screen,
-      [0xff85bfd0, 0xffcee3df, 0xffd8e7f5, 0xff2886de],
+      [0xffa7d1d8, 0xffc8e4df, 0xffc7dcf0, 0xff299fdf],
       Alignment.topCenter,
       Alignment.bottomCenter,
     );
     final top = Path()
-      ..moveTo(216, -55)
-      ..cubicTo(115, 106, 82, 285, 330, 409)
+      ..moveTo(210, -55)
+      ..cubicTo(115, 106, 99, 312, 331, 418)
       ..lineTo(450, 433)
       ..lineTo(450, -55)
       ..close();
     fill(
       top,
       Rect.fromLTRB(108, -50, 390, 540),
-      [0xff000921, 0xff062456, 0xff3b6cc6, 0xff91b6f0, 0xffd6e7ff],
+      [0xff05142f, 0xff163071, 0xff4276d8, 0xff8eb3f0, 0xffd6e7ff],
       Alignment.topRight,
       Alignment.bottomLeft,
     );
     fill(
       Path()
         ..moveTo(251, -45)
-        ..cubicTo(351, 107, 384, 259, 346, 445)
+        ..cubicTo(335, 108, 400, 268, 347, 436)
         ..lineTo(435, -40)
         ..close(),
       screen,
@@ -57,9 +57,22 @@ class Wallpaper extends CustomPainter {
       Alignment.topLeft,
       Alignment.bottomRight,
     );
+    // Soft reflected light over the fold and a deeper blue along its rim.
+    canvas.drawOval(
+      const Rect.fromLTWH(220, 107, 212, 339),
+      Paint()
+        ..color = const Color(0x44031589)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 32),
+    );
+    canvas.drawOval(
+      const Rect.fromLTWH(153, 388, 197, 156),
+      Paint()
+        ..color = const Color(0x8cfffade)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 29),
+    );
     final aqua = Path()
       ..moveTo(-40, 293)
-      ..cubicTo(217, 329, 354, 558, 311, 889)
+      ..cubicTo(219, 322, 344, 558, 311, 889)
       ..lineTo(-30, 889)
       ..close();
     fill(
@@ -73,13 +86,13 @@ class Wallpaper extends CustomPainter {
     fill(
       aqua,
       Rect.fromLTRB(-10, 300, 363, 847),
-      [0xffa6e9ee, 0xffbdeae3, 0xff68cee9, 0xff005da7],
+      [0xff9ce6e8, 0xffb4e5d8, 0xff50c1d3, 0xff0072ad],
       Alignment.topLeft,
       Alignment.bottomRight,
     );
     final fold = Path()
       ..moveTo(-52, 162)
-      ..cubicTo(110, 237, 168, 402, 291, 555)
+      ..cubicTo(123, 230, 191, 401, 291, 555)
       ..cubicTo(262, 653, 128, 821, -88, 844)
       ..close();
     fill(
@@ -93,16 +106,16 @@ class Wallpaper extends CustomPainter {
     fill(
       fold,
       Rect.fromLTRB(0, 214, 298, 823),
-      [0x12ffffff, 0x46c4ede8, 0xb6adf0d5, 0xbf5dd4ca, 0xff084bb1],
+      [0x12ffffff, 0x46c4ede8, 0xbc95e4cc, 0xde75d2c5, 0xf5228e9f],
       Alignment.topCenter,
       Alignment.bottomCenter,
     );
     canvas.drawPath(
       fold,
       Paint()
-        ..color = const Color(0x77cbffff)
+        ..color = const Color(0x45cbffff)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.3,
+        ..strokeWidth = 1,
     );
     fill(
       Path()
@@ -192,12 +205,12 @@ class TileArt extends StatelessWidget {
           borderRadius: radius,
           boxShadow: const [
             BoxShadow(
-              color: Color(0x26021532),
-              blurRadius: 8,
-              offset: Offset(0, 3),
+              color: Color(0x1c021532),
+              blurRadius: 5,
+              offset: Offset(0, 2),
             ),
             BoxShadow(
-              color: Color(0x17021532),
+              color: Color(0x12021532),
               blurRadius: 1.5,
               offset: Offset(0, .7),
             ),

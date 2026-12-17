@@ -7,7 +7,7 @@
 </linearGradient>
 <linearGradient id="cone" x1="0%" y1="0%" x2="0%" y2="100%">
 <stop offset="0%" stop-color="#efffff"/>
-<stop offset="50%" stop-color="#73bfff"/>
+<stop offset="50%" stop-color="#559bec"/>
 <stop offset="100%" stop-color="#a4e9ff"/>
 </linearGradient>
 <linearGradient id="lens" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -23,9 +23,13 @@
 </linearGradient>
 </defs>
 <rect x="0" y="0" width="64" height="64" rx="0" fill="url(#base)"/>
+<ellipse cx="32" cy="46" rx="22" ry="9" fill="#72a8fd"/>
 <path d="M15 22H49L53 48C54 61 10 61 11 48Z" fill="url(#cone)"/>
 <path d="M15 17H49V30C49 40 15 40 15 30Z" fill="url(#lens)"/>
 <circle cx="32" cy="18" r="16" fill="#253644" transform="translate(0 9) scale(1 .5)"/>
 <path d="M20 18C20 11 44 11 44 18C44 25 20 25 20 18Z" fill="url(#glass)"/>
-<path d="M16 48C16 40 48 40 48 48S16 56 16 48Z" fill="#4776cd"/>
+<path d="M16 48C16 40 48 40 48 48S16 56 16 48Z" fill="#264693"/>
+<path d="M16 19V29C16 40 48 40 48 29V19C44 29 20 29 16 19Z" fill="#011025" opacity=".2"/>
+<ellipse cx="32" cy="18" rx="11" ry="4.2" fill="none" stroke="#8ed4ee" stroke-width=".9" opacity=".6"/>
+<ellipse cx="32" cy="46" rx="8" ry="3.4" fill="#b3dbff" opacity=".31"/>
 </svg>

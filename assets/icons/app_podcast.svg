@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <defs>
 <linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
-<stop offset="0%" stop-color="#b832d6"/>
-<stop offset="50%" stop-color="#ab34da"/>
-<stop offset="100%" stop-color="#7522b6"/>
+<stop offset="0%" stop-color="#c34bda"/>
+<stop offset="50%" stop-color="#af53da"/>
+<stop offset="100%" stop-color="#652898"/>
 </linearGradient>
 <linearGradient id="halo" x1="0%" y1="0%" x2="0%" y2="100%">
 <stop offset="0%" stop-color="#f7b6ff"/>
@@ -16,7 +16,9 @@
 </linearGradient>
 </defs>
 <rect x="0" y="0" width="64" height="64" rx="0" fill="url(#base)"/>
-<path d="M22 51A21.5 21.5 0 1 1 42 51M22 42A14.5 14.5 0 1 1 42 42" fill="none" stroke="url(#halo)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="32" cy="28" r="6.2" fill="url(#tip)"/>
+<circle cx="32" cy="30" r="22" fill="url(#halo)" opacity=".59"/>
+<circle cx="32" cy="30" r="14" fill="url(#halo)" opacity=".72"/>
+<path d="M23 49C16 39 23 34 25 34A10 10 0 1 1 39 34Q46 39 41 49L38 56Q32 60 26 56Z" fill="#78219e" opacity=".35"/>
+<circle cx="32" cy="27.5" r="5.8" fill="url(#tip)"/>
 <path d="M25.8 41C25.5 33.5 38.5 33.5 38.2 41L36.5 54C36 59 28 59 27.5 54Z" fill="url(#tip)"/>
 </svg>

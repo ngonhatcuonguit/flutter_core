@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:jp_bank_training/core/ui.dart' show Dots, Money;
 import 'package:jp_bank_training/data/scenario.dart';
 import 'package:jp_bank_training/features/editor/inputs.dart';
 import 'package:jp_bank_training/features/launcher/artwork.dart';
@@ -32,6 +33,17 @@ class TestStore extends ScenarioStore {
 
 Finder byKey(String key) => find.byKey(Key(key));
 const boundaryKey = Key('screen');
+
+// Map the 390 x 844 reference profile to the source video's 384 x 848 frame.
+// Test geometry separately from glyph rendering and the editable scenario.
+void referenceY(String name, double y, double expected, {double delta = 3}) {
+  final value = y * 848 / 844;
+  if (const bool.fromEnvironment('WRITE_PREVIEWS')) {
+    debugPrint('anchor $name: ${value.toStringAsFixed(1)}');
+  }
+  expect(value, closeTo(expected, delta), reason: name);
+}
+
 // Synthetic portrait profiles, including compact layouts and enlarged call/status
 // areas. The product reads actual insets from the OS, never a list of models.
 FakeViewPadding safeInsets(Size size) => switch (size.height) {
@@ -221,8 +233,9 @@ void main() {
       expect(tiles, findsNWidgets(26));
       expect(tester.getTopLeft(tiles.first).dy, greaterThanOrEqualTo(safe.top));
       expect(
-        tester.getBottomLeft(tiles.last).dy,
+        tester.getCenter(tiles.last).dy + 22,
         lessThanOrEqualTo(size.height - safe.bottom),
+        reason: 'The central 44pt dock target must clear the home indicator.',
       );
       final search = tester.getRect(byKey('open-search'));
       expect(search.height, greaterThanOrEqualTo(44));
@@ -262,7 +275,11 @@ void main() {
       );
       expect(
         tester.getBottomLeft(find.byType(AppBar)).dy,
-        closeTo(safe.top + 45, .1),
+        closeTo(switch (safe.top) {
+          44 => 97,
+          47 => 98,
+          _ => safe.top + 45,
+        }, .1),
       );
       await press(tester, byKey('close-flow'));
       expect(byKey('all-2'), findsOneWidget);
@@ -422,10 +439,20 @@ void main() {
     await drag.moveTo(center(2, 1));
     await drag.moveTo(center(2, 2));
     await drag.up();
-    await tester.pump(const Duration(milliseconds: 260));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 750));
+    expect(byKey('overview-wait'), findsOneWidget);
+    expect(tester.widget<Money>(find.byType(Money)).amount, '0');
+    expect(find.text(sample.owner['accountNumber']), findsNothing);
+    expect(find.text(sample.home['banner']), findsNothing);
+    expect(byKey('home-0').hitTestable(), findsNothing);
     await preview(tester, '21-practice-wait', settle: false);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
+    expect(tester.widget<Money>(find.byType(Money)).amount, '371');
+    expect(find.text(sample.owner['accountNumber']), findsOneWidget);
+    expect(find.text(sample.home['banner']), findsOneWidget);
     expect(byKey('home-0'), findsOneWidget);
   });
 
@@ -599,8 +626,22 @@ void main() {
       await tester.enterText(byKey('account-number'), '００００１２３');
       await tester.pumpAndSettle();
       await preview(tester, '17-number');
-      await press(tester, find.text('受取人名確認'));
+      await tester.tap(find.text('受取人名確認'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 230));
+      expect(byKey('transfer-wait'), findsOneWidget);
+      expect(byKey('close-flow').hitTestable(), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       expect(find.text('受取人名の確認'), findsOneWidget);
+      expect(tester.getSize(find.text('預金科目・口座番号')).height, lessThan(20));
+      referenceY(
+        'confirm next',
+        tester.getTopLeft(find.widgetWithText(FilledButton, '次へ')).dy,
+        403,
+      );
+      referenceY('confirm first', tester.getCenter(find.text('金融機関名')).dy, 196);
+      referenceY('confirm last', tester.getCenter(find.text('受取人名')).dy, 300);
       await preview(tester, '18-confirm');
       await press(tester, find.text('次へ'));
       expect(find.text('サンプル　ハナコ'), findsOneWidget);
@@ -615,12 +656,25 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('完了'), findsOneWidget);
       expect(find.text('確認へ進む'), findsNothing);
+      bool focused(String key) =>
+          tester.widget<TextField>(byKey(key)).focusNode!.hasFocus;
+      expect(focused('amount'), isTrue);
+      await tester.tap(find.byTooltip('次の項目'));
+      await tester.pumpAndSettle();
+      expect(focused('transfer-sender'), isTrue);
+      await tester.tap(find.byTooltip('前の項目'));
+      await tester.pumpAndSettle();
+      expect(focused('amount'), isTrue);
+      await tester.tap(find.text('完了'));
+      await tester.pumpAndSettle();
+      expect(focused('amount'), isFalse);
       tester.view.resetViewInsets();
       await tester.enterText(byKey('amount'), '１００');
       await tester.pumpAndSettle();
       await preview(tester, '12-amount');
       await tester.tap(find.text('確認へ進む'));
-      await tester.pump(const Duration(milliseconds: 260));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 35));
       await preview(tester, '20-loading', settle: false);
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
@@ -891,7 +945,8 @@ void main() {
       await press(tester, byKey('tab-0'));
       await tester.tap(byKey('home-2'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 750));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 800));
       expect(byKey('close-flow'), findsOneWidget);
       expect(find.text('普通預金取引明細照会'), findsNothing);
       await preview(tester, '24-opening', settle: false);
@@ -1068,18 +1123,61 @@ void main() {
     },
   );
   testWidgets(
+    'the five loading dots peak 300 ms apart and repeat after 1.5 s',
+    (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: Center(child: Dots())));
+      await tester.pump();
+      double diameter(int i) => tester.getSize(byKey('loading-dot-$i')).width;
+      for (var i = 0; i < 5; i++) {
+        expect(diameter(i), closeTo(16, .01));
+        expect(diameter((i + 1) % 5), closeTo(8, .01));
+        expect(diameter((i + 2) % 5), closeTo(6, .01));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      expect(diameter(0), closeTo(16, .01));
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
     'reference layout keeps the transfer action, header and statement rows aligned',
     (tester) async {
       await mount(tester, TestStore(), const Size(390, 844));
+      referenceY(
+        'first icon',
+        tester.getCenter(find.byType(TileArt).first).dy,
+        101,
+      );
+      referenceY(
+        'target icon',
+        tester
+            .getCenter(
+              find.descendant(
+                of: byKey('launch-icon'),
+                matching: find.byType(TileArt),
+              ),
+            )
+            .dy,
+        499,
+      );
+      referenceY('search', tester.getCenter(find.text('検索')).dy, 714);
+      referenceY('dock', tester.getTopLeft(byKey('home-dock')).dy, 742);
       await launch(tester);
+      final grid = tester.getRect(byKey('practice-grid'));
+      referenceY('first dot', grid.top + grid.height / 6, 231);
+      referenceY('middle dot', grid.center.dy, 338);
+      referenceY('last dot', grid.bottom - grid.height / 6, 445);
       await skip(tester);
+      referenceY(
+        'balance eye',
+        tester.getCenter(byKey('toggle-balance')).dy,
+        86,
+      );
+      referenceY('services', tester.getTopLeft(byKey('home-0')).dy + 17.5, 228);
       expect(tester.getCenter(byKey('home-0')).dx, closeTo(59, 2));
       expect(tester.getCenter(byKey('home-3')).dx, closeTo(331, 2));
       await press(tester, byKey('home-2'));
-      expect(
-        tester.getBottomLeft(find.byType(AppBar)).dy,
-        closeTo(47 + 44 + 1, 0.1),
-      );
+      expect(tester.getBottomLeft(find.byType(AppBar)).dy, closeTo(98, .1));
       final rows = find.text('メモ');
       for (int i = 1; i < 3; i++) {
         final pitch =
@@ -1092,6 +1190,7 @@ void main() {
       final action = tester.getRect(
         find.widgetWithText(FilledButton, '新しい振込先'),
       );
+      referenceY('new recipient', action.top, 743);
       expect(action.height, closeTo(46, 2));
       expect(action.left, closeTo(17, 1));
       expect(action.bottom, lessThan(844 - 34));
@@ -1121,6 +1220,11 @@ void main() {
       await press(tester, byKey('tab-4'));
       await tester.drag(byKey('account-scroll'), const Offset(0, -1400));
       await tester.pumpAndSettle();
+      expect(find.text(draft['home']['versionLabel']), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(draft['home']['versionLabel'])).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text('バージョン')).dy),
+      );
       await press(tester, byKey('tab-0'));
       await press(tester, byKey('home-2'));
       await press(tester, find.text('期間選択'));
