@@ -6,6 +6,8 @@ import '../../core/ui.dart';
 import '../../core/art.dart';
 import '../../data/scenario.dart';
 import '../overview/statement.dart';
+import '../overview/dates.dart';
+import '../overview/service_pages.dart';
 import 'bank_mark.dart';
 
 enum _Step { history, banks, branches, account, confirmName, amount }
@@ -35,7 +37,10 @@ class _TransferPageState extends State<TransferPage> {
   bool accepted = false, waiting = false;
   int get value => int.tryParse(amount.text) ?? 0;
   bool get valid =>
-      value > 0 && value <= scenario.balance && sender.text.trim().isNotEmpty;
+      value > 0 &&
+      value <= scenario.balance &&
+      value <= scenario.home['transferLimit'] &&
+      sender.text.trim().isNotEmpty;
 
   @override
   void dispose() {
@@ -116,8 +121,11 @@ class _TransferPageState extends State<TransferPage> {
       );
       return;
     }
+    if (title == '振込限度額') {
+      showLimit(context, 'transferLimit');
+      return;
+    }
     showGuide(context, title, switch (title) {
-      '振込限度額' => '練習では、普通預金残高（${yen(scenario.balance)}円）の範囲内で金額を入力できます。',
       '予約取消' => '予約中の振り込みはありません。',
       _ => 'デモ設定の「振込先と練習内容」で「履歴に表示」を解除して保存してください。',
     });
@@ -125,16 +133,16 @@ class _TransferPageState extends State<TransferPage> {
 
   Future<void> chooseDay() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final first = DateTime.parse(scenario.statement['to']);
-    final date = await showDatePicker(
-      context: context,
-      initialDate: scheduled ?? first,
-      firstDate: first,
-      lastDate: DateTime(9999, 12, 31),
-      currentDate: first,
-      helpText: '振込指定日',
+    final first = scenario.businessDay;
+    final date = await transferDay(
+      context,
+      first,
+      scheduled,
+      scenario.exercise['dateLabel'],
     );
-    if (date != null && mounted) setState(() => scheduled = date);
+    if (date != null && mounted) {
+      setState(() => scheduled = date == first ? null : date);
+    }
   }
 
   Future<void> findName() async {
@@ -293,17 +301,23 @@ class _TransferPageState extends State<TransferPage> {
                           keyboardDismissBehavior:
                               ScrollViewKeyboardDismissBehavior.onDrag,
                           children: [
-                            if (step == _Step.branches)
+                            if (step == _Step.branches &&
+                                MediaQuery.viewInsetsOf(context).bottom > 0)
                               const ColoredBox(
                                 color: panel,
-                                child: SizedBox(height: 20),
+                                child: SizedBox(height: 6),
                               )
                             else
                               Container(
                                 color: panel,
                                 alignment: Alignment.center,
                                 constraints: BoxConstraints(
-                                  minHeight: step == _Step.amount ? 65 : 69,
+                                  minHeight:
+                                      step == _Step.amount ||
+                                          MediaQuery.sizeOf(context).height <
+                                              740
+                                      ? 65
+                                      : 69,
                                 ),
                                 child: Text(
                                   step == _Step.confirmName
@@ -378,9 +392,12 @@ class _TransferPageState extends State<TransferPage> {
           ),
           const Spacer(),
           Flexible(
-            child: TextButton(
-              onPressed: () => FocusScope.of(context).unfocus(),
-              child: Text('完了', style: jp(16, weight: 600, color: linkBlue)),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => FocusScope.of(context).unfocus(),
+                child: Text('完了', style: jp(16, weight: 600, color: linkBlue)),
+              ),
             ),
           ),
         ],
@@ -394,7 +411,7 @@ class _TransferPageState extends State<TransferPage> {
       width: double.infinity,
       padding: EdgeInsets.symmetric(
         horizontal: step == _Step.history || compact ? 17 : 24,
-        vertical: compact ? 12 : 23,
+        vertical: compact && step.index > _Step.branches.index ? 12 : 23,
       ),
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -433,7 +450,7 @@ class _TransferPageState extends State<TransferPage> {
     children: [
       Container(
         color: panel,
-        padding: const EdgeInsets.fromLTRB(25, 0, 25, 17),
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
         child: Column(
           children: [
             Container(
@@ -441,7 +458,7 @@ class _TransferPageState extends State<TransferPage> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(10),
               ),
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Row(
                 children: [
                   for (final item in const [
@@ -474,19 +491,18 @@ class _TransferPageState extends State<TransferPage> {
           ],
         ),
       ),
-      FractionallySizedBox(
-        widthFactor: .5,
-        child: Container(
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: blue, width: 2)),
+      if (scenario.recent.isNotEmpty)
+        FractionallySizedBox(
+          widthFactor: .5,
+          child: Container(
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: blue, width: 2)),
+            ),
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            child: Text('履歴', style: jp(14, weight: 600, color: blue)),
           ),
-          padding: const EdgeInsets.symmetric(vertical: 13),
-          child: Text('履歴', style: jp(14, weight: 600, color: blue)),
         ),
-      ),
-      if (scenario.recent.isEmpty)
-        const Padding(padding: EdgeInsets.all(28), child: Text('振込履歴はありません')),
       for (final id in scenario.recent) ...[
         recent(scenario.recipient(id)),
         const Divider(indent: 12, endIndent: 12, height: 1, color: line),
@@ -553,7 +569,7 @@ class _TransferPageState extends State<TransferPage> {
         )
         .toList();
     return Padding(
-      padding: const EdgeInsets.all(25),
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -580,20 +596,28 @@ class _TransferPageState extends State<TransferPage> {
                       },
                       child: Container(
                         width: (c.maxWidth + 8) / columns - 8,
-                        constraints: const BoxConstraints(minHeight: 114),
+                        constraints: const BoxConstraints(minHeight: 108),
                         decoration: BoxDecoration(
                           border: Border.all(color: line, width: 1.4),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        padding: const EdgeInsets.fromLTRB(4, 21, 4, 10),
+                        padding: const EdgeInsets.fromLTRB(4, 19, 4, 10),
                         child: Column(
                           children: [
-                            BankMark(scenario.banks.indexOf(b)),
+                            if (referenceBanks.contains(b['name']))
+                              Image.asset(
+                                'assets/benefits/bank_${referenceBanks.indexOf(b['name'])}.png',
+                                width: 80,
+                                height: 44,
+                                fit: BoxFit.contain,
+                              )
+                            else
+                              BankMark(scenario.banks.indexOf(b)),
                             const SizedBox(height: 12),
                             Text(
                               b['name'],
                               textAlign: TextAlign.center,
-                              style: jp(11, weight: 560),
+                              style: jp(10.5, weight: 585),
                             ),
                           ],
                         ),
@@ -627,8 +651,10 @@ class _TransferPageState extends State<TransferPage> {
               TextField(
                 key: const Key('directory'),
                 controller: lookup,
-                autofocus: true,
-                textInputAction: TextInputAction.search,
+                autofocus: MediaQuery.sizeOf(context).height >= 740,
+                textInputAction: TextInputAction.go,
+                onSubmitted: (_) =>
+                    FocusManager.instance.primaryFocus?.unfocus(),
                 style: jp(17),
                 cursorColor: blue,
                 onChanged: (_) => setState(() {}),
@@ -643,7 +669,13 @@ class _TransferPageState extends State<TransferPage> {
                     minWidth: 40,
                   ),
                   suffixIcon: lookup.text.isEmpty
-                      ? null
+                      ? MediaQuery.viewInsetsOf(context).bottom > 0
+                            ? null
+                            : const Icon(
+                                CupertinoIcons.xmark_circle_fill,
+                                size: 18,
+                                color: Color(0xffbbbbbb),
+                              )
                       : IconButton(
                           tooltip: 'クリア',
                           onPressed: () => setState(lookup.clear),
@@ -924,7 +956,11 @@ class _TransferPageState extends State<TransferPage> {
                 suffixText: ' 円',
                 suffixStyle: jp(15, weight: 600),
                 hintText: '0',
-                errorText: value > scenario.balance ? '残高が不足しています' : null,
+                errorText: value > scenario.balance
+                    ? '残高が不足しています'
+                    : value > scenario.home['transferLimit']
+                    ? '振込限度額を超えています'
+                    : null,
               ),
             ),
             const SizedBox(height: 16),

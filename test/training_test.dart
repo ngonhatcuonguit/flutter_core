@@ -79,6 +79,14 @@ Future<void> mount(
     final context = tester.element(byKey('asset-warmup'));
     await tester.runAsync(() async {
       await Future.wait([
+        for (final file in Directory(
+          'assets/benefits',
+        ).listSync().whereType<File>().where((f) => f.path.endsWith('.png')))
+          precacheImage(
+            AssetImage(file.path),
+            context,
+            onError: (error, _) => fail('Failed to load ${file.path}: $error'),
+          ),
         for (final app in LauncherApp.values)
           if (!app.vector)
             precacheImage(
@@ -616,7 +624,10 @@ void main() {
     await preview(tester, '21-practice-wait', settle: false);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(tester.widget<Money>(find.byType(Money)).amount, '371');
+    expect(
+      tester.widget<Money>(find.byKey(const ValueKey(false))).amount,
+      '371',
+    );
     expect(find.text(sample.owner['accountNumber']), findsOneWidget);
     expect(find.text(sample.home['banner']), findsOneWidget);
     expect(byKey('home-0'), findsOneWidget);
@@ -1011,6 +1022,7 @@ void main() {
         lessThan(tester.getTopLeft(find.text('練習の支払い')).dy),
       );
       await press(tester, find.text('期間選択'));
+      await press(tester, byKey('period-calendar'));
       expect(find.byType(DateRangePickerDialog), findsOneWidget);
       await press(tester, find.text('表示'));
       expect(find.text('全期間'), findsOneWidget);
@@ -1079,6 +1091,20 @@ void main() {
       expect(find.text('サンプル　ユキ 様'), findsOneWidget);
       await fill(tester, 'transfer-sender', 'カナ　メイ');
       await press(tester, byKey('select-day'));
+      expect(byKey('transfer-dates'), findsOneWidget);
+      await preview(tester, 'ref/39-transfer-dates');
+      await press(tester, byKey('transfer-date-1'));
+      expect(find.text('2026年12月15日'), findsOneWidget);
+      await press(tester, byKey('select-day'));
+      await tester.scrollUntilVisible(
+        find.text('カレンダーから選択'),
+        300,
+        scrollable: find.descendant(
+          of: byKey('transfer-dates'),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await press(tester, find.text('カレンダーから選択'));
       expect(find.byType(DatePickerDialog), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -1219,8 +1245,25 @@ void main() {
     await skip(tester);
     await press(tester, byKey('home-2'));
     await press(tester, find.text('期間選択'));
-    await press(tester, find.text('12').first);
-    await press(tester, find.text('13').first);
+    await press(tester, byKey('period-calendar'));
+    await press(
+      tester,
+      find
+          .descendant(
+            of: find.byType(DateRangePickerDialog),
+            matching: find.text('12'),
+          )
+          .first,
+    );
+    await press(
+      tester,
+      find
+          .descendant(
+            of: find.byType(DateRangePickerDialog),
+            matching: find.text('13'),
+          )
+          .first,
+    );
     await press(tester, find.text('表示'));
     expect(find.text('振込　デモ入金'), findsNothing);
     expect(find.text('振込手数料'), findsOneWidget);
@@ -1364,6 +1407,371 @@ void main() {
     },
   );
 
+  test(
+    'extended scenario settings migrate, sort dates stably and reject invalid values',
+    () {
+      final original = sample.draft()..remove('news');
+      original['home']['earnedYen'] = 310;
+      original['home'].remove('atmLimit');
+      final data = Scenario.decode(jsonEncode(original));
+      expect(data.home['earnedYen'], 310);
+      expect(data.home['atmLimit'], homeAmounts['atmLimit']);
+      expect(data.newestNews[2], data.news[2]);
+      expect(Scenario.decode(data.encode()).encode(), data.encode());
+      for (final change in <void Function(Json)>[
+        (d) => d['home']['campaignRateBps'] = 10001,
+        (d) => d['home']['loanYen'] = -1,
+        (d) => d['home']['depositOffer'] = '',
+        (d) => d['news'][0]['day'] = '2026-02-29',
+        (d) => d['news'][0]['title'] = ' ',
+        (d) => d['statement']['entries'][1]['recipientId'] = 'missing',
+      ]) {
+        final draft = data.draft();
+        change(draft);
+        expect(() => Scenario.decode(jsonEncode(draft)), throwsFormatException);
+      }
+    },
+  );
+
+  const compact = Size(375, 667);
+
+  Future<void> openWithLoading(
+    WidgetTester tester,
+    String key,
+    String name,
+  ) async {
+    await tester.ensureVisible(byKey(key));
+    await tester.pumpAndSettle();
+    await tester.tap(byKey(key));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 910));
+    expect(find.byType(Dots), findsOneWidget);
+    await preview(tester, 'ref/$name', settle: false);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'reference preset changes only the draft, then opens all nine banks and branches',
+    (tester) async {
+      final store = TestStore();
+      await settings(tester, store, size: compact);
+      await press(tester, byKey('empty-preset'));
+      await press(tester, find.text('反映'));
+      expect(store.current.balance, 371);
+      await press(tester, byKey('save-settings'));
+      final changed = store.current;
+      expect(changed.balance, 0);
+      expect(changed.recent, isEmpty);
+      expect(changed.banks.map((b) => b['name']), referenceBanks);
+      expect(changed.recipients, sample.recipients);
+      await tester.tap(byKey('launch-icon'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 780));
+      expect(tester.getCenter(find.byType(Dots)).dx, closeTo(187.5, .5));
+      expect(tester.getCenter(find.byType(Dots)).dy, closeTo(342.5, .5));
+      await preview(tester, 'ref/02-splash', settle: false);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      await preview(tester, 'ref/03-login');
+      await tester.tap(byKey('skip-practice'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 610));
+      await tester.pump(const Duration(milliseconds: 510));
+      expect(byKey('overview-wait'), findsOneWidget);
+      await preview(tester, 'ref/04-home-loading', settle: false);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(byKey('home-0')).dy + 17.5, closeTo(188, 4));
+      expect(tester.getCenter(byKey('toggle-services')).dy, closeTo(492, 5));
+      await preview(tester, 'ref/05-home');
+      expect(find.text('直近３ヶ月以内のお取引はありません'), findsOneWidget);
+      await tester.drag(
+        find.byKey(const PageStorageKey('dashboard')),
+        const Offset(0, -446),
+      );
+      await tester.pumpAndSettle();
+      await preview(tester, 'ref/06-home-scroll');
+      await press(tester, byKey('benefits-toggle'));
+      expect(find.text('ATM入金'), findsNothing);
+      await press(tester, byKey('benefits-toggle'));
+      await openWithLoading(tester, 'home-0', '23-transfer-loading');
+      await preview(tester, 'ref/24-empty-transfer');
+      expect(byKey('history-r1'), findsNothing);
+      await press(tester, find.text('新しい振込先'));
+      await preview(tester, 'ref/25-banks');
+      await tester.drag(find.text(referenceBanks[1]), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      await preview(tester, 'ref/26-banks-scroll');
+      await press(tester, find.text(referenceBanks[6]));
+      await preview(tester, 'ref/27-branches');
+      await tester.tap(byKey('directory'));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 302);
+      await tester.pumpAndSettle();
+      await preview(tester, 'ref/28-branches-keyboard', aboveKeyboard: true);
+      expect(byKey('directory').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'reference dashboard scrolls to offers, opens news and filters the statement',
+    (tester) async {
+      await mount(tester, TestStore(), compact);
+      await launch(tester);
+      await skip(tester);
+      await press(tester, byKey('campaign-jump'));
+      expect(byKey('offer-deposit').hitTestable(), findsOneWidget);
+      await preview(tester, 'ref/07-campaign');
+      await tester.drag(
+        find.byKey(const PageStorageKey('dashboard')),
+        const Offset(0, -130),
+      );
+      await tester.pumpAndSettle();
+      await preview(tester, 'ref/08-feed');
+      await press(tester, byKey('more-news'));
+      expect(find.text('お知らせ一覧'), findsOneWidget);
+      await preview(tester, 'ref/29-news');
+      await press(tester, find.text(sample.newestNews.first['title']));
+      expect(find.text(sample.newestNews.first['body']), findsOneWidget);
+      await press(tester, byKey('back-service'));
+      await press(tester, byKey('close-flow'));
+      await press(tester, byKey('more-statement'));
+      await press(tester, find.text('期間選択'));
+      await preview(tester, 'ref/30-dates');
+      await press(tester, find.text('本日'));
+      await press(tester, find.text('照会'));
+      expect(find.text('振込　デモ入金'), findsNothing);
+      await press(tester, find.text('全期間'));
+      expect(find.text('振込　デモ入金'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'reference tabs, notices, limits and procedures open and return',
+    (tester) async {
+      await mount(tester, TestStore(), compact);
+      await launch(tester);
+      await skip(tester);
+      await press(tester, byKey('tab-1'));
+      await preview(tester, 'ref/09-all');
+      await tester.drag(byKey('catalog-scroll'), const Offset(0, -480));
+      await tester.pumpAndSettle();
+      await preview(tester, 'ref/10-all-middle');
+      await tester.drag(byKey('catalog-scroll'), const Offset(0, -560));
+      await tester.pumpAndSettle();
+      await preview(tester, 'ref/11-all-end');
+      await press(tester, byKey('tab-4'));
+      await preview(tester, 'ref/12-account');
+      await press(tester, byKey('account-bell'));
+      expect(find.text('145円'), findsOneWidget);
+      await press(tester, byKey('back-service'));
+      await press(tester, find.text('限度額変更'));
+      await preview(tester, 'ref/22-limits');
+      await press(tester, find.text('振込限度額変更'));
+      expect(find.text('デモ設定を開く'), findsOneWidget);
+      await press(tester, find.text('閉じる'));
+      await press(tester, byKey('back-service'));
+      await press(tester, find.text('お手続き'));
+      await preview(tester, 'ref/20-procedures');
+      await tester.drag(byKey('procedures-list'), const Offset(0, -390));
+      await tester.pumpAndSettle();
+      await preview(tester, 'ref/21-procedures-end');
+      expect(find.text('口座解約').hitTestable(), findsOneWidget);
+      await press(tester, byKey('back-service'));
+      final accountList = find
+          .descendant(
+            of: byKey('account-scroll'),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      tester.state<ScrollableState>(accountList).position.jumpTo(500);
+      await tester.pumpAndSettle();
+      await preview(tester, 'ref/13-account-scroll');
+      await tester.drag(byKey('account-scroll'), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      await preview(tester, 'ref/14-account-end');
+      await press(tester, byKey('tab-0'));
+      await press(tester, byKey('balances'));
+      await preview(tester, 'ref/31-balances');
+      await press(tester, find.text('ローン'));
+      expect(find.text('住宅ローン'), findsOneWidget);
+      await preview(tester, 'ref/32-loans');
+      await press(tester, byKey('back-service'));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  for (final size in [compact, const Size(320, 568), const Size(430, 932)]) {
+    testWidgets('reference savings tiers, calculator and schedule at $size', (
+      tester,
+    ) async {
+      if (size.width == 320) {
+        tester.platformDispatcher.textScaleFactorTestValue = 1.55;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      }
+      final draft = sample.draft();
+      draft['home']['points'] = 0;
+      if (size == compact) {
+        draft['statement']['entries'] = [];
+        draft['statement']['openingYen'] = 0;
+      }
+      if (size.width == 320) {
+        for (final key in homeAmounts.keys) {
+          draft['home'][key] = 999999999;
+        }
+      }
+      final store = TestStore()..current = Scenario.decode(jsonEncode(draft));
+      await mount(tester, store, size, dpr: size.width == 430 ? 3 : 2);
+      await launch(tester);
+      await skip(tester);
+      if (size.width == 430) await preview(tester, 'ref/33-home-large');
+      await openWithLoading(
+        tester,
+        'tab-3',
+        size == compact
+            ? '15-savings-loading'
+            : 'loading-${size.width.toInt()}',
+      );
+      if (size == compact) await preview(tester, 'ref/16-savings');
+      if (size.width == 430) await preview(tester, 'ref/34-savings-large');
+      await tester.tap(find.text('利息シミュレーター'));
+      await tester.pumpAndSettle();
+      await fill(tester, 'simulator-yen', '１０００００');
+      expect(find.textContaining('年0.6%'), findsOneWidget);
+      expect(
+        tester
+            .widgetList<Money>(find.byType(Money))
+            .any((m) => m.amount == '600'),
+        isTrue,
+      );
+      await press(tester, find.text('閉じる'));
+      if (size == compact) await preview(tester, 'ref/17-savings-return');
+      await tester.drag(byKey('savings-scroll'), const Offset(0, -516));
+      await tester.pumpAndSettle();
+      if (size == compact) await preview(tester, 'ref/18-savings-middle');
+      await tester.drag(byKey('savings-scroll'), const Offset(0, -2600));
+      await tester.pumpAndSettle();
+      if (size == compact) await preview(tester, 'ref/19-savings-end');
+      expect(find.text('今月・来月の付与スケジュール'), findsOneWidget);
+      await press(tester, byKey('close-flow'));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets(
+    'reference benefits, notices and limits survive Japanese and Vietnamese settings',
+    (tester) async {
+      final store = TestStore();
+      await settings(tester, store);
+      await press(tester, byKey('edit-benefits'));
+      await preview(tester, 'ref/36-benefits-editor');
+      await fill(tester, 'earnedYen', '９９９');
+      await fill(tester, 'pointRateBps', '０．２５');
+      await fill(tester, 'depositOffer', '新しいキャンペーン');
+      await press(tester, byKey('edit-balances'));
+      await preview(tester, 'ref/37-limits-editor');
+      await fill(tester, 'termYen', '２３０００');
+      await fill(tester, 'transferLimit', '６０');
+      await press(tester, byKey('edit-news'));
+      await press(tester, byKey('add-news'));
+      await fill(tester, 'record-day', '2027/01/01');
+      await fill(tester, 'record-title', '新年のお知らせ');
+      await fill(tester, 'record-body', 'お知らせの本文');
+      await preview(tester, 'ref/38-news-editor');
+      await press(tester, byKey('apply-record'));
+      await press(tester, byKey('edit-statement'));
+      await press(tester, byKey('entry-1'));
+      await press(tester, byKey('notice-recipient-'));
+      await press(tester, find.textContaining('デモショウテン').last);
+      await press(tester, byKey('apply-record'));
+      await press(tester, byKey('editor-language'));
+      await press(tester, byKey('save-settings'));
+      final data = store.current;
+      expect(data.home['earnedYen'], 999);
+      expect(data.home['pointRateBps'], 25);
+      expect(data.home['termYen'], 23000);
+      expect(data.home['transferLimit'], 60);
+      expect(data.newestNews.first['title'], '新年のお知らせ');
+      expect(data.ledger[1].fields['recipientId'], 'r1');
+      await launch(tester);
+      await skip(tester);
+      expect(find.text('新しいキャンペーン'), findsOneWidget);
+      await press(tester, byKey('tab-4'));
+      await press(tester, byKey('account-bell'));
+      expect(find.text('デモショウテン'), findsOneWidget);
+      await preview(tester, 'ref/35-notice');
+    },
+  );
+
+  testWidgets(
+    'reference bulletin edits persist and deleting the last one keeps the feed empty',
+    (tester) async {
+      final draft = sample.draft();
+      draft['news'] = [sample.news.first];
+      final store = TestStore()..current = Scenario.decode(jsonEncode(draft));
+      await settings(tester, store);
+      await press(tester, byKey('edit-news'));
+      await press(tester, byKey('news-item-0'));
+      await fill(tester, 'record-title', '編集したニュース');
+      await press(tester, byKey('apply-record'));
+      await press(tester, byKey('save-settings'));
+      expect(store.current.news.single['title'], '編集したニュース');
+      await settings(tester, store);
+      await press(tester, byKey('edit-news'));
+      await press(
+        tester,
+        find.descendant(
+          of: byKey('news-item-0'),
+          matching: find.byIcon(Icons.delete_outline),
+        ),
+      );
+      await press(tester, find.text('削除'));
+      await press(tester, byKey('save-settings'));
+      expect(store.current.news, isEmpty);
+      await launch(tester);
+      await skip(tester);
+      await press(tester, byKey('more-news'));
+      expect(find.text('お知らせはありません'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'reference daily limit and zero balance guard the transfer action',
+    (tester) async {
+      for (final empty in [false, true]) {
+        final draft = sample.draft();
+        draft['home']['transferLimit'] = 60;
+        draft['recentIds'] = ['r2'];
+        if (empty) {
+          draft['statement']['entries'] = [];
+          draft['statement']['openingYen'] = 0;
+        }
+        final store = TestStore()..current = Scenario.decode(jsonEncode(draft));
+        await mount(tester, store, compact);
+        await launch(tester);
+        await skip(tester);
+        await press(tester, byKey('home-0'));
+        await press(tester, byKey('history-r2'));
+        await press(tester, find.text('受取人名確認'));
+        await press(tester, find.text('次へ'));
+        await press(tester, find.text('次へ'));
+        await fill(tester, 'amount', '６１');
+        expect(
+          find.text(empty ? '残高が不足しています' : '振込限度額を超えています'),
+          findsOneWidget,
+        );
+        final next = find.widgetWithText(FilledButton, '確認へ進む');
+        expect(tester.widget<FilledButton>(next).onPressed, isNull);
+        await fill(tester, 'amount', '60');
+        expect(
+          tester.widget<FilledButton>(next).onPressed,
+          empty ? isNull : isNotNull,
+        );
+        await press(tester, byKey('close-flow'));
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    },
+  );
+
   testWidgets(
     'long Japanese data, three-column grid and filters on a very small device',
     (tester) async {
@@ -1395,7 +1803,7 @@ void main() {
       await press(tester, byKey('tab-0'));
       await press(tester, byKey('home-2'));
       await press(tester, find.text('期間選択'));
-      await press(tester, find.text('表示'));
+      await press(tester, find.text('照会'));
       expect(find.text('全期間'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },

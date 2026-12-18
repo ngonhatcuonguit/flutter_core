@@ -1,12 +1,19 @@
 # Mô phỏng chuyển khoản tại Nhật cho đội sale
 
-**Bản thử 0.6.0+7 · 17/12/2026 · Flutter cho Android và iPhone**
+**Bản thử 0.7.0+8 · 18/12/2026 · Flutter cho Android và iPhone**
 
 Nhân viên chọn một bộ dữ liệu mẫu trên điện thoại, tìm biểu tượng ứng dụng, hướng dẫn khách xem tài khoản, tra cứu giao dịch và nhập lệnh chuyển khoản. Khi hệ thống mô phỏng báo hạn chế giao dịch, nhân viên giải thích kết quả rồi có thể diễn tập lại. Toàn bộ buổi hướng dẫn thực hiện được khi bật chế độ máy bay sau khi thiết bị đã cài và kích hoạt bản phát hành.
 
 **Đã có bản thử trên nhánh `feature/jp-bank-demo`** từ `core_branch@a4fe3d7`. Xem [hướng dẫn chạy, chỉnh cấu hình và ký trên hai máy Mac](../../README.md), [38 ảnh giao diện](previews/README.md) và [trang so sánh trực tiếp với video](doi-chieu.html). Nhấn giữ icon ngân hàng trên Home mô phỏng hoặc tab **アカウント** để chỉnh dữ liệu.
 
-Đã build APK ARM64 ký thử, kiểm chữ ký, quyền và nội dung gói. Phân tích tĩnh sạch, 42 bài kiểm thử đạt. Đã kiểm tra [13 vị trí bố cục](04-thiet-ke.md#kết-quả-đo) và thử chế độ **Chồng ảnh** ngoại tuyến tại 26 mốc trên Chrome. Chưa kiểm tra trên điện thoại thật hoặc xuất IPA. Các tài liệu 01–06 ghi cả thiết kế mục tiêu và các ca cần nghiệm thu tiếp. Phạm vi đã chạy được ghi trong README gốc.
+## Kiểm tra bản 0.7.0+8
+
+- Flutter 3.41.6 trên máy Mac ký iOS đã chạy phân tích tĩnh và 52 bài kiểm thử. Mã nguồn dùng thư mục dựng sạch để tránh các tệp cũ của dự án gốc. Không đổi Team trong mã nguồn.
+- Đã xuất IPA ký Development, kiểm tra chữ ký và quyền cài theo profile, cập nhật và mở **振込デモ** trên iPhone 14 Pro Max. Trên thiết bị thật mới xác nhận cài đặt, phiên bản và tiến trình sau khi mở.
+- Đã chạy kiểm thử ghi và đọc dữ liệu cục bộ cùng luồng điều hướng trên iPhone 14 Pro Max mô phỏng, iOS 26. Đã đối chiếu bố cục 375 × 667 với bộ ảnh mới. Có khác biệt ở dữ liệu đào tạo, chữ, thanh trạng thái, bàn phím và khung hình chuyển cảnh. Một số đoạn ghi hình bị đen. Chưa thể xác nhận độ trùng khớp tuyệt đối hoặc toàn bộ thao tác trên máy thật.
+- Nhấn giữ biểu tượng hoặc tab **アカウント** để chọn [cấu hình](02-du-lieu-local.md). Nhóm tin tức, ưu đãi và hạn mức có thể chỉnh bằng tiếng Nhật hoặc tiếng Việt. Mẫu 0円 chỉ áp dụng sau khi xác nhận và lưu.
+- Các ảnh trong `previews/` và phép đo cũ là tài liệu tham khảo của bản trước. Có thể chạy `flutter test --dart-define=WRITE_PREVIEWS=true` trong một bản sao để tạo lại ảnh, trong đó `previews/ref/` chứa các màn hình mới. Ảnh gốc và video có dữ liệu cá nhân được giữ riêng trên máy thử.
+- Bản APK và kết quả so sánh video cũ thuộc các đợt kiểm tra trước. Bản 0.7.0+8 chưa được dựng lại cho Android hoặc xuất IPA Ad Hoc.
 
 ## Kết quả phân tích và kế hoạch ban đầu
 

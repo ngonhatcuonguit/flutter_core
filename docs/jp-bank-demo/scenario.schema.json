@@ -55,8 +55,43 @@
         "banner": {"type": "string", "minLength": 1, "maxLength": 80},
         "domesticRateBps": {"type": "integer", "minimum": 0, "maximum": 10000},
         "foreignRateBps": {"type": "integer", "minimum": 0, "maximum": 10000},
+        "earnedYen": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "freeTransfers": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "freeDeposits": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "freeWithdrawals": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "averageYen": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "nextDepositYen": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "termYen": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "foreignYen": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "fxYen": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "fundYen": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "loanYen": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "mortgageYen": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "debitLimit": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "transferLimit": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "atmLimit": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "pointRateBps": {"type": "integer", "minimum": 0, "maximum": 10000},
+        "campaignRateBps": {"type": "integer", "minimum": 0, "maximum": 10000},
+        "depositOffer": {"type": "string", "minLength": 1, "maxLength": 32},
+        "pointOffer": {"type": "string", "minLength": 1, "maxLength": 32},
+        "depositUntil": {"type": "string", "minLength": 1, "maxLength": 32},
+        "pointUntil": {"type": "string", "minLength": 1, "maxLength": 32},
         "points": {"type": "integer", "minimum": 0, "maximum": 999999999},
         "versionLabel": {"type": "string", "minLength": 1, "maxLength": 20}
+      }
+    },
+    "news": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["day", "title", "body"],
+        "properties": {
+          "day": {"type": "string", "format": "date"},
+          "title": {"type": "string", "minLength": 1, "maxLength": 100},
+          "body": {"type": "string", "minLength": 1, "maxLength": 800}
+        }
       }
     },
     "statement": {
@@ -112,9 +147,12 @@
     "entry": {
       "type": "object",
       "additionalProperties": false,
+      "if": {"required": ["recipientId"]},
+      "then": {"properties": {"kind": {"const": "debit"}}},
       "required": ["at", "ref", "kind", "label", "amountYen", "memo"],
       "properties": {
         "at": {"$ref": "#/definitions/instant"},
+        "recipientId": {"$ref": "#/definitions/id"},
         "ref": {"type": "string", "minLength": 1, "maxLength": 18},
         "kind": {"enum": ["credit", "debit", "fee"]},
         "label": {"type": "string", "minLength": 1, "maxLength": 45},

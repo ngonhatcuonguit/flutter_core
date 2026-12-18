@@ -1,10 +1,74 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 typedef Json = Map<String, dynamic>;
+
+const referenceBanks = [
+  'PayPay銀行',
+  '三井住友銀行',
+  '三菱UFJ銀行',
+  'ゆうちょ銀行',
+  'みずほ銀行',
+  '楽天銀行',
+  'GMOあおぞらネット銀行',
+  'ドコモSMTBネット銀行',
+  'りそな銀行',
+];
+
+// Optional fields added to the original on-device scenario. Fill missing keys
+// on read so saving a draft from an older installation keeps all its edits.
+const homeAmounts = {
+  'earnedYen': 0,
+  'freeTransfers': 0,
+  'freeDeposits': 1,
+  'freeWithdrawals': 1,
+  'averageYen': 0,
+  'nextDepositYen': 110715,
+  'termYen': 0,
+  'foreignYen': 0,
+  'fxYen': 0,
+  'fundYen': 0,
+  'loanYen': 0,
+  'mortgageYen': 0,
+  'debitLimit': 300000,
+  'transferLimit': 500000,
+  'atmLimit': 200000,
+};
+const homeRates = {'pointRateBps': 10, 'campaignRateBps': 170};
+const homeOffers = {
+  'depositOffer': '円定期預金キャンペーン',
+  'pointOffer': 'ポイントくじ',
+  'depositUntil': '3月1日（月）まで',
+  'pointUntil': '12月27日（日）まで',
+};
+
+List<Json> initialNews(DateTime day) {
+  const items = [
+    (
+      0,
+      '円普通預金金利 最大 年0.8％＋「PayPayポイント」年0.1％で最大 年0.9％相当！ 2月1日より',
+      '預金革命の画面で適用金利とポイントの条件をご確認いただけます。',
+    ),
+    (3, '年末年始の営業時間のお知らせ', '年末年始は一部のサービスでご利用時間が変更になります。'),
+    (4, 'パーソナルローン規定の改定について（12月14日）', 'ローンのご利用条件と返済日のご案内を更新しました。'),
+    (4, '【再開】FX サービスの停止のお知らせ（12月12日）', 'メンテナンスが完了し、サービスを再開しました。'),
+    (4, 'FX サービスの停止のお知らせ（12月19日）', '定期メンテナンス中は一部のメニューをご利用いただけません。'),
+    (7, 'スマホATMのご利用方法', 'ホームの無料特典欄で今月の残り回数をご確認ください。'),
+  ];
+  String previous(int days) {
+    final d = DateTime.utc(day.year, day.month, day.day - days);
+    return d.year < 0 ? '0000-01-01' : d.toIso8601String().split('T').first;
+  }
+
+  return [
+    for (final (days, title, body) in items)
+      {'day': previous(days), 'title': title, 'body': body},
+  ];
+}
 
 // Fold full/half-width kana only for comparison. Keep names in the typed script.
 String normalize(String input) {
@@ -86,6 +150,17 @@ class Scenario {
   Json get launcher => _json['launcher'];
   Json get owner => _json['owner'];
   Json get home => _json['home'];
+  List<Json> get news => (_json['news'] as List).cast<Json>();
+  DateTime get businessDay => DateTime.parse(statement['to']);
+  List<Json> get newestNews {
+    final items = news.toList();
+    mergeSort(
+      items,
+      compare: (a, b) => (b['day'] as String).compareTo(a['day']),
+    );
+    return items;
+  }
+
   Json get statement => _json['statement'];
   Json get exercise => _json['exercise'];
   List<Json> get banks => (_json['banks'] as List).cast<Json>();
@@ -162,12 +237,27 @@ class Scenario {
       'lastLogin',
     ]);
     check(validJst(s.owner['lastLogin']), 'edit.invalidLogin');
-    requiredStrings(s.home, ['banner', 'versionLabel']);
-    for (final key in ['points', 'foreignRateBps', 'domesticRateBps']) {
+    for (final field in {...homeAmounts, ...homeRates, ...homeOffers}.entries) {
+      s.home.putIfAbsent(field.key, () => field.value);
+    }
+    requiredStrings(s.home, ['banner', 'versionLabel', ...homeOffers.keys]);
+    for (final key in homeOffers.keys) {
+      check(
+        (s.home[key] as String).characters.length <= 32,
+        'edit.invalidValue',
+      );
+    }
+    for (final key in [
+      'points',
+      ...homeAmounts.keys,
+      'foreignRateBps',
+      'domesticRateBps',
+      ...homeRates.keys,
+    ]) {
       check(
         s.home[key] is int &&
             s.home[key] >= 0 &&
-            s.home[key] <= (key == 'points' ? 999999999 : 10000),
+            s.home[key] <= (key.endsWith('Bps') ? 10000 : 999999999),
         'edit.invalidValue',
       );
     }
@@ -249,9 +339,26 @@ class Scenario {
       'edit.invalidPeriod',
     );
     final entries = (s.statement['entries'] as List).cast<Json>();
+    value.putIfAbsent('news', () => initialNews(DateTime.parse(last)));
+    check(value['news'] is List && s.news.length <= 50, 'edit.invalidValue');
+    for (final item in s.news) {
+      requiredStrings(item, ['day', 'title', 'body']);
+      check(validDate(item['day']), 'edit.invalidPeriod');
+      check(
+        (item['title'] as String).characters.length <= 100 &&
+            (item['body'] as String).characters.length <= 800,
+        'edit.invalidValue',
+      );
+    }
     check(entries.length <= 100, 'edit.invalidOrder');
     for (final row in entries) {
       row.putIfAbsent('memo', () => '');
+      if (row.containsKey('recipientId')) {
+        check(
+          row['kind'] == 'debit' && recipientIds.contains(row['recipientId']),
+          'edit.invalidExercise',
+        );
+      }
       check(
         row['amountYen'] is int &&
             row['memo'] is String &&
@@ -286,7 +393,8 @@ class Scenario {
     check(
       s.exercise['suggestedYen'] is int &&
           s.exercise['suggestedYen'] > 0 &&
-          s.exercise['suggestedYen'] <= s.balance,
+          s.exercise['suggestedYen'] <= 999999999 &&
+          (s.balance == 0 || s.exercise['suggestedYen'] <= s.balance),
       'edit.invalidSuggestion',
     );
     return s;

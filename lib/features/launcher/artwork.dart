@@ -358,6 +358,8 @@ class _LiveFaceState extends State<_LiveFace> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Flutter 3.35.7 (Android) predates TickerMode.valuesOf.
+    // ignore: deprecated_member_use
     visible = TickerMode.of(context);
     _refresh();
   }

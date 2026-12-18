@@ -52,6 +52,8 @@ class _EditorFormState extends State<_EditorForm> {
   Json get owner => draft['owner'];
   Json get statement => draft['statement'];
   Json get exercise => draft['exercise'];
+  List<Json> get news => (draft['news'] as List).cast<Json>();
+  Json get benefits => draft['home'];
   List<Json> get entries => (statement['entries'] as List).cast<Json>();
   List<Json> get banks => (draft['banks'] as List).cast<Json>();
   List<Json> get recipients => (draft['recipients'] as List).cast<Json>();
@@ -182,6 +184,13 @@ class _EditorFormState extends State<_EditorForm> {
             const SizedBox(height: 16),
             Text(s.exercise['errorTitle'], style: jp(15, weight: 600)),
             Text(s.exercise['errorMessage']),
+            const Divider(height: 30),
+            Text(t('benefits'), style: jp(15, weight: 650)),
+            Text("${t('earnedYen')}　${yen(s.home['earnedYen'])}"),
+            Text("${t('freeTransfers')}　${s.home['freeTransfers']}"),
+            Text("${t('transferLimit')}　${yen(s.home['transferLimit'])}"),
+            if (s.news.isNotEmpty)
+              Text("${t('news')}　${s.newestNews.first['title']}"),
             TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text(t('backToDraft')),
@@ -285,6 +294,11 @@ class _EditorFormState extends State<_EditorForm> {
     }
     modify(() {
       if (person) {
+        for (final item in entries.where(
+          (e) => e['recipientId'] == row['id'],
+        )) {
+          item.remove('recipientId');
+        }
         recent.remove(row['id']);
         recipients.remove(row);
       } else {
@@ -447,6 +461,121 @@ class _EditorFormState extends State<_EditorForm> {
     ),
     input(draft['home'], 'versionLabel', 'version', limit: 20),
   ]);
+
+  Widget benefitsGroup() =>
+      group('benefits', 'benefits', Icons.savings_outlined, [
+        for (final field in [
+          'earnedYen',
+          'averageYen',
+          'nextDepositYen',
+          'freeTransfers',
+          'freeDeposits',
+          'freeWithdrawals',
+        ])
+          input(benefits, field, field, kind: InputKind.amount),
+        for (final field in homeRates.keys)
+          input(benefits, field, field, kind: InputKind.percent),
+        for (final field in homeOffers.keys)
+          input(benefits, field, field, limit: 32),
+      ]);
+
+  Widget balancesGroup() =>
+      group('balances', 'balances', Icons.account_balance_wallet_outlined, [
+        for (final field in [
+          'termYen',
+          'foreignYen',
+          'fxYen',
+          'fundYen',
+          'loanYen',
+          'mortgageYen',
+          'debitLimit',
+          'transferLimit',
+          'atmLimit',
+        ])
+          input(benefits, field, field, kind: InputKind.amount),
+      ]);
+
+  Future<void> editNews([int? index]) async {
+    final item = await editRecord(
+      context,
+      RecordKind.news,
+      index == null
+          ? {'day': statement['to'], 'title': '', 'body': ''}
+          : news[index],
+      draft,
+    );
+    if (!mounted || item == null) return;
+    modify(() {
+      if (index == null) {
+        news.insert(0, item);
+      } else {
+        news[index] = item;
+      }
+    });
+  }
+
+  Widget newsGroup() => group('news', 'news', Icons.notifications_outlined, [
+    for (final (i, item) in news.indexed)
+      ListTile(
+        key: Key('news-item-$i'),
+        contentPadding: EdgeInsets.zero,
+        title: Text(item['title'], style: jp(14, weight: 600)),
+        subtitle: Text(item['day']),
+        onTap: () => editNews(i),
+        trailing: IconButton(
+          tooltip: t('delete'),
+          onPressed: () async {
+            if (await confirmChange(context, t('confirmDelete'), t('delete')) &&
+                mounted) {
+              modify(() => news.remove(item));
+            }
+          },
+          icon: const Icon(Icons.delete_outline),
+        ),
+      ),
+    if (news.length < 50)
+      OutlinedButton.icon(
+        key: const Key('add-news'),
+        onPressed: editNews,
+        icon: const Icon(Icons.add),
+        label: Text(t('addNews')),
+      ),
+  ]);
+
+  int presetRevision = 0;
+  Future<void> useBankNames({bool emptyAccount = false}) async {
+    if (!await confirmChange(
+          context,
+          t(emptyAccount ? 'emptyHint' : 'bankNamesHint'),
+          t('apply'),
+        ) ||
+        !mounted) {
+      return;
+    }
+    modify(() {
+      for (final (index, bank) in banks.indexed) {
+        bank['name'] = referenceBanks[index];
+      }
+      if (emptyAccount) {
+        // Only the draft changes. Recreate input controllers with the new values.
+        entries.clear();
+        recent.clear();
+        fields['balance'] = statement['openingYen'] = 0;
+        benefits.addAll({
+          ...homeAmounts,
+          ...homeOffers,
+          ...homeRates,
+          'points': 0,
+          'domesticRateBps': 40,
+          'foreignRateBps': 200,
+          'banner': 'コンビニなど入金方法を確認しましょう',
+        });
+        draft['news'] = initialNews(DateTime(2026, 12, 18));
+        warning = null;
+        presetRevision++;
+      }
+    });
+  }
 
   Widget ledger() {
     var balance = opening;
@@ -643,6 +772,7 @@ class _EditorFormState extends State<_EditorForm> {
                       }
                     },
                     child: Column(
+                      key: ValueKey(presetRevision),
                       children: [
                         Padding(
                           padding: const EdgeInsets.fromLTRB(5, 0, 5, 12),
@@ -650,6 +780,9 @@ class _EditorFormState extends State<_EditorForm> {
                         ),
                         account(),
                         home(),
+                        benefitsGroup(),
+                        balancesGroup(),
+                        newsGroup(),
                         ledger(),
                         people(),
                         group(
@@ -657,6 +790,12 @@ class _EditorFormState extends State<_EditorForm> {
                           'directory',
                           Icons.account_balance_outlined,
                           [
+                            OutlinedButton.icon(
+                              key: const Key('bank-names'),
+                              onPressed: useBankNames,
+                              icon: const Icon(Icons.grid_view),
+                              label: Text(t('bankNames')),
+                            ),
                             for (final (i, b) in banks.indexed)
                               ListTile(
                                 key: Key('directory-$i'),
@@ -669,6 +808,12 @@ class _EditorFormState extends State<_EditorForm> {
                                 onTap: () => editBank(i),
                               ),
                           ],
+                        ),
+                        OutlinedButton.icon(
+                          key: const Key('empty-preset'),
+                          onPressed: () => useBankNames(emptyAccount: true),
+                          icon: const Icon(Icons.dashboard_customize_outlined),
+                          label: Text(t('emptyPreset')),
                         ),
                         TextButton(
                           onPressed: () => save(reset: true),

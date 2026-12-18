@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/ui.dart';
+import 'dates.dart';
 import '../../core/art.dart';
 import '../../data/scenario.dart';
 
@@ -16,11 +17,15 @@ class FlowScaffold extends StatelessWidget {
   const FlowScaffold({
     super.key,
     this.body,
+    this.title,
     this.help,
+    this.showHelp = true,
     this.background = Colors.white,
   });
   final Widget? body;
+  final String? title;
   final VoidCallback? help;
+  final bool showHelp;
   final Color background;
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -33,7 +38,7 @@ class FlowScaffold extends StatelessWidget {
         color: Colors.white,
         child: Padding(
           padding: EdgeInsets.only(top: headerGap(context)),
-          child: flowBar(context, help: help),
+          child: flowBar(context, help: help, title: title, showHelp: showHelp),
         ),
       ),
     ),
@@ -67,7 +72,14 @@ void showGuide(BuildContext context, String title, String details) {
   );
 }
 
-AppBar flowBar(BuildContext context, {VoidCallback? help}) => AppBar(
+AppBar flowBar(
+  BuildContext context, {
+  VoidCallback? help,
+  String? title,
+  bool showHelp = true,
+}) => AppBar(
+  centerTitle: true,
+  title: title == null ? null : Text(title, style: jp(16, weight: 650)),
   toolbarHeight: flowToolbarHeight,
   scrolledUnderElevation: 0,
   leading: IconButton(
@@ -76,18 +88,19 @@ AppBar flowBar(BuildContext context, {VoidCallback? help}) => AppBar(
     onPressed: () => Navigator.pop(context),
   ),
   actions: [
-    IconButton(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      key: const Key('flow-help'),
-      onPressed:
-          help ??
-          () => showGuide(
-            context,
-            '明細の見方',
-            '「期間選択」で表示する日付を絞り込めます。「表示順」で新しい順と古い順を切り替えます。明細の「メモ」を押すと取引内容を確認できます。',
-          ),
-      icon: const Art('help', 23),
-    ),
+    if (showHelp)
+      IconButton(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        key: const Key('flow-help'),
+        onPressed:
+            help ??
+            () => showGuide(
+              context,
+              '明細の見方',
+              '「期間選択」で表示する日付を絞り込めます。「表示順」で新しい順と古い順を切り替えます。明細の「メモ」を押すと取引内容を確認できます。',
+            ),
+        icon: const Art('help', 23),
+      ),
   ],
   bottom: const PreferredSize(
     preferredSize: Size.fromHeight(1),
@@ -112,15 +125,14 @@ class _StatementPageState extends State<StatementPage> {
   Future<void> selectPeriod(Json period) async {
     final first = DateTime.parse(period['from']);
     final last = DateTime.parse(period['to']);
-    final range = await showDateRangePicker(
+    final range = await showDialog<DateTimeRange>(
       context: context,
-      firstDate: first,
-      lastDate: last,
-      currentDate: last,
-      initialDateRange: filter ?? DateTimeRange(start: first, end: last),
-      helpText: '期間選択',
-      saveText: '表示',
-      confirmText: '表示',
+      barrierColor: Colors.black.withValues(alpha: .73),
+      builder: (_) => PeriodDialog(
+        first: first,
+        last: last,
+        selected: filter ?? DateTimeRange(start: first, end: last),
+      ),
     );
     if (!mounted || range == null) return;
     setState(() => filter = range);

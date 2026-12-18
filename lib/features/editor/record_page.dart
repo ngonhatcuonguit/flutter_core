@@ -5,7 +5,7 @@ import '../../core/ui.dart';
 import '../../data/scenario.dart';
 import 'inputs.dart';
 
-enum RecordKind { entry, recipient, bank }
+enum RecordKind { entry, recipient, bank, news }
 
 /// Records have a second draft so cancelling a subform cannot change the parent.
 Future<Json?> editRecord(
@@ -73,7 +73,12 @@ class _RecordPageState extends State<_RecordPage> {
       return;
     }
     switch (widget.kind) {
+      case RecordKind.news:
+        break;
       case RecordKind.entry:
+        if (record['kind'] != 'debit' || record['recipientId'] == '') {
+          record.remove('recipientId');
+        }
         final period = widget.draft['statement'];
         final day = (record['at'] as String).substring(0, 10);
         if (day.compareTo(period['from']) < 0 ||
@@ -140,6 +145,18 @@ class _RecordPageState extends State<_RecordPage> {
     input('label', 'description', limit: 45),
     input('amountYen', 'amount', kind: InputKind.amount),
     input('ref', 'ref', limit: 18),
+    if (record['kind'] == 'debit')
+      choice(
+        'notice-recipient',
+        t('noticeRecipient'),
+        record['recipientId'] ?? '',
+        {
+          '': t('noRecipient'),
+          for (final person in widget.draft['recipients'])
+            person['id']: "${person['nameKana']}　${person['accountNumber']}",
+        },
+        (v) => modify(() => record['recipientId'] = v),
+      ),
     input('memo', 'memo', optional: true, multiline: true, limit: 80),
     const SizedBox(height: 12),
     Text(
@@ -258,6 +275,7 @@ class _RecordPageState extends State<_RecordPage> {
       RecordKind.entry => 'statementGroup',
       RecordKind.recipient => 'recipient',
       RecordKind.bank => 'bank',
+      RecordKind.news => 'news',
     };
     return PopScope(
       canPop: !dirty,
@@ -297,6 +315,21 @@ class _RecordPageState extends State<_RecordPage> {
                           RecordKind.entry => entryFields(),
                           RecordKind.recipient => recipientFields(),
                           RecordKind.bank => bankFields(),
+                          RecordKind.news => [
+                            input('day', 'newsDay', kind: InputKind.day),
+                            input(
+                              'title',
+                              'newsTitle',
+                              multiline: true,
+                              limit: 100,
+                            ),
+                            input(
+                              'body',
+                              'newsBody',
+                              multiline: true,
+                              limit: 800,
+                            ),
+                          ],
                         },
                       ],
                     ),

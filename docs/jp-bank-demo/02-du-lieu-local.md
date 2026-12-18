@@ -2,7 +2,7 @@
 
 [Tổng quan](README.md) · [Kịch bản mẫu](scenario.example.json) · [JSON Schema v1](scenario.schema.json)
 
-## Chỉnh dữ liệu trong bản 0.6.0
+## Chỉnh dữ liệu trong bản 0.7.0
 
 1. Nhấn giữ icon ngân hàng ở hàng 5, cột 3 của Home mô phỏng hoặc tab **アカウント** ở thanh điều hướng của ứng dụng. Ứng dụng kết thúc lượt hiện tại và mở **デモ設定** bằng tiếng Nhật. Khi bàn phím đã đóng, có thể chuyển sang **Tiếng Việt** mà vẫn giữ nội dung đang soạn.
 2. Chạm tên nhóm để mở. Với dòng sao kê, người nhận hoặc ngân hàng, chạm từng dòng để sửa. Chọn **反映** để đưa thay đổi vào bản nháp chung. Khi quay lại mà chưa áp dụng, có thể bỏ thay đổi riêng của dòng đó.
@@ -13,9 +13,16 @@
 |---|---|
 | **口座と残高** | Sửa chủ tài khoản, tên người chuyển, loại tài khoản, ngân hàng, chi nhánh, số tài khoản và lần đăng nhập gần nhất. Mặc định giữ số dư cuối kỳ. Bật **期首残高を固定する** để nhập số dư đầu kỳ và tính lại số dư cuối theo các dòng sao kê. |
 | **ホーム画面** | Tên dưới biểu tượng, từ khóa phân tách bằng `、`, dấu phẩy hoặc xuống dòng, banner, điểm, hai lãi suất và phiên bản hiển thị. Tìm kiếm đối chiếu được `ぎんこう`, `ギンコウ` và `ｷﾞﾝｺｳ`. |
-| **取引明細** | Sửa kỳ xem rồi chọn **明細を追加** để thêm giao dịch. Bấm ⋮ để xóa hoặc đẩy dòng lên trước một dòng cùng giây. Tối đa 100 dòng. Nội dung **メモ** hiện tại màn sao kê. |
+| **預金・無料特典・おすすめ** | Đặt số lãi đã nhận, số dư bình quân, mức gửi tiếp, lượt miễn phí, tỷ lệ điểm và nội dung khuyến mãi. Thẻ có nội dung tùy chỉnh dùng chữ động thay cho hình khuyến mãi gốc. |
+| **各種残高・限度額** | Đặt riêng số dư từng sản phẩm, khoản vay và hạn mức. Giới hạn chuyển khoản có hiệu lực khi nhập số tiền trong bài tập. |
+| **お知らせ** | Thêm, sửa hoặc xóa tối đa 50 bản tin. Home hiển thị năm tin mới nhất, màn danh sách cho lọc theo năm. |
+| **取引明細** | Có thể gắn một người nhận vào dòng tiền ra để hiện trong thông báo giao dịch. Sửa kỳ xem rồi chọn **明細を追加** để thêm giao dịch. Bấm ⋮ để xóa hoặc đẩy dòng lên trước một dòng cùng giây. Tối đa 100 dòng. Nội dung **メモ** hiện tại màn sao kê. |
 | **振込先と練習内容** | Dùng **振込先を追加** để thêm người, chọn người cho bài tập và đánh dấu **履歴に表示** để hiện ở lịch sử. Nút mũi tên đưa một người lên đầu lịch sử. Muốn xóa người đang được chọn, chọn người khác trước. Cho phép 1–100 người, tối đa 20 trong lịch sử. Bên dưới có số tiền, ngày hiển thị và hai dòng thông báo lỗi. |
 | **金融機関・支店** | Sửa một trong chín ngân hàng, mã và từ khóa tìm kiếm. **支店を追加** thêm chi nhánh. Có thể đổi mã ngay khi chi nhánh đang được dùng. Muốn xóa, chuyển các tài khoản liên quan sang chi nhánh khác trước. |
+
+**Mẫu tài khoản trống.** Chọn **見本の空口座を使う** ở cuối cấu hình để đưa số dư về 0, xóa các dòng sao kê và lịch sử chuyển, đặt lại thông tin tiền gửi, ưu đãi, hạn mức, tin tức và tên chín ngân hàng trong bản nháp. Danh bạ, chi nhánh, mã và thông tin chủ tài khoản vẫn giữ nguyên. Chọn quay lại và bỏ thay đổi để hủy. Sau khi lưu, ứng dụng chỉ giữ cấu hình mới. Để chỉ đổi tên và biểu tượng ngân hàng, chọn **見本の銀行名とロゴを使う** ở nhóm **金融機関・支店**.
+
+**Nâng cấp dữ liệu.** Cấu hình cũ vẫn dùng schema v1. Khi đọc, app chỉ bổ sung các trường còn thiếu trong `home` và danh sách `news`. Danh sách tin trống đã lưu sẽ giữ nguyên. Ngày cuối kỳ sao kê làm mốc cho bộ lọc ngày, ngày chuyển và lịch lãi. Tài khoản trống vẫn giữ được số tiền gợi ý. Nút xác nhận chỉ hoạt động khi đủ số dư và nằm trong hạn mức.
 
 **Nhập tiếng Nhật.** Bàn phím do hệ điều hành cung cấp. Chuỗi đang ghép âm không bị ghi đè trong ô nhập. Ví dụ hợp lệ gồm `研修　花子`, `００００１２３`, `１，２３４円`, `０．４０％` và `２０２６年１２月１４日　９時０５分`. Ô ngày giờ có nút lịch và dùng giờ Nhật. Mã chi nhánh và số tài khoản giữ các số 0 ở đầu. Chỉ dùng tên và số liệu hư cấu.
 
@@ -29,7 +36,7 @@
 | Tài khoản nguồn | `owner.displayName`, `senderKana`, `accountLabel`, `bankId`, `branchCode`, `accountNumber`, `lastLogin` | B0, B1, T5. Cho chỉnh tên hiển thị Kanji và tên chuyển kana độc lập. Chọn ngân hàng và chi nhánh từ danh mục |
 | Thẻ Home | `home.banner`, `domesticRateBps`, `foreignRateBps`, `points`, `versionLabel` | Nội dung quảng bá, điểm và lãi suất minh họa. Nhãn phiên bản tại B1 độc lập với số build thật trong C0 |
 | Số dư và sao kê | `statement.openingYen`, `from`, `to`, `entries[]` | Cho nhập số dư đầu hoặc tính ngược từ số dư muốn trình bày. Thêm, sửa, xóa, đổi thứ tự các dòng cùng thời điểm. Cùng số dư cuối cho B0, S1 và T5 |
-| Chi tiết giao dịch | `entries[].at`, `kind`, `amountYen`, `label`, `ref`, `memo` | Thời điểm, chiều tiền, số tiền, diễn giải, mã và ghi chú. Memo trống hiện liên kết, có chữ hiện nội dung minh họa. Cho phép phí và lệnh dùng chung mã |
+| Chi tiết giao dịch | `entries[].at`, `kind`, `amountYen`, `label`, `ref`, `memo`, `recipientId` (tùy chọn cho dòng tiền ra) | Thời điểm, chiều tiền, số tiền, diễn giải, mã và ghi chú. Memo trống hiện liên kết, có chữ hiện nội dung minh họa. Cho phép phí và lệnh dùng chung mã |
 | Danh mục | `banks[].id/name/code/aliases/branches[]` | Chín ô theo thứ tự mảng. Mỗi chi nhánh có tên và mã. Đổi tên một lần, toàn bộ thẻ liên quan cùng đổi |
 | Người nhận | `recipients[]`, `recentIds[]` | Mỗi dòng có ngân hàng, chi nhánh, loại, số tài khoản, tên kana. Đánh dấu và sắp xếp người có trong lịch sử T0. Có thể có người để tra tên nhưng chưa từng nhận |
 | Bài tập | `exercise.recipientId`, `suggestedYen`, `dateLabel` | Chọn người để hướng dẫn, số tiền gợi ý ở C0 và ngày trình diễn. T5 luôn bắt đầu rỗng với gợi ý 0円 để nhân viên tự gõ |

@@ -1,6 +1,6 @@
 # 振込デモ · Hướng dẫn chuyển khoản bằng tiếng Nhật
 
-Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.6.0+7** chạy một kịch bản huấn luyện trên máy. Dữ liệu đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
+Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7.0+8** chạy một kịch bản huấn luyện trên máy. Dữ liệu tài khoản và giao dịch đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
 
 [38 ảnh giao diện Flutter](docs/jp-bank-demo/previews/README.md) · [Đặc tả và kế hoạch](docs/jp-bank-demo/README.md) · [Đối chiếu video cục bộ](docs/jp-bank-demo/doi-chieu.html) · [Phân phối cho nhân viên](docs/jp-bank-demo/05-phan-phoi.md)
 
@@ -11,6 +11,14 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.6
 3. Kiểm tra số dư **371円**, biểu tượng con mắt, tab **アカウント**, **すべて**, **ホーム** và sao kê **取引明細**.
 4. Từ **ホーム** mở **振り込み** → **新しい振込先** → **さくらデモ銀行** (ô giữa). Gõ `012`, chọn **あおば支店 (012)**, giữ loại **普通**, nhập `0000123`. Chọn **受取人名確認**, bấm **次へ** qua hai bước kiểm tra người nhận.
 5. Nhập `100`, đóng bàn phím bằng **完了** nếu hiện, bấm **確認へ進む**. Ứng dụng hiện thông báo hạn chế giao dịch như cuối video. Bấm **閉じる** để xem lại lịch sử, số dư và sao kê không đổi.
+
+## Điểm mới trong bản 0.7.0
+
+- Chạm **各種残高** để chuyển giữa hai tab đầu tư và khoản vay. Mở **預金革命** để xem các bậc lãi suất, tính thử số tiền lãi, xem ưu đãi và lịch nhận lãi.
+- Cuộn Home để xem lượt miễn phí, các giao dịch gần đây, thẻ ưu đãi và tin tức. **キャンペーン情報** cuộn đến các thẻ. Chạm **もっと見る** ở mục thông báo để chọn năm và đọc từng tin.
+- Vào **アカウント** để xem chuông thông báo giao dịch, **限度額変更** và **お手続き**. Các thao tác nghiệp vụ sử dụng dữ liệu cục bộ. Những mục liên kết dịch vụ, mở tài khoản và thay đổi hồ sơ thật chỉ có hướng dẫn.
+- Mở cấu hình, chọn **Tiếng Việt** rồi cuộn đến **Dùng mẫu tài khoản trống như ảnh** để thử giao diện 0円. Xem kỹ những mục sẽ thay đổi trước khi lưu. Muốn giữ sao kê và chỉ đổi tên chín ngân hàng, dùng **Dùng tên và logo ngân hàng trong ảnh** ở nhóm ngân hàng và chi nhánh.
+- Bộ [tài nguyên giao diện](assets/benefits) gồm biểu tượng và hình khuyến mãi từ tư liệu đã được cho phép. Ảnh toàn màn hình và video gốc nằm ngoài mã nguồn và gói ứng dụng.
 
 ## Điểm mới trong bản 0.6.0
 
@@ -27,8 +35,8 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.6
 
 ## Chức năng chính
 
-- **Cấu hình tiếng Nhật** có năm nhóm. Bấm vào một giao dịch, người nhận hoặc ngân hàng để sửa. **反映** đưa thay đổi về bản nháp, **プレビュー** để kiểm tra số dư và **保存して開始** để lưu vào máy. Xem [hướng dẫn từng nhóm](docs/jp-bank-demo/02-du-lieu-local.md).
-- **Sao kê** có khung chờ riêng và kỳ xem ghim khi cuộn. Chọn **期間選択** để lọc ngày, **全期間** để bỏ lọc, **表示順** để đảo thứ tự hoặc **メモ** để đọc ghi chú.
+- **Cấu hình tiếng Nhật và tiếng Việt** có tám nhóm. Bấm vào một giao dịch, người nhận hoặc ngân hàng để sửa. **反映** đưa thay đổi về bản nháp, **プレビュー** để kiểm tra số dư và **保存して開始** để lưu vào máy. Xem [hướng dẫn từng nhóm](docs/jp-bank-demo/02-du-lieu-local.md).
+- **Sao kê** có khung chờ riêng và kỳ xem ghim khi cuộn. Chọn **期間選択** rồi chọn khoảng nhanh, nhập ngày hoặc mở lịch. Chọn **照会** để lọc, **全期間** để bỏ lọc, **表示順** để đảo thứ tự hoặc **メモ** để đọc ghi chú.
 - **Chuyển khoản** cho phép chọn người cũ, chạm **?** để đọc hướng dẫn và thử sửa ngày, tên người gửi trong lượt. Dữ liệu vừa nhập trong lượt sẽ bị xóa khi kết thúc. Kết quả vẫn là tình huống hạn chế giao dịch.
 - **Bàn phím Nhật** hỗ trợ nhập kanji, hiragana, katakana, khoảng trắng tiếng Nhật và số toàn chiều rộng. Có thể gõ `２０２６年１２月１４日 ９時０５分`, `１，２３４円` hoặc `０．４％` trong các ô tương ứng của cấu hình.
 

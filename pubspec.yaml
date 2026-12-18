@@ -1,7 +1,7 @@
 name: jp_bank_training
 description: Japanese bank transfer practice for in-person training, offline.
 publish_to: none
-version: 0.6.0+7
+version: 0.7.0+8
 
 environment:
   sdk: '>=3.9.0 <4.0.0'
@@ -30,6 +30,7 @@ flutter:
     - assets/demo/scenario.v1.json
     - assets/compiled_icons/
     - assets/launcher/
+    - assets/benefits/
     - assets/fonts/OFL.txt
     - assets/l10n/
   fonts:

@@ -91,16 +91,20 @@ class _PracticePageState extends State<PracticePage> {
           tween: Tween(begin: 0, end: 1),
           curve: Curves.easeOutCubic,
           builder: (context, t, child) => Opacity(opacity: t, child: child),
-          child: const Stack(
+          child: Stack(
             alignment: Alignment.center,
             children: [
-              Padding(
-                padding: EdgeInsets.only(top: 4),
-                child: Center(
-                  child: Opacity(opacity: .2, child: Art('training', 145)),
+              if (MediaQuery.sizeOf(context).height >= 740)
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: Center(
+                    child: Opacity(opacity: .2, child: Art('training', 145)),
+                  ),
                 ),
+              const Padding(
+                padding: EdgeInsets.only(top: 18),
+                child: Center(child: Dots()),
               ),
-              Padding(padding: EdgeInsets.only(top: 18), child: Dots()),
             ],
           ),
         ),
@@ -114,9 +118,7 @@ class _PracticePageState extends State<PracticePage> {
               children: [
                 SizedBox(height: headerGap(context) + 10),
                 Text('ログイン', style: jp(16, weight: 700)),
-                SizedBox(
-                  height: MediaQuery.sizeOf(context).height < 740 ? 22 : 37,
-                ),
+                const SizedBox(height: 37),
                 Text(
                   context.tr('practice'),
                   textAlign: TextAlign.center,
