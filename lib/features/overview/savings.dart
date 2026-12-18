@@ -7,8 +7,8 @@ import '../editor/inputs.dart';
 import 'service_pages.dart';
 import 'statement.dart';
 
-const savingsGreen = Color(0xff18bc83);
-const _faint = Color(0xffb7b9bd);
+const savingsGreen = Color(0xff1dbf82);
+const _faint = Color(0xffbababa);
 const _thresholds = [0, 50000, 100000, 1000000];
 
 int _savingsTier(int amount) =>
@@ -28,7 +28,7 @@ class SavingsPage extends StatelessWidget {
     final level = _savingsTier(home['averageYen']);
     final nextMonth = data.businessDay.month % 12 + 1;
     const days = [1, 8, 15, 20];
-    final heading = jp(14, weight: 650);
+    final heading = jp(14, weight: 700);
 
     Widget header(String text, Widget trailing) => Row(
       children: [
@@ -54,7 +54,7 @@ class SavingsPage extends StatelessWidget {
           icon,
           const SizedBox(width: 8),
           Flexible(
-            child: Text(title, style: jp(13.5), textAlign: TextAlign.center),
+            child: Text(title, style: jp(14), textAlign: TextAlign.center),
           ),
         ],
       ),
@@ -98,10 +98,7 @@ class SavingsPage extends StatelessWidget {
                           flex: 14,
                           child: link(
                             '利息シミュレーター',
-                            Image.asset(
-                              'assets/benefits/calculator.png',
-                              width: 22,
-                            ),
+                            const Art('calculator', 25),
                             () {
                               showModalBottomSheet<void>(
                                 isScrollControlled: true,
@@ -117,7 +114,7 @@ class SavingsPage extends StatelessWidget {
                           flex: 10,
                           child: link(
                             '獲得履歴',
-                            const Art('svc_history', 23),
+                            const Art('svc_history', 26),
                             () => showGuide(
                               context,
                               '獲得履歴',
@@ -147,12 +144,9 @@ class SavingsPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
                         _StepUp(home, level, base),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 4),
                         _Offer(
-                          icon: Image.asset(
-                            'assets/benefits/points.png',
-                            width: 18,
-                          ),
+                          icon: const Art('points', 18),
                           title: 'PayPayポイント',
                           bps: home['pointRateBps'],
                           message: 'PayPayユーザーなら\n利息に加えて毎月ポイントがもらえる',
@@ -283,8 +277,14 @@ class SavingsPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    '※これまでの獲得額は、練習用の設定に基づく合計です。\n※金利・ポイント付与率は円普通預金の月中平均残高に適用する想定です。\n※金利・ポイント付与率は税引前・年利で表示しています。\n※ステップアップ円預金の適用金利は、設定した平均預金額をもとに表示しています。',
-                    style: jp(10.5, color: muted).copyWith(height: 1.55),
+                    '※これまでの獲得額は2025年以降の合計。米ドル利息は付与時の円換算レートで計算\n'
+                    '※金利・ポイント付与率は、円普通預金の月中平均残高に適用します。各金利に含まれる年${(base / 100).toStringAsFixed(2)}%（通常分）は、当日の最終残高が1万円以上の場合のみ適用対象です\n'
+                    '※金利は通常金利と特別金利の合算。金利、ポイント付与率は税引前・年利率で表示。受取額には20.315%（国税15.315%（復興特別所得税を含む）、地方税5%）の税金がかかります\n'
+                    '※ステップアップ円預金の適用金利は現時点の残高を月末まで維持した場合の月中平均残高をもとに表示しています',
+                    style: jp(
+                      10,
+                      color: const Color(0xff909090),
+                    ).copyWith(height: 1.5),
                   ),
                   const SizedBox(height: 32),
                 ],
@@ -307,15 +307,16 @@ class _StepUp extends StatelessWidget {
     return Surface(
       Column(
         children: [
+          const SizedBox(height: 7),
           Row(
             children: [
-              Image.asset('assets/benefits/step.png', width: 22),
+              const Art('step', 24),
               const SizedBox(width: 5),
               Expanded(
                 flex: 2,
                 child: Text(
                   '条件達成で金利アップ',
-                  style: jp(13, color: muted, weight: 600),
+                  style: jp(14, color: muted, weight: 700),
                 ),
               ),
               const SizedBox(width: 4),
@@ -407,7 +408,7 @@ class _StepUp extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 13),
+          const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -432,7 +433,7 @@ class _StepUp extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Surface(
             Text.rich(
               TextSpan(
@@ -450,13 +451,16 @@ class _StepUp extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            padding: 9,
+            padding: 8,
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Flexible(
-                child: Text('1ヶ月間の平均円預金額が対象', style: jp(11.5, color: muted)),
+                child: Text(
+                  '1ヶ月間の平均円預金額が対象',
+                  style: jp(11.5, color: muted, weight: 600),
+                ),
               ),
               _Help(
                 "月の平均預金額　${yen(home['averageYen'])}円\n\n5万円・10万円・100万円の各段階で金利が変わります。",
@@ -598,11 +602,7 @@ class _Offer extends StatelessWidget {
                     top: small ? -4 : 12,
                     child: Transform.rotate(
                       angle: (small ? .47 : -.36) * (right ? -1 : 1),
-                      child: Image.asset(
-                        'assets/benefits/points.png',
-                        width: small ? 16 : 23,
-                        excludeFromSemantics: true,
-                      ),
+                      child: Art('points', small ? 17 : 23),
                     ),
                   ),
             ],
@@ -610,7 +610,7 @@ class _Offer extends StatelessWidget {
         ),
       ],
     ),
-    color: foreign ? panel : const Color(0xffe4f1ff),
+    color: foreign ? panel : const Color(0xffe5f1ff),
   );
 }
 

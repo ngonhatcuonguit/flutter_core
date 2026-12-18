@@ -78,14 +78,15 @@ Tách màu nút khỏi màu liên kết. Kiểm tương phản chữ trên thi�
 
 ### Bộ hình trong bản 0.6.0
 
-Có **93 tệp SVG** tại [assets/icons](../../assets/icons). Dùng bản vẽ vector thay cho ảnh cắt từ video. Các ngân hàng dùng tên và dấu hiệu đào tạo. Biểu tượng ứng dụng cài thật sử dụng các kích thước PNG riêng cho Android và iOS.
+Từ bản **0.7.1**, có **110 tệp SVG** tại [assets/icons](../../assets/icons). Flutter đọc `.vec` trên thiết bị. Hệ điều hành dùng từng kích thước PNG dựng từ `app_training.svg`. Khi thay hình này, chạy thêm `swift tool/draw_app_icon.swift` trên macOS và giữ các thay đổi trong AppIcon và mipmap. Logo nhỏ bên cạnh tên chi nhánh dùng `training.svg` với lề riêng.
 
 | Nhóm | Số tệp | Cách nhận biết |
 |---|---:|---|
-| Lưới ứng dụng và dock | 34 | Tiền tố `app_`, khung 64 × 64. Home mới dùng 12 hình vector, bộ còn lại lưu theo phiên bản trước. Xem [18 PNG và nguồn gốc](07-home-search.md) |
+| Lưới ứng dụng và dock | 34 | Tiền tố `app_`, khung 64 × 64. Hai bố cục sử dụng 27 hình vector khác nhau. Xem [18 PNG và nguồn gốc](07-home-search.md) |
 | Tổng quan và danh mục | 23 | Tiền tố `svc_`, khung 32 × 32. Dùng chung giữa Home và Tất cả |
 | Ngân hàng và biểu tượng đào tạo | 9 | `training.svg` và các tệp `bank_*`. Dùng cùng mã vị trí sau khi lọc tìm kiếm |
-| Điều hướng và chức năng | 27 | Thanh dưới, chuông, tài khoản, trợ giúp, lịch, sắp xếp, thông tin, cảnh báo, thao tác chuyển khoản và biểu tượng phụ |
+| Logo trong danh sách ngân hàng tham chiếu | 8 | `wordmark_*` có khung 80 × 44. Chữ phụ dùng đường nét từ [Noto Sans JP](../../assets/fonts/OFL.txt). Biểu tượng đầu tiên dùng `training.svg` |
+| Điều hướng và chức năng | 36 | Thanh dưới, chuông, tài khoản, trợ giúp, lịch, sắp xếp, thông tin, cảnh báo, thao tác chuyển khoản và biểu tượng phụ |
 
 Trên Mac thứ hai, đồng bộ `assets/launcher`, `assets/icons` và `assets/compiled_icons` qua Git. App đọc bản vector đã biên dịch sẵn. Khi sửa SVG, chạy lần lượt từ thư mục gốc dự án, giữ các thay đổi của cả hai thư mục trong cùng commit.
 
@@ -98,7 +99,7 @@ Trên Mac thứ hai, đồng bộ `assets/launcher`, `assets/icons` và `assets/
 
 Trình biên dịch xử lý tuần tự trong một tiến trình Dart. Nếu xóa một SVG, xóa cả tệp `.vec` trùng tên. Lệnh `--check` phát hiện tệp thiếu, khác nội dung hoặc còn dư. Widget test kiểm tra việc giải mã và kích thước của từng hình.
 
-**Bố cục và chữ.** Dùng 4 cột ở kích thước mặc định. Khi tăng cỡ chữ, lưới dịch vụ có thể giảm còn 3 hoặc 2 cột. Danh mục ngân hàng dùng 1–3 cột. Khi thiếu chiều ngang, số tài khoản nằm trên dòng riêng. Thanh công cụ ở luồng sao kê và chuyển khoản cao 44 điểm, cộng đường phân cách 1 điểm. Khi vùng an toàn trên từ 40 đến 52 điểm, app thêm tối đa 8 điểm để căn tiêu đề. Với Dynamic Island, dùng trực tiếp khoảng cách do hệ điều hành cung cấp. Nút giữa rộng 61 điểm. Nhãn ứng dụng khoảng 10–12 điểm, nhãn dịch vụ khoảng 11, tiêu đề nghiệp vụ khoảng 18, số tiền 28–30. Đo lại trên iPhone vì bộ chữ và thước đo phông của hệ điều hành có thể khác Android.
+**Bố cục và chữ.** Trên iOS dùng phông hệ thống với Hiragino Sans cho tiếng Nhật. Android dùng Noto Sans JP với độ đậm theo từng kiểu chữ. Dùng 4 cột ở kích thước mặc định. Khi tăng cỡ chữ, lưới dịch vụ có thể giảm còn 3 hoặc 2 cột. Danh mục ngân hàng dùng 1–3 cột. Khi thiếu chiều ngang, số tài khoản nằm trên dòng riêng. Thanh công cụ ở luồng sao kê và chuyển khoản cao 44 điểm, cộng đường phân cách 1 điểm. Khi vùng an toàn trên từ 40 đến 52 điểm, app thêm tối đa 8 điểm để căn tiêu đề. Với Dynamic Island, dùng trực tiếp khoảng cách do hệ điều hành cung cấp. Nút giữa rộng 60 điểm. Nhãn ứng dụng khoảng 10–12 điểm, nhãn dịch vụ mặc định 10,25, tiêu đề nghiệp vụ khoảng 18, số tiền 28–30. Đo lại trên iPhone vì bộ chữ và thước đo phông của hệ điều hành có thể khác Android.
 
 **Chuyển động.** Cửa sổ mở từ vị trí chạm trong 275 ms. Màn mở đầu kéo dài khoảng 1.150 ms tính từ lúc trang được tạo. Năm chấm có đường kính từ 6 tới 16 điểm. Chấm lớn nhất dịch một vị trí mỗi 300 ms, cả chu kỳ kéo dài 1.500 ms.
 

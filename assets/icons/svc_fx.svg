@@ -1,7 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-<path d="M17.5 3.9A13 13 0 0 1 28 14L24.2 11.8M14.6 28.2A13.2 13.2 0 0 1 4 18L7.5 19.9" fill="none" stroke="#103354" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="10" cy="10" r="7.3" fill="none" stroke="#103354" stroke-width="1.65"/>
-<g transform="translate(10 10) scale(0.65)"><path d="M3.9-4.6C1.9-6.8-4-6.4-4-2.8C-4 .8 4-1 4 2.9C4 6.2-1.8 7-4 4.5M0-7.4V7.4" fill="none" stroke="#3185cc" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/></g>
-<circle cx="22" cy="22" r="7.3" fill="#fff" stroke="#103354" stroke-width="1.65"/>
-<g transform="translate(22 22) scale(0.79)"><path d="M-4.4-5.7L0 .2 4.4-5.7M0 .2V6M-3.6.4H3.6M-3.6 3H3.6" fill="none" stroke="#3085cb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="scale(.5)">
+<path d="M36.2 24A15.9 15.9 0 1 0 17.1 37.8C22.5 37 24.9 39 25.3 43.8A15.7 15.7 0 1 0 41.6 26C38 26.3 36.7 26 36.2 24ZM43.5 9.8Q57.6 10 58.2 22.4M47 5.8L42.6 10.2L47 14.5M6 42Q7.4 54.6 21.1 53M17 48.9L21.4 53.2L17.1 57.6" fill="none" stroke="#002970" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(22.5 22) scale(0.64)">
+<path d="M6-5C6-13-6-13-6-5C-6 2 6-2 6 5C6 13-6 13-6 5M0-11V-13M0 11V13" fill="none" stroke="#3895ff" stroke-width="3.75" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(41.7 42.2) scale(0.66)">
+<path d="M-9-12H-4.6L0-3.5 4.7-12H9L2.6-1H6V1.3H1.9V3.6H6V6H1.9V12H-1.9V6H-6V3.6H-1.9V1.3H-6V-1H-2.6Z" fill="#3895ff" fill-rule="evenodd"/>
+</g>
+</g>
 </svg>

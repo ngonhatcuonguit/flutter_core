@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-<g transform="translate(9 15) scale(1.9)">
-<path d="M-3.1 -4l3.1 4 3.1-4m-3.1 4v4m-2.6-4h5.2m-5.2 2h5.2" fill="none" stroke="#103354" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="scale(.5)">
+<g transform="translate(17 31) scale(1.32)">
+<path d="M-9-12H-4.6L0-3.5 4.7-12H9L2.6-1H6V1.3H1.9V3.6H6V6H1.9V12H-1.9V6H-6V3.6H-1.9V1.3H-6V-1H-2.6Z" fill="#002970" fill-rule="evenodd"/>
 </g>
-<path d="M20 9H29M24.5 24V13M20 18L24.5 13 29 18" fill="none" stroke="#308aff" stroke-width="1.66" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M35.1 20H55.9V23.3H35.1Z" fill="#3895ff" fill-rule="evenodd"/>
+<path d="M45.5 45V27L36.8 35.4M45.5 27L54.4 35.4" fill="none" stroke="#3895ff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
 </svg>

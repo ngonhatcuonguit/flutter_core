@@ -179,7 +179,9 @@ class _LauncherState extends State<Launcher>
   Widget build(BuildContext context) {
     final data = context.watch<ScenarioCubit>().state;
     final screen = MediaQuery.sizeOf(context);
-    final dock = (screen.width * .25).clamp(74.0, 107.0);
+    final compact =
+        screen.height < 750 && MediaQuery.viewPaddingOf(context).bottom == 0;
+    final dock = (screen.width * (compact ? .2453 : .25)).clamp(74.0, 107.0);
     final tallInset =
         MediaQuery.viewPaddingOf(context).top >= 54 && screen.height >= 780;
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -214,7 +216,11 @@ class _LauncherState extends State<Launcher>
                         // The glass reaches into the home-indicator inset, but each
                         // icon keeps a 44-point tap target above it.
                         bottom: math.max(
-                          tallInset ? 18.0 : 9.0,
+                          compact
+                              ? 0
+                              : tallInset
+                              ? 18.0
+                              : 9.0,
                           MediaQuery.viewPaddingOf(context).bottom +
                               22 -
                               dock / 2,
@@ -224,7 +230,8 @@ class _LauncherState extends State<Launcher>
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 490),
                           child: LayoutBuilder(
-                            builder: (_, c) => _grid(c, data, dock, tallInset),
+                            builder: (_, c) =>
+                                _grid(c, data, dock, tallInset, compact),
                           ),
                         ),
                       ),
@@ -259,18 +266,26 @@ class _LauncherState extends State<Launcher>
     );
   }
 
-  Widget _grid(BoxConstraints c, Scenario data, double dock, bool tallInset) {
+  Widget _grid(
+    BoxConstraints c,
+    Scenario data,
+    double dock,
+    bool tallInset,
+    bool compact,
+  ) {
+    final apps = compact ? compactApps : homeApps;
     final scaler = MediaQuery.textScalerOf(context);
     final labelSize = (c.maxWidth * .0315).clamp(10.0, 13.0);
-    final strip = math.max(
-      tallInset ? 64.0 : 49.0,
-      26 + scaler.scale(12) * 1.38,
-    );
+    final strip = compact
+        ? 30.5
+        : math.max(tallInset ? 64.0 : 49.0, 26 + scaler.scale(12) * 1.38);
     final space = c.maxHeight - dock - strip;
     // Fit six rows between the real status bar and search.
     // In the tall-inset photo the first icon begins at 10.3% of the screen.
     // Preserve the compact video spacing when there isn't that much room.
-    final topGap = tallInset
+    final topGap = compact
+        ? 8.5
+        : tallInset
         ? (MediaQuery.sizeOf(context).height * .103 -
                   MediaQuery.paddingOf(context).top -
                   1)
@@ -282,15 +297,23 @@ class _LauncherState extends State<Launcher>
     );
     final gap = math.max(0.0, space - topGap - 6 * row);
     final size = math.min(
-      (c.maxWidth * (tallInset ? .159 : .17)).clamp(42.0, 70.0),
+      (c.maxWidth *
+              (compact
+                  ? .16
+                  : tallInset
+                  ? .159
+                  : .17))
+          .clamp(42.0, 70.0),
       math.max(30.0, row - 8 - scaler.scale(labelSize) * 1.38),
     );
-    return Column(
+    final grid = Column(
       children: [
         SizedBox(height: topGap),
         Expanded(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: c.maxWidth * .035),
+            padding: EdgeInsets.symmetric(
+              horizontal: c.maxWidth * (compact ? .04 : .035),
+            ),
             child: Column(
               children: [
                 for (int i = 0; i < 6; i++)
@@ -300,8 +323,19 @@ class _LauncherState extends State<Launcher>
                       children: [
                         for (int j = 0; j < 4; j++)
                           Expanded(
-                            child: i * 4 + j < homeApps.length
-                                ? _icon(data, i * 4 + j, size, labelSize)
+                            child: i * 4 + j < apps.length
+                                ? _icon(
+                                    data,
+                                    apps[i * 4 + j],
+                                    size,
+                                    labelSize,
+                                    cloud:
+                                        compact &&
+                                        (i < 4 &&
+                                                apps[i * 4 + j] !=
+                                                    LauncherApp.utilities ||
+                                            i == 4 && j == 0),
+                                  )
                                 : const SizedBox.shrink(),
                           ),
                       ],
@@ -312,8 +346,51 @@ class _LauncherState extends State<Launcher>
           ),
         ),
         SizedBox(height: gap),
-        _searchButton(strip),
-        _dock(dock, size, tallInset),
+        if (compact) SizedBox(height: strip) else _searchButton(strip),
+        _dock(dock, size, tallInset, compact),
+      ],
+    );
+    if (!compact) return grid;
+
+    // The indicator can overlap empty space at the sides of the last row.
+    // Keep the entire 44pt touch target even on a 320pt-wide screen.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        grid,
+        Positioned(
+          bottom: dock + (strip - 44) / 2,
+          left: (c.maxWidth - 64) / 2,
+          child: Semantics(
+            label: context.tr('search'),
+            button: true,
+            child: GestureDetector(
+              key: const Key('open-search'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => search(true),
+              child: const SizedBox(
+                width: 64,
+                height: 44,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      CupertinoIcons.circle_fill,
+                      size: 8,
+                      color: Colors.white54,
+                    ),
+                    SizedBox(width: 10),
+                    Icon(
+                      CupertinoIcons.circle_fill,
+                      size: 8,
+                      color: Colors.white,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -358,45 +435,63 @@ class _LauncherState extends State<Launcher>
       ),
     ),
   );
-  Widget _dock(double dock, double size, bool tallInset) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 11),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(dock * .405),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 19, sigmaY: 19),
-        child: Container(
-          key: const Key('home-dock'),
-          height: dock,
-          padding: EdgeInsets.symmetric(horizontal: tallInset ? dock * .10 : 0),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0x486ab7cd), Color(0x352976bd), Color(0x4bb1f2ff)],
-            ),
-            border: Border.all(width: 1.1, color: Colors.white30),
-            borderRadius: BorderRadius.circular(dock * .405),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              for (final app in dockApps)
-                Semantics(
-                  button: true,
-                  label: app.label,
-                  child: GestureDetector(
-                    onTap: () => outside(context),
-                    child: TileArt(app, size: size),
-                  ),
+  Widget _dock(double dock, double size, bool tallInset, bool compact) =>
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 11),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(compact ? 0 : dock * .405),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 19, sigmaY: 19),
+            child: Container(
+              key: const Key('home-dock'),
+              height: dock,
+              padding: EdgeInsets.symmetric(
+                horizontal: compact
+                    ? dock * .163
+                    : tallInset
+                    ? dock * .10
+                    : 0,
+              ),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0x486ab7cd),
+                    Color(0x352976bd),
+                    Color(0x4bb1f2ff),
+                  ],
                 ),
-            ],
+                border: compact
+                    ? null
+                    : Border.all(width: 1.1, color: Colors.white30),
+                borderRadius: BorderRadius.circular(compact ? 0 : dock * .405),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  for (final app in dockApps)
+                    Semantics(
+                      button: true,
+                      label: app.label,
+                      child: GestureDetector(
+                        onTap: () => outside(context),
+                        child: TileArt(app, size: size),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
-      ),
-    ),
-  );
-  Widget _icon(Scenario data, int i, double size, double labelSize) {
-    final app = homeApps[i];
+      );
+  Widget _icon(
+    Scenario data,
+    LauncherApp app,
+    double size,
+    double labelSize, {
+    required bool cloud,
+  }) {
     final primary = app == LauncherApp.exercise;
     final name = primary ? data.launcher['displayName'] as String : app.label;
     return Builder(
@@ -416,22 +511,43 @@ class _LauncherState extends State<Launcher>
               Flexible(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: jp(labelSize, color: Colors.white, weight: 420)
-                        .copyWith(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (cloud) ...[
+                        Icon(
+                          CupertinoIcons.cloud_download,
+                          color: Colors.white,
+                          size: labelSize * 1.28,
                           shadows: const [
-                            Shadow(
-                              blurRadius: 3.4,
-                              offset: Offset(0, 1.35),
-                              color: Color(0x80001f3e),
-                            ),
-                            Shadow(blurRadius: 7, color: Color(0x58053251)),
+                            Shadow(blurRadius: 4, color: Color(0x62001f3e)),
                           ],
                         ),
+                        const SizedBox(width: 2),
+                      ],
+                      Flexible(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: jp(labelSize, color: Colors.white, weight: 500)
+                              .copyWith(
+                                shadows: const [
+                                  Shadow(
+                                    blurRadius: 3.4,
+                                    offset: Offset(0, 1.35),
+                                    color: Color(0x80001f3e),
+                                  ),
+                                  Shadow(
+                                    blurRadius: 7,
+                                    color: Color(0x58053251),
+                                  ),
+                                ],
+                              ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

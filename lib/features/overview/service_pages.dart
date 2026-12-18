@@ -12,21 +12,32 @@ void showService(BuildContext context, Widget page) {
 }
 
 class ServicePage extends StatelessWidget {
-  const ServicePage(this.title, this.body, {this.footer, super.key});
+  const ServicePage(
+    this.title,
+    this.body, {
+    this.footer,
+    this.dismissible = false,
+    super.key,
+  });
   final String title;
   final Widget body;
   final Widget? footer;
+  final bool dismissible;
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: panel,
     appBar: AppBar(
       leading: IconButton(
         key: const Key('back-service'),
-        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        tooltip: dismissible
+            ? MaterialLocalizations.of(context).closeButtonTooltip
+            : MaterialLocalizations.of(context).backButtonTooltip,
         onPressed: () => Navigator.pop(context),
-        icon: const Icon(CupertinoIcons.chevron_left, size: 21),
+        icon: dismissible
+            ? const Art('close', 25, tint: muted)
+            : const Icon(CupertinoIcons.chevron_left, size: 21),
       ),
-      title: Text(title, style: jp(16, weight: 650)),
+      title: Text(title, style: jp(16, weight: 700, color: Colors.black)),
       centerTitle: true,
       toolbarHeight: 44,
       scrolledUnderElevation: 0,
@@ -83,14 +94,20 @@ class _Section extends StatelessWidget {
         children: [
           if (heading.isNotEmpty) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 16),
-              child: Text(heading, style: jp(13, color: muted, weight: 600)),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 13),
+              child: Text(heading, style: jp(12.75, color: muted, weight: 650)),
             ),
-            const Divider(height: 1, color: line),
+            const Divider(height: 1, thickness: .5, color: line),
           ],
           for (final (i, child) in children.indexed) ...[
             if (i > 0)
-              const Divider(indent: 16, endIndent: 16, height: 1, color: line),
+              Divider(
+                indent: heading.isEmpty ? 8 : 16,
+                endIndent: heading.isEmpty ? 8 : 16,
+                height: 1,
+                thickness: .5,
+                color: line,
+              ),
             child,
           ],
         ],
@@ -152,6 +169,7 @@ class LimitsPage extends StatelessWidget {
         ]),
       ],
     ),
+    dismissible: true,
   );
 }
 
@@ -163,15 +181,15 @@ class _MenuRow extends StatelessWidget {
   final bool external;
   @override
   Widget build(BuildContext context) => ListTile(
-    minTileHeight: subtitle == null ? 56 : 69,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-    title: Text(label, style: jp(14.5)),
+    minTileHeight: subtitle == null ? 56 : 71,
+    contentPadding: const EdgeInsets.only(left: 16, right: 12),
+    title: Text(label, style: jp(15, weight: 500)),
     subtitle: subtitle == null
         ? null
-        : Text(subtitle!, style: jp(11, color: muted)),
+        : Text(subtitle!, style: jp(10.25, color: muted, weight: 600)),
     trailing: external
         ? const Art('external', 17, tint: muted)
-        : const Icon(CupertinoIcons.chevron_right, size: 15, color: muted),
+        : const Art('next', 16),
     onTap: open,
   );
 }
@@ -220,6 +238,7 @@ class ProceduresPage extends StatelessWidget {
           ]),
       ],
     ),
+    dismissible: true,
   );
 }
 

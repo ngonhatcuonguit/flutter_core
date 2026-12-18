@@ -4,9 +4,15 @@ import 'package:vector_graphics/vector_graphics.dart' show AssetBytesLoader;
 
 /// Local vector artwork. The parent supplies the accessible button label.
 class Art extends StatelessWidget {
-  const Art(this.name, this.size, {this.tint, super.key});
+  const Art(this.name, this.size, {this.tint, super.key}) : height = size;
+  const Art.wordmark(String id, {super.key})
+    : name = 'wordmark_$id',
+      size = 80,
+      height = 44,
+      tint = null;
   final String name;
   final double size;
+  final double height;
   final Color? tint;
 
   @override
@@ -14,7 +20,7 @@ class Art extends StatelessWidget {
     // Built in a single pass by tool/compile_icons.dart. No XML parsing on mobile.
     AssetBytesLoader('assets/compiled_icons/$name.vec'),
     width: size,
-    height: size,
+    height: height,
     excludeFromSemantics: true,
     colorFilter: tint == null ? null : ColorFilter.mode(tint!, BlendMode.srcIn),
   );

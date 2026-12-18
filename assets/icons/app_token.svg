@@ -1,29 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<defs>
-<linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
-<stop offset="0%" stop-color="#fff"/>
-<stop offset="50%" stop-color="#fff"/>
-<stop offset="100%" stop-color="#f1f2f4"/>
-</linearGradient>
-<linearGradient id="red" x1="0%" y1="0%" x2="0%" y2="100%">
-<stop offset="0%" stop-color="#fa1240"/>
-<stop offset="50%" stop-color="#e30535"/>
-<stop offset="100%" stop-color="#d70a30"/>
-</linearGradient>
-<linearGradient id="r" x1="0%" y1="0%" x2="0%" y2="100%">
-<stop offset="0%" stop-color="#fa0f49"/>
-<stop offset="100%" stop-color="#b70435"/>
-</linearGradient>
-</defs>
-<rect x="0" y="0" width="64" height="64" rx="0" fill="url(#base)"/>
-<circle cx="32" cy="23" r="16" fill="none" stroke="url(#r)" stroke-width="3.4"/>
-<path d="M22 18L32 14 42 18V23Q42 31 32 34Q22 29 22 23Z" fill="url(#r)"/>
-<circle cx="32" cy="22" r="3" fill="#fff"/>
-<rect x="31" y="22" width="2" height="6" rx="1" fill="#fff"/>
-<g transform="translate(6 41) scale(.27)">
-<path d="M8 19L32 7 56 19V23H8ZM14 26H21L18 44H11ZM45 26H52L49 44H42ZM8 47H55V52H8Z" fill="url(#red)"/>
-<path d="M32 7L56 19V23H40ZM19 47H55V52H32Z" fill="#af0325"/>
-<path d="M26 27L32 33 38 27M32 33V43M26 34H38M26 38H38" fill="none" stroke="#e30638" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="0" width="64" height="64" rx="0" fill="#fff" stroke="none" stroke-width="0"/>
+<g transform="translate(10.45 .95) scale(.674)">
+<circle cx="32" cy="32" r="24" fill="none" stroke="#ff0033" stroke-width="5"/>
+<path d="M8 30A24 24 0 0 1 29.8 8.1" fill="none" stroke="#ffe7e6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 17.8Q38 21 45.5 21.5C45.5 35 42.5 42.7 32 47.6C21.5 42.7 18.5 35 18.5 21.5Q26 21 32 17.8ZM33.4 32.5A4.3 4.3 0 1 0 30.6 32.5V38.7Q32 41 33.4 38.7Z" fill="#ff0033" fill-rule="evenodd"/>
 </g>
-<path d="M28 45H52M28 49H48M28 53H52" fill="none" stroke="#30323e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(14.5 45) scale(.204)">
+<path d="M0 9Q0 0 9 0H55Q64 0 64 9V55Q64 64 55 64H15L19.6 45.5C40 45.5 53.5 35.8 53.5 24.5C53.5 11 30.5 4.9 0 9.7ZM0 20Q10.8 18 22.3 20L11.3 64H9Q0 64 0 55ZM25.2 20.6C40.2 22 50.7 25.2 50.7 29.2C50.7 34.3 38.4 37.7 21.2 38.4Z" fill="#ff0033" fill-rule="evenodd"/>
+</g>
+<path d="M31 49L33 47.2L34.6 48.8M31.8 49.6H34.5M31.4 51.4H34.6M33 49.8V54.6M31.3 52.7L31.6 53.4M34.6 52.4L34.4 53M31.2 55.2L34.7 54.3M35.7 54.9V47.7H38.7V51.1H35.7M36.4 49.45H38.7M35.2 55.3L37 54.7M36.9 51.5Q37.2 53.8 39.3 55M39.1 52.1L38.1 52.9M42.8 47.5L40.9 49.3M42.9 50.1L40.6 52.4M42 51V55.2M44.6 47.9H48.4M44.1 50.6H48.9M47.4 51V55H45.9" fill="none" stroke="#393635" stroke-width="1.08" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

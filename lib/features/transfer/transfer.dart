@@ -323,7 +323,7 @@ class _TransferPageState extends State<TransferPage> {
                                   step == _Step.confirmName
                                       ? '受取人名の確認'
                                       : '振り込み',
-                                  style: jp(18.3, weight: 625),
+                                  style: jp(18, weight: 700),
                                 ),
                               ),
                             switch (step) {
@@ -410,7 +410,11 @@ class _TransferPageState extends State<TransferPage> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        horizontal: step == _Step.history || compact ? 17 : 24,
+        horizontal: compact
+            ? 16
+            : step == _Step.history
+            ? 17
+            : 24,
         vertical: compact && step.index > _Step.branches.index ? 12 : 23,
       ),
       decoration: const BoxDecoration(
@@ -425,8 +429,10 @@ class _TransferPageState extends State<TransferPage> {
       ),
       child: switch (step) {
         _Step.history => ActionButton('新しい振込先', () => go(_Step.banks)),
-        _Step.banks ||
-        _Step.branches => TextButton(onPressed: back, child: const Text('戻る')),
+        _Step.banks || _Step.branches => TextButton(
+          onPressed: back,
+          child: Text('戻る', style: jp(14, weight: 700, color: blue)),
+        ),
         _ => Row(
           children: [
             ConstrainedBox(
@@ -458,7 +464,7 @@ class _TransferPageState extends State<TransferPage> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(10),
               ),
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.only(top: 13, bottom: 12),
               child: Row(
                 children: [
                   for (final item in const [
@@ -472,12 +478,12 @@ class _TransferPageState extends State<TransferPage> {
                         onTap: () => shortcut(item.$2),
                         child: Column(
                           children: [
-                            Art(item.$1, 29),
-                            const SizedBox(height: 12),
+                            Art(item.$1, 32),
+                            const SizedBox(height: 8),
                             Text(
                               item.$2,
                               textAlign: TextAlign.center,
-                              style: jp(11, weight: 450),
+                              style: jp(11, weight: 700, color: muted),
                             ),
                           ],
                         ),
@@ -487,7 +493,38 @@ class _TransferPageState extends State<TransferPage> {
               ),
             ),
             const SizedBox(height: 16),
-            notice('練習用の振り込みです。手数料はかかりません。'),
+            if (scenario.banks.first['name'] == referenceBanks.first)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xffe5f1ff),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Art('megaphone', 20),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text.rich(
+                        TextSpan(
+                          text: 'PayPay銀行宛の振り込みは',
+                          style: jp(12, weight: 700),
+                          children: const [
+                            TextSpan(
+                              text: '何度でも無料',
+                              style: TextStyle(color: blue),
+                            ),
+                            TextSpan(text: 'です'),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              notice('練習用の振り込みです。手数料はかかりません。'),
           ],
         ),
       ),
@@ -548,13 +585,13 @@ class _TransferPageState extends State<TransferPage> {
   Widget search(String hint) => CupertinoSearchTextField(
     key: const Key('directory'),
     controller: lookup,
-    padding: const EdgeInsets.all(10),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
     backgroundColor: panel,
     autocorrect: false,
     style: jp(15),
     placeholder: hint,
     prefixIcon: const Icon(CupertinoIcons.search, size: 21),
-    placeholderStyle: jp(15, color: const Color(0xff868686)),
+    placeholderStyle: jp(15.5, color: const Color(0xff868686), weight: 500),
     onChanged: (_) => setState(() {}),
   );
   Widget bankPicker() {
@@ -574,8 +611,8 @@ class _TransferPageState extends State<TransferPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           search('金融機関名で検索'),
-          const SizedBox(height: 26),
-          Text('主な金融機関', style: jp(16, weight: 645)),
+          const SizedBox(height: 27),
+          Text('主な金融機関', style: jp(16, weight: 700)),
           const SizedBox(height: 18),
           if (filtered.isEmpty) const Text('該当なし'),
           LayoutBuilder(
@@ -598,26 +635,22 @@ class _TransferPageState extends State<TransferPage> {
                         width: (c.maxWidth + 8) / columns - 8,
                         constraints: const BoxConstraints(minHeight: 108),
                         decoration: BoxDecoration(
-                          border: Border.all(color: line, width: 1.4),
+                          border: Border.all(
+                            color: const Color(0xffdfdfdf),
+                            width: 1,
+                          ),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        padding: const EdgeInsets.fromLTRB(4, 19, 4, 10),
+                        padding: const EdgeInsets.fromLTRB(4, 21, 4, 10),
                         child: Column(
                           children: [
-                            if (referenceBanks.contains(b['name']))
-                              Image.asset(
-                                'assets/benefits/bank_${referenceBanks.indexOf(b['name'])}.png',
-                                width: 80,
-                                height: 44,
-                                fit: BoxFit.contain,
-                              )
-                            else
-                              BankMark(scenario.banks.indexOf(b)),
-                            const SizedBox(height: 12),
+                            BankMark.named[b['name']] ??
+                                BankMark(scenario.banks.indexOf(b)),
+                            const SizedBox(height: 11),
                             Text(
                               b['name'],
                               textAlign: TextAlign.center,
-                              style: jp(10.5, weight: 585),
+                              style: jp(10.25, weight: 700),
                             ),
                           ],
                         ),
@@ -643,11 +676,11 @@ class _TransferPageState extends State<TransferPage> {
       children: [
         summary(showBranch: false),
         Padding(
-          padding: const EdgeInsets.fromLTRB(17, 30, 17, 0),
+          padding: const EdgeInsets.fromLTRB(16, 30, 16, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('支店名または支店番号で検索', style: jp(12, color: muted)),
+              Text('支店名または支店番号で検索', style: jp(12, color: muted, weight: 500)),
               TextField(
                 key: const Key('directory'),
                 controller: lookup,
@@ -665,8 +698,8 @@ class _TransferPageState extends State<TransferPage> {
                     borderSide: BorderSide(color: blue, width: 2),
                   ),
                   suffixIconConstraints: const BoxConstraints(
-                    minHeight: 40,
-                    minWidth: 40,
+                    minHeight: 42,
+                    minWidth: 24,
                   ),
                   suffixIcon: lookup.text.isEmpty
                       ? MediaQuery.viewInsetsOf(context).bottom > 0
@@ -748,7 +781,8 @@ class _TransferPageState extends State<TransferPage> {
         }
         return Row(
           children: [
-            Expanded(flex: 9, child: title),
+            // Give the bank name the space left by its short, fixed label.
+            if (label == '金融機関名') title else Expanded(flex: 9, child: title),
             const SizedBox(width: 5),
             Expanded(flex: 11, child: content),
           ],
@@ -761,11 +795,15 @@ class _TransferPageState extends State<TransferPage> {
     color: panel,
     padding: step == _Step.confirmName
         ? const EdgeInsets.fromLTRB(25, 0, 25, 25)
+        : step == _Step.branches
+        ? const EdgeInsets.fromLTRB(16, 0, 16, 17)
         : const EdgeInsets.fromLTRB(17, 0, 17, 17),
     child: Container(
       padding: EdgeInsets.symmetric(
         horizontal: 16,
-        vertical: step == _Step.confirmName ? 11.5 : 13,
+        vertical: step == _Step.confirmName || step == _Step.branches
+            ? 11.5
+            : 13,
       ),
       decoration: BoxDecoration(
         color: Colors.white,

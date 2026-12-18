@@ -5,6 +5,21 @@ import '../../core/ui.dart';
 /// Stable identities for the local training directory, even after filtering.
 class BankMark extends StatelessWidget {
   const BankMark(this.index, {super.key});
+  static const named = <String, Widget>{
+    'PayPay銀行': SizedBox(
+      width: 80,
+      height: 44,
+      child: Center(child: Art('training', 40)),
+    ),
+    '三井住友銀行': Art.wordmark('smbc'),
+    '三菱UFJ銀行': Art.wordmark('mufg'),
+    'ゆうちょ銀行': Art.wordmark('jp'),
+    'みずほ銀行': Art.wordmark('mizuho'),
+    '楽天銀行': Art.wordmark('rakuten'),
+    'GMOあおぞらネット銀行': Art.wordmark('gmo'),
+    'ドコモSMTBネット銀行': Art.wordmark('docomo'),
+    'りそな銀行': Art.wordmark('resona'),
+  };
   final int index;
   static const emblems = [
     ('training', Color(0xffe30638)),

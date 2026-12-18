@@ -4,7 +4,7 @@
 
 ## Thao tác
 
-Màn hình chính có một trang. Chạm **検索** hoặc vuốt xuống giữa các icon để mở bảng tìm kiếm. Hai cách mở theo [hướng dẫn Spotlight của Apple](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27). Bảng tìm kiếm trong app chỉ dùng dữ liệu trên máy.
+Màn hình chính có một trang. Máy thấp hơn 750 điểm, không có vùng đệm dưới, dùng bố cục tiện ích trong video. Trên máy 375 × 667 điểm, biểu tượng bài tập rộng 60 điểm, góc trên trái gần (201, 373,5). Chạm cụm hai chấm trên dock, nút **検索** trên màn hình cao hoặc vuốt xuống để mở bảng tìm kiếm. Hai cách mở theo [hướng dẫn Spotlight của Apple](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27). Bảng tìm kiếm trong app chỉ dùng dữ liệu trên máy.
 
 - **Siriからの提案** hiển thị bốn gợi ý minh họa theo ảnh đầu. Chạm **さらに表示** để xem thêm bốn icon. Chạm **表示を減らす** để thu lại. App không gọi Siri hay đọc danh sách ứng dụng trên máy.
 - Gõ `銀行`, `ぎんこう`, `bank` hoặc bí danh trong cài đặt để xem một kết quả. Nhấn icon hoặc phím tìm kiếm để mở bài tập. Khi xóa hết nội dung, thẻ gợi ý xuất hiện lại.
@@ -29,7 +29,7 @@ Khi chữ lớn, thẻ gợi ý có thể giảm còn hai cột và cuộn độ
 
 ## Tài nguyên và nguồn
 
-[Danh sách icon và vị trí](../../lib/features/launcher/artwork.dart) dùng 30 hình riêng cho Home, dock và gợi ý. 12 hình dùng [SVG](../../assets/icons), gồm các mặt đồng hồ, lịch, camera, FaceTime, Mail, lời nhắc, App Store, Cài đặt, Safari, Nhạc và hai icon của bài tập. Bộ SVG được biên dịch sang `.vec` theo [quy trình cập nhật](04-thiet-ke.md#bộ-hình-trong-bản-060).
+[Danh sách icon và vị trí](../../lib/features/launcher/artwork.dart) dùng 45 hình cho hai bố cục Home, dock và gợi ý. 27 hình dùng [SVG](../../assets/icons). Tệp `app_training.svg` dùng chung cho màn hình mô phỏng, kết quả tìm kiếm và công cụ tạo icon cài đặt. 18 hình còn lại dùng PNG 384 × 384. Bộ SVG được biên dịch sang `.vec` theo [quy trình cập nhật](04-thiet-ke.md#bộ-hình-trong-bản-060).
 
 Đã đối chiếu hình dạng với ảnh người dùng, [danh mục Apple](https://www.apple.com/apps/) và [bộ hình tham khảo iOS 26](https://github.com/kkkik/iOS26/tree/700c228ce630c3bca53edbdc3faa7d31fdfaf640). [18 PNG 384 × 384](../../assets/launcher) được lấy từ ảnh ứng dụng trên App Store ngày 17/12/2026 và đóng gói cục bộ. Bản mô phỏng hiển thị TV ở dạng đơn sắc. Nhãn hiệu và hình của từng ứng dụng thuộc chủ sở hữu tương ứng. Các liên kết dưới đây ghi nguồn để đối chiếu khi thay bộ icon. Quyền sử dụng lại cho phân phối chưa được xác minh.
 

@@ -79,7 +79,9 @@ AppBar flowBar(
   bool showHelp = true,
 }) => AppBar(
   centerTitle: true,
-  title: title == null ? null : Text(title, style: jp(16, weight: 650)),
+  title: title == null
+      ? null
+      : Text(title, style: jp(16, weight: 700, color: Colors.black)),
   toolbarHeight: flowToolbarHeight,
   scrolledUnderElevation: 0,
   leading: IconButton(
@@ -99,7 +101,7 @@ AppBar flowBar(
               '明細の見方',
               '「期間選択」で表示する日付を絞り込めます。「表示順」で新しい順と古い順を切り替えます。明細の「メモ」を押すと取引内容を確認できます。',
             ),
-        icon: const Art('help', 23),
+        icon: const Art('help', 24),
       ),
   ],
   bottom: const PreferredSize(

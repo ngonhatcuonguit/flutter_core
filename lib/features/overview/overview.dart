@@ -80,15 +80,15 @@ class _OverviewState extends State<Overview> {
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(
           color: Colors.white,
-          boxShadow: [BoxShadow(color: Color(0x15000000), blurRadius: 7)],
+          border: Border(top: BorderSide(color: Color(0xffc6c6c8), width: .5)),
         ),
         child: SafeArea(
           top: false,
           // A Home-button phone has no bottom inset for the raised centre tab.
-          minimum: const EdgeInsets.only(bottom: 14),
+          minimum: const EdgeInsets.only(bottom: 10, left: 12, right: 12),
           child: SizedBox(
             height:
-                50 +
+                54 +
                 (MediaQuery.textScalerOf(context).scale(10) - 10).clamp(0, 24),
             child: Row(
               children: [
@@ -96,7 +96,7 @@ class _OverviewState extends State<Overview> {
                   ('house', 'ホーム'),
                   ('all', 'すべて'),
                   ('training', '支払う'),
-                  ('svc_savings', '預金革命'),
+                  ('tab_savings', '預金革命'),
                   ('profile', 'アカウント'),
                 ].indexed)
                   Expanded(
@@ -117,14 +117,21 @@ class _OverviewState extends State<Overview> {
                                 maxHeight: 70,
                                 maxWidth: 70,
                                 child: Transform.translate(
-                                  offset: const Offset(0, -3),
+                                  offset: const Offset(0, -5),
                                   child: Container(
-                                    height: 61,
-                                    width: 61,
+                                    height: 60,
+                                    width: 60,
                                     padding: const EdgeInsets.all(6),
                                     decoration: const BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: Color(0xff545c76),
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          Color(0xff727d99),
+                                          Color(0xff545e78),
+                                        ],
+                                      ),
                                       boxShadow: [
                                         BoxShadow(
                                           color: Colors.black26,
@@ -138,15 +145,12 @@ class _OverviewState extends State<Overview> {
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Image.asset(
-                                            'assets/benefits/pay.png',
-                                            width: 24,
-                                            height: 24,
-                                          ),
+                                          const Art('pay', 24),
+                                          const SizedBox(height: 4),
                                           Text(
                                             item.$2,
                                             style: jp(
-                                              10,
+                                              9.5,
                                               color: Colors.white,
                                               weight: 600,
                                             ),
@@ -160,11 +164,11 @@ class _OverviewState extends State<Overview> {
                             : Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const SizedBox(height: 7),
+                                  const SizedBox(height: 10),
                                   Badge(
                                     isLabelVisible: i == 4 && !widget.loading,
                                     backgroundColor: const Color(0xffef525b),
-                                    smallSize: 7,
+                                    smallSize: 8,
                                     child: Art(
                                       item.$1,
                                       24,
@@ -178,9 +182,9 @@ class _OverviewState extends State<Overview> {
                                       child: Text(
                                         item.$2,
                                         style: jp(
-                                          10,
-                                          color: i == tab ? linkBlue : muted,
-                                          weight: 465,
+                                          9.5,
+                                          color: i == tab ? blue : muted,
+                                          weight: 700,
                                         ),
                                       ),
                                     ),
@@ -248,24 +252,28 @@ class _DashboardState extends State<_Dashboard> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 16, 0),
+                padding: const EdgeInsets.fromLTRB(24, 16, 18, 0),
                 child: Column(
                   children: [
                     Row(
                       children: [
-                        Image.asset(
-                          'assets/benefits/bank.png',
-                          width: 17,
-                          height: 17,
+                        const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: OverflowBox(
+                            maxHeight: 20,
+                            maxWidth: 20,
+                            child: Art('training', 20),
+                          ),
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: 8),
                         if (loading)
                           const Expanded(
                             child: Align(
                               alignment: Alignment.centerLeft,
                               child: Padding(
                                 padding: EdgeInsets.only(left: 16),
-                                child: Art('copy', 15, tint: muted),
+                                child: Art('copy', 17),
                               ),
                             ),
                           )
@@ -274,9 +282,17 @@ class _DashboardState extends State<_Dashboard> {
                             child: LayoutBuilder(
                               builder: (context, c) {
                                 final scaler = MediaQuery.textScalerOf(context);
-                                final branch = Text(
-                                  s.bankAndBranch,
-                                  style: jp(13, weight: 525),
+                                final branch = Text.rich(
+                                  TextSpan(
+                                    text: s.branch(s.owner)['name'],
+                                    style: jp(13, weight: 700),
+                                    children: [
+                                      TextSpan(
+                                        text: " (${s.owner['branchCode']})",
+                                        style: jp(13, weight: 400),
+                                      ),
+                                    ],
+                                  ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 );
@@ -306,11 +322,11 @@ class _DashboardState extends State<_Dashboard> {
                                         s.owner['accountNumber'],
                                         style: jp(
                                           15,
-                                          weight: 410,
-                                        ).copyWith(letterSpacing: .25),
+                                          weight: 500,
+                                        ).copyWith(letterSpacing: -.28),
                                       ),
                                       const SizedBox(width: 6),
-                                      const Art('copy', 15, tint: muted),
+                                      const Art('copy', 17),
                                     ],
                                   ),
                                 );
@@ -342,14 +358,18 @@ class _DashboardState extends State<_Dashboard> {
                           ),
                         IconButton(
                           key: const Key('toggle-balance'),
-                          padding: const EdgeInsets.all(3),
+                          padding: EdgeInsets.zero,
+                          style: IconButton.styleFrom(
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            visualDensity: VisualDensity.standard,
+                          ),
                           constraints: const BoxConstraints(
                             minWidth: 44,
-                            minHeight: 44,
+                            minHeight: 32,
                           ),
                           onPressed: () => setState(() => hidden = !hidden),
                           icon: CircleAvatar(
-                            radius: 17,
+                            radius: 16,
                             backgroundColor: panel,
                             child: hidden
                                 ? const Icon(
@@ -362,10 +382,15 @@ class _DashboardState extends State<_Dashboard> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 4),
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: Text('円普通預金', style: jp(12, weight: 500)),
+                      child: Text(
+                        '円普通預金',
+                        style: jp(11, weight: 700, color: muted),
+                      ),
                     ),
+                    const SizedBox(height: 2),
                     Row(
                       children: [
                         Expanded(
@@ -390,16 +415,23 @@ class _DashboardState extends State<_Dashboard> {
                           style: TextButton.styleFrom(
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             minimumSize: const Size(60, 37),
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            padding: const EdgeInsets.only(left: 6, right: 2),
                           ),
                           onPressed: () => showService(
                             context,
                             BalancesPage(hidden: hidden),
                           ),
                           key: const Key('balances'),
-                          child: Text(
-                            '各種残高 〉',
-                            style: jp(13.5, color: linkBlue, weight: 550),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '各種残高',
+                                style: jp(13, color: blue, weight: 700),
+                              ),
+                              const SizedBox(width: 2),
+                              const Art('next', 15, tint: blue),
+                            ],
                           ),
                         ),
                       ],
@@ -409,12 +441,12 @@ class _DashboardState extends State<_Dashboard> {
               ),
               SizedBox(
                 height: (MediaQuery.sizeOf(context).height * .1 - 36).clamp(
-                  42.0,
-                  46.0,
+                  44.5,
+                  48.5,
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: MediaQuery.disableAnimationsOf(context)
                     ? grid
                     : AnimatedSize(
@@ -425,16 +457,13 @@ class _DashboardState extends State<_Dashboard> {
                       ),
               ),
               SizedBox(
-                height: 48,
+                height: 44,
                 child: IconButton(
                   key: const Key('toggle-services'),
                   onPressed: () => setState(() => expanded = !expanded),
-                  icon: Icon(
-                    expanded
-                        ? CupertinoIcons.chevron_up
-                        : CupertinoIcons.chevron_down,
-                    color: blue,
-                    size: 16,
+                  icon: RotatedBox(
+                    quarterTurns: expanded ? 0 : 2,
+                    child: const Art('up', 16),
                   ),
                 ),
               ),
@@ -449,17 +478,25 @@ class _DashboardState extends State<_Dashboard> {
                           border: true,
                           Row(
                             children: [
-                              const SizedBox(width: 13),
-                              Image.asset(
-                                'assets/benefits/atm.png',
+                              const SizedBox(width: 20),
+                              const SizedBox(
                                 width: 28,
                                 height: 33,
+                                child: OverflowBox(
+                                  minWidth: 33,
+                                  maxWidth: 33,
+                                  child: Art('store_atm', 33),
+                                ),
                               ),
-                              const SizedBox(width: 10),
+                              const SizedBox(width: 7),
                               Expanded(
                                 child: Text(
                                   s.home['banner'],
-                                  style: jp(12.5, weight: 570),
+                                  style: jp(
+                                    12,
+                                    weight: 700,
+                                    color: Colors.black,
+                                  ),
                                 ),
                               ),
                               IconButton(
@@ -468,7 +505,7 @@ class _DashboardState extends State<_Dashboard> {
                               ),
                             ],
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: 3),
+                          padding: const EdgeInsets.symmetric(vertical: 1),
                         ),
                       SectionLink(
                         '預金革命',
@@ -560,10 +597,7 @@ class _DashboardState extends State<_Dashboard> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.end,
                                         children: [
-                                          Image.asset(
-                                            'assets/benefits/points.png',
-                                            width: 16,
-                                          ),
+                                          const Art('points', 16),
                                           const SizedBox(width: 5),
                                           Flexible(
                                             child: Text(
@@ -654,15 +688,11 @@ class _DashboardState extends State<_Dashboard> {
                       elevation: 6,
                       shadowColor: Colors.black38,
                       minimumSize: const Size(152, 31),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     iconAlignment: IconAlignment.end,
-                    icon: const Icon(
-                      Icons.keyboard_double_arrow_down,
-                      size: 17,
-                      color: Colors.white70,
-                    ),
+                    icon: const Art('down_double', 15, tint: Colors.white70),
                     label: Text(
                       'キャンペーン情報',
                       style: jp(13, color: Colors.white, weight: 600),
@@ -770,7 +800,7 @@ class _Grid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final h = grouped ? 103.0 : 74.0;
+    final h = grouped ? 101.5 : 73.8;
     return LayoutBuilder(
       builder: (context, c) {
         // Measure at the label's size for nonlinear system text scaling.
@@ -782,7 +812,7 @@ class _Grid extends StatelessWidget {
             : 2;
         return Wrap(
           children: [
-            for (final i in items)
+            for (final (index, i) in items.indexed)
               SizedBox(
                 width: c.maxWidth / columns,
                 child: Semantics(
@@ -791,15 +821,21 @@ class _Grid extends StatelessWidget {
                     onTap: () => open(context, i),
                     key: Key('${grouped ? "all" : "home"}-$i'),
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: h),
+                      constraints: BoxConstraints(
+                        minHeight:
+                            grouped &&
+                                index >= (items.length - 1) ~/ columns * columns
+                            ? (items.length > columns ? 97.5 : 98)
+                            : h,
+                      ),
                       child: Column(
                         children: [
                           Stack(
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                width: grouped ? 58 : 35,
-                                height: grouped ? 58 : 35,
+                                width: grouped ? 56 : 35,
+                                height: grouped ? 56 : 35,
                                 decoration: BoxDecoration(
                                   color: grouped ? panel : Colors.white,
                                   shape: BoxShape.circle,
@@ -809,13 +845,24 @@ class _Grid extends StatelessWidget {
                               ),
                               if (grouped && _hasLink(i))
                                 const Positioned(
-                                  right: 0,
-                                  bottom: 0,
-                                  child: Art('external', 12),
+                                  right: -1,
+                                  bottom: -1,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.only(
+                                        topLeft: Radius.circular(7),
+                                      ),
+                                    ),
+                                    child: Padding(
+                                      padding: EdgeInsets.all(1.5),
+                                      child: Art('external', 12),
+                                    ),
+                                  ),
                                 ),
                             ],
                           ),
-                          SizedBox(height: grouped ? 7 : 3),
+                          SizedBox(height: grouped ? 5 : 0),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 1),
                             child: Text.rich(
@@ -833,11 +880,16 @@ class _Grid extends StatelessWidget {
                                 ],
                               ),
                               textAlign: TextAlign.center,
-                              style: jp(
-                                c.maxWidth < 320 ? 10 : 11.2,
-                                color: const Color(0xff606060),
-                                weight: 570,
-                              ).copyWith(height: 1.55),
+                              style:
+                                  jp(
+                                    c.maxWidth < 310 ? 9.5 : 10.25,
+                                    color: muted,
+                                    weight: 700,
+                                  ).copyWith(
+                                    height: 1.78,
+                                    leadingDistribution:
+                                        TextLeadingDistribution.even,
+                                  ),
                             ),
                           ),
                           const SizedBox(height: 5),
@@ -866,7 +918,7 @@ Widget _title(String name, {bool bell = false}) => ConstrainedBox(
           child: Text(
             name,
             textAlign: TextAlign.center,
-            style: jp(16.6, weight: 650),
+            style: jp(16, weight: 700, color: Colors.black),
           ),
         ),
         if (bell)
@@ -912,13 +964,13 @@ class _Catalog extends StatelessWidget {
               Container(
                 color: panel,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 17,
-                  vertical: 12,
+                  horizontal: 16,
+                  vertical: 11.5,
                 ),
-                child: Text(group.key, style: jp(12, weight: 650)),
+                child: Text(group.key, style: jp(11.25, weight: 700)),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(8, 37, 8, 2),
+                padding: const EdgeInsets.fromLTRB(8, 35.5, 8, 0),
                 child: _Grid(items: group.value, grouped: true),
               ),
             ],
@@ -945,12 +997,12 @@ Widget _card(
   child: child,
 );
 Widget _pair(String name, String value) => Padding(
-  padding: const EdgeInsets.symmetric(vertical: 4),
+  padding: const EdgeInsets.symmetric(vertical: 3),
   child: Row(
     children: [
       Expanded(
         flex: 2,
-        child: Text(name, style: jp(12, color: ink)),
+        child: Text(name, style: jp(11, color: ink)),
       ),
       const SizedBox(width: 8),
       Expanded(
@@ -958,7 +1010,7 @@ Widget _pair(String name, String value) => Padding(
         child: Text(
           value,
           textAlign: TextAlign.right,
-          style: jp(15.5, weight: 620).copyWith(letterSpacing: .18),
+          style: jp(15.5, weight: 700).copyWith(letterSpacing: .3),
         ),
       ),
     ],
@@ -1025,7 +1077,7 @@ class _Account extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 "${owner['displayName']} 様",
-                                style: jp(16, weight: 700),
+                                style: jp(15, weight: 700, color: Colors.black),
                               ),
                             ),
                             ConstrainedBox(
@@ -1039,7 +1091,7 @@ class _Account extends StatelessWidget {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xffe1f0fe),
+                                  color: const Color(0xffe5f1ff),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
@@ -1050,11 +1102,11 @@ class _Account extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 9),
+                        const SizedBox(height: 11),
                         _pair('銀行コード', data.bank(owner['bankId'])['code']),
                         _pair('支店名 (店番号)', data.bankAndBranch),
                         _pair('口座番号', owner['accountNumber']),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 12),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1077,14 +1129,14 @@ class _Account extends StatelessWidget {
                                       children: [
                                         DecoratedBox(
                                           decoration: BoxDecoration(
-                                            color: const Color(0xfff4ab10),
+                                            color: const Color(0xffffb900),
                                             borderRadius: BorderRadius.circular(
                                               16,
                                             ),
                                           ),
                                           child: Padding(
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
+                                              horizontal: 8,
                                               vertical: 1,
                                             ),
                                             child: FittedBox(
@@ -1092,8 +1144,8 @@ class _Account extends StatelessWidget {
                                               child: Text(
                                                 item.$3,
                                                 style: jp(
-                                                  9,
-                                                  weight: 600,
+                                                  8.2,
+                                                  weight: 700,
                                                   color: Colors.white,
                                                 ),
                                                 textAlign: TextAlign.center,
@@ -1101,13 +1153,26 @@ class _Account extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(height: 5),
+                                        SizedBox(
+                                          height: 6,
+                                          child: OverflowBox(
+                                            maxHeight: 20,
+                                            child: Transform.translate(
+                                              offset: Offset(0, -3),
+                                              child: Icon(
+                                                Icons.arrow_drop_down,
+                                                color: Color(0xffffb900),
+                                                size: 23,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                         Container(
                                           padding: const EdgeInsets.fromLTRB(
                                             9,
-                                            8,
-                                            6,
-                                            8,
+                                            7,
+                                            5,
+                                            7,
                                           ),
                                           decoration: BoxDecoration(
                                             color: panel,
@@ -1117,13 +1182,10 @@ class _Account extends StatelessWidget {
                                           ),
                                           child: Row(
                                             children: [
-                                              if (item.$1 == 'promo')
-                                                Image.asset(
-                                                  'assets/benefits/points.png',
-                                                  width: 24,
-                                                )
-                                              else
-                                                Art(item.$1, 25),
+                                              Art(
+                                                item.$1,
+                                                item.$1 == 'promo' ? 24 : 32,
+                                              ),
                                               const SizedBox(width: 6),
                                               Expanded(
                                                 child: Column(
@@ -1132,14 +1194,14 @@ class _Account extends StatelessWidget {
                                                   children: [
                                                     Text(
                                                       item.$2,
-                                                      style: jp(11.5),
+                                                      style: jp(11),
                                                     ),
                                                     Text(
                                                       '連携する',
                                                       style: jp(
-                                                        11.5,
+                                                        10.5,
                                                         color: blue,
-                                                        weight: 575,
+                                                        weight: 700,
                                                       ),
                                                     ),
                                                   ],
@@ -1160,14 +1222,14 @@ class _Account extends StatelessWidget {
                               ),
                           ],
                         ),
-                        const Divider(height: 34, color: line),
+                        const Divider(height: 38, thickness: .5, color: line),
                         Row(
                           children: [
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('前回ログイン日時', style: jp(12, color: muted)),
+                                  Text('前回ログイン日時', style: jp(11, color: muted)),
                                   Text(
                                     japanTime(owner['lastLogin']),
                                     style: jp(14, weight: 630),
@@ -1184,7 +1246,9 @@ class _Account extends StatelessWidget {
                                 onPressed: () => Navigator.pop(context),
                                 style: FilledButton.styleFrom(
                                   backgroundColor: blue,
-                                  minimumSize: const Size(80, 34),
+                                  minimumSize: const Size(80, 32),
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 12,
                                   ),
@@ -1194,7 +1258,11 @@ class _Account extends StatelessWidget {
                                 ),
                                 child: Text(
                                   'ログアウト',
-                                  style: jp(12, color: Colors.white),
+                                  style: jp(
+                                    11,
+                                    weight: 700,
+                                    color: Colors.white,
+                                  ),
                                 ),
                               ),
                             ),
@@ -1216,19 +1284,20 @@ class _Account extends StatelessWidget {
                 }.entries)
                   Container(
                     margin: const EdgeInsets.only(bottom: 15),
-                    padding: const EdgeInsets.fromLTRB(17, 21, 17, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
                     color: Colors.white,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(group.key, style: jp(13, weight: 700)),
+                        Text(group.key, style: jp(12.5, weight: 700)),
                         const SizedBox(height: 8),
                         for (final item in group.value) ...[
                           ListTile(
                             contentPadding: EdgeInsets.zero,
-                            minLeadingWidth: 22,
-                            minTileHeight: item.$2 == 'プライバシー設定' ? 72 : 58,
-                            leading: Art(item.$1, 23),
+                            minLeadingWidth: 24,
+                            horizontalTitleGap: 12,
+                            minTileHeight: item.$2 == 'プライバシー設定' ? 72 : 56,
+                            leading: Art(item.$1, 24),
                             title: item.$2 == 'バージョン'
                                 ? Wrap(
                                     alignment: WrapAlignment.spaceBetween,
@@ -1270,7 +1339,12 @@ class _Account extends StatelessWidget {
                                     size: 15,
                                   ),
                           ),
-                          const Divider(height: 1, color: line),
+                          if (item != group.value.last)
+                            const Divider(
+                              height: 1,
+                              thickness: .5,
+                              color: line,
+                            ),
                         ],
                       ],
                     ),

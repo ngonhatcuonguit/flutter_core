@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-<path d="M14 28H4V5Q4 3 6 3H22Q24 3 24 5V14M9 22H14" fill="none" stroke="#103354" stroke-width="1.66" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="7" y="7" width="6" height="4" rx="0.6" fill="#308aff"/>
-<rect x="15" y="7" width="6" height="4" rx="0.6" fill="#308aff"/>
-<rect x="7" y="13" width="6" height="4" rx="0.6" fill="#308aff"/>
-<rect x="15" y="13" width="6" height="4" rx="0.6" fill="#308aff"/>
-<path d="M23 30V18M18 23L23 18 28 23" fill="none" stroke="#308aff" stroke-width="1.66" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="scale(.5)">
+<path d="M46.6 29V10.5Q46.6 7 43 7H13Q9.5 7 9.5 10.5V48.7Q9.5 52 13 52H28M21 52V39H32" fill="none" stroke="#002970" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 13.5H27V21H16ZM29 13.5H40V21H29ZM16 24H27V31.5H16ZM29 24H40V31.5H29Z" fill="#3895ff" fill-rule="evenodd"/>
+<path d="M46.8 56.5V38.2L37.6 47.3M46.8 38.2L56 47.3" fill="none" stroke="#3895ff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
 </svg>

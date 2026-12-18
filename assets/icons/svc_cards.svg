@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-<defs>
-<linearGradient id="page" x1="0%" y1="0%" x2="80%" y2="100%">
-<stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#ffd8dd"/>
-</linearGradient>
-</defs>
-<path d="M12 5H29V23L23 28H12Z" fill="#b31938" stroke="#b31938" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M12 5H29V17L24 23H12Z" fill="url(#page)" stroke="#d72442" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 23V17H29M2 8H9M4 14H9M2 20H9M17 9L20 13 23 9M20 13V19M17.5 13.5H22.5M17.5 16H22.5" fill="none" stroke="#d72442" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="scale(.5)">
+<path d="M5 38H18L17 41H4ZM8 26H22L21 29H7ZM11 14H24L23 17H10ZM32 12H61V45H24L25 41H54L57 37V19L54 15H31ZM24 45H58V49H54V53H19L22 41H23Z" fill="#ff0033" fill-rule="evenodd"/>
+<g transform="translate(40 28) scale(0.72)">
+<path d="M-9-12H-4.6L0-3.5 4.7-12H9L2.6-1H6V1.3H1.9V3.6H6V6H1.9V12H-1.9V6H-6V3.6H-1.9V1.3H-6V-1H-2.6Z" fill="#ff0033" fill-rule="evenodd"/>
+</g>
+</g>
 </svg>

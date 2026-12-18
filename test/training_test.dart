@@ -8,10 +8,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:jp_bank_training/core/art.dart' show Art;
 import 'package:jp_bank_training/core/ui.dart' show Dots, Money;
 import 'package:jp_bank_training/data/scenario.dart';
 import 'package:jp_bank_training/features/editor/inputs.dart';
 import 'package:jp_bank_training/features/launcher/artwork.dart';
+import 'package:jp_bank_training/features/overview/overview.dart' show services;
+import 'package:jp_bank_training/features/transfer/bank_mark.dart';
 import 'package:jp_bank_training/main.dart';
 import 'package:vector_graphics/vector_graphics.dart' show vg, AssetBytesLoader;
 
@@ -267,7 +270,10 @@ void main() {
       final comparison = size.height == 667 || size.height == 932;
       final safe = safeInsets(size);
       final tiles = find.byType(TileArt);
-      expect(tiles, findsNWidgets(26));
+      final apps = safe.bottom == 0 ? compactApps : homeApps;
+      expect(tiles, findsNWidgets(apps.length + dockApps.length));
+      expect(tester.widget<TileArt>(tiles.first).app, apps.first);
+      expect(tester.widget<TileArt>(tiles.at(18)).app, LauncherApp.exercise);
       expect(tester.getTopLeft(tiles.first).dy, greaterThanOrEqualTo(safe.top));
       expect(
         tester.getCenter(tiles.last).dy + 22,
@@ -276,8 +282,17 @@ void main() {
       );
       final search = tester.getRect(byKey('open-search'));
       expect(search.height, greaterThanOrEqualTo(44));
-      expect(search.top, greaterThan(tester.getBottomLeft(tiles.at(21)).dy));
-      expect(search.bottom, lessThan(tester.getTopLeft(tiles.at(22)).dy));
+      for (var i = 0; i < apps.length + dockApps.length; i++) {
+        expect(
+          search.overlaps(tester.getRect(tiles.at(i))),
+          isFalse,
+          reason: 'Search overlaps tile $i at $size',
+        );
+      }
+      expect(
+        search.bottom,
+        lessThan(tester.getTopLeft(tiles.at(apps.length)).dy),
+      );
       expect(byKey('demo-badge'), findsNothing);
       if (capture) await preview(tester, '01-launcher');
       if (comparison) {
@@ -404,7 +419,11 @@ void main() {
       await skip(tester);
       expect(
         tester.getTopLeft(find.text('0000101')).dy,
-        greaterThan(tester.getTopLeft(find.text(sample.bankAndBranch)).dy),
+        greaterThan(
+          tester
+              .getTopLeft(find.text(sample.bankAndBranch, findRichText: true))
+              .dy,
+        ),
       );
       expect(
         tester.getTopLeft(byKey('home-2')).dy,
@@ -556,8 +575,10 @@ void main() {
     'launcher icons are unique local vectors or high-resolution PNGs',
     () async {
       expect(homeApps[18], LauncherApp.exercise);
+      expect(BankMark.named.keys, unorderedEquals(referenceBanks));
       expect({
         ...homeApps,
+        ...compactApps,
         ...dockApps,
         ...suggestedApps,
       }, LauncherApp.values.toSet());
@@ -579,6 +600,54 @@ void main() {
       }
     },
   );
+
+  for (final (size, dpr) in [
+    (const Size(375, 667), 2.0),
+    (const Size(430, 932), 3.0),
+  ]) {
+    testWidgets('bank icon and service menu stay vector at ${dpr}x', (
+      tester,
+    ) async {
+      await mount(tester, TestStore(), size, dpr: dpr);
+      final appArt = find.descendant(
+        of: byKey('launch-icon'),
+        matching: find.byType(Art),
+      );
+      expect(tester.widget<Art>(appArt).name, 'app_training');
+      if (dpr == 2) {
+        final rect = tester.getRect(appArt);
+        expect(rect.width * dpr, closeTo(120, 1));
+        expect(rect.top * dpr, closeTo(747, 2));
+        expect(rect.left * dpr, closeTo(402, 2));
+      }
+      await launch(tester);
+      await skip(tester);
+      for (var i = 0; i < 14; i++) {
+        final icon = find
+            .descendant(of: byKey('home-$i'), matching: find.byType(Art))
+            .first;
+        expect(tester.widget<Art>(icon).name, services[i].$1);
+        expect(tester.getSize(icon), const Size.square(32));
+      }
+      await press(tester, byKey('tab-1'));
+      final checked = <int>{};
+      for (var step = 0; step < 9; step++) {
+        for (var i = 0; i < services.length; i++) {
+          final icon = find.descendant(
+            of: byKey('all-$i'),
+            matching: find.byType(Art),
+          );
+          if (icon.evaluate().isEmpty) continue;
+          expect(tester.widget<Art>(icon.first).name, services[i].$1);
+          checked.add(i);
+        }
+        if (checked.length == services.length) break;
+        await tester.drag(byKey('catalog-scroll'), const Offset(0, -350));
+        await tester.pumpAndSettle();
+      }
+      expect(checked, hasLength(services.length));
+    });
+  }
 
   testWidgets('search only the demo and enter with a practice gesture', (
     tester,
@@ -1292,7 +1361,11 @@ void main() {
         );
         expect(
           info.size,
-          Size.square(name.startsWith('app_') || name == 'training' ? 64 : 32),
+          name.startsWith('wordmark_')
+              ? const Size(80, 44)
+              : Size.square(
+                  name.startsWith('app_') || name == 'training' ? 64 : 32,
+                ),
           reason: name,
         );
         info.picture.dispose();
@@ -1502,10 +1575,17 @@ void main() {
       await tester.pumpAndSettle();
       await preview(tester, 'ref/26-banks-scroll');
       await press(tester, find.text(referenceBanks[6]));
+      final bankName = find.text(referenceBanks[6]);
+      expect(
+        tester.getSize(bankName).height,
+        lessThan(26),
+        reason: 'The bank name should fit a single line at 375pt.',
+      );
       await preview(tester, 'ref/27-branches');
       await tester.tap(byKey('directory'));
       tester.view.viewInsets = const FakeViewPadding(bottom: 302);
       await tester.pumpAndSettle();
+      expect(tester.getSize(bankName).height, lessThan(26));
       await preview(tester, 'ref/28-branches-keyboard', aboveKeyboard: true);
       expect(byKey('directory').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);

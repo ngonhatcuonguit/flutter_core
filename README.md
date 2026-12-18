@@ -1,6 +1,6 @@
 # 振込デモ · Hướng dẫn chuyển khoản bằng tiếng Nhật
 
-Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7.0+8** chạy một kịch bản huấn luyện trên máy. Dữ liệu tài khoản và giao dịch đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
+Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7.1+10** chạy một kịch bản huấn luyện trên máy. Dữ liệu tài khoản và giao dịch đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
 
 [38 ảnh giao diện Flutter](docs/jp-bank-demo/previews/README.md) · [Đặc tả và kế hoạch](docs/jp-bank-demo/README.md) · [Đối chiếu video cục bộ](docs/jp-bank-demo/doi-chieu.html) · [Phân phối cho nhân viên](docs/jp-bank-demo/05-phan-phoi.md)
 
@@ -12,7 +12,10 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7
 4. Từ **ホーム** mở **振り込み** → **新しい振込先** → **さくらデモ銀行** (ô giữa). Gõ `012`, chọn **あおば支店 (012)**, giữ loại **普通**, nhập `0000123`. Chọn **受取人名確認**, bấm **次へ** qua hai bước kiểm tra người nhận.
 5. Nhập `100`, đóng bàn phím bằng **完了** nếu hiện, bấm **確認へ進む**. Ứng dụng hiện thông báo hạn chế giao dịch như cuối video. Bấm **閉じる** để xem lại lịch sử, số dư và sao kê không đổi.
 
-## Điểm mới trong bản 0.7.0
+## Điểm mới trong bản 0.7.1
+
+- Biểu tượng cài trên iPhone và Android được dựng từ [cùng tệp SVG với Home mô phỏng](assets/icons/app_training.svg). Đã chỉnh nét vẽ, màu sắc, chữ tiếng Nhật và khoảng cách của thanh tab, danh mục, tài khoản, tiền gửi và chuyển khoản.
+- Trên máy nhỏ có nút Home, bố cục theo trang tiện ích trong video. Chạm hai chấm phía trên dock hoặc vuốt xuống để tìm kiếm. Trên máy có vùng an toàn phía dưới, dùng nút **検索**.
 
 - Chạm **各種残高** để chuyển giữa hai tab đầu tư và khoản vay. Mở **預金革命** để xem các bậc lãi suất, tính thử số tiền lãi, xem ưu đãi và lịch nhận lãi.
 - Cuộn Home để xem lượt miễn phí, các giao dịch gần đây, thẻ ưu đãi và tin tức. **キャンペーン情報** cuộn đến các thẻ. Chạm **もっと見る** ở mục thông báo để chọn năm và đọc từng tin.
@@ -22,14 +25,14 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7
 
 ## Điểm mới trong bản 0.6.0
 
-- Màn hình Home có một trang, nhãn **検索** trên dock, 15 icon theo ảnh tham chiếu, lịch và đồng hồ theo giờ máy. [Xem Home ở kích thước 14 Pro Max](docs/jp-bank-demo/previews/iphone/932-launcher.png).
+- Home của màn hình cao có một trang, nhãn **検索** trên dock, 15 icon theo ảnh tham chiếu, lịch và đồng hồ theo giờ máy. [Xem Home ở kích thước 14 Pro Max](docs/jp-bank-demo/previews/iphone/932-launcher.png).
 - Chạm nhãn hoặc vuốt xuống để xem bốn gợi ý. Chọn **さらに表示** để mở rộng. Khi nhập, kết quả chỉ gồm ứng dụng luyện tập nếu tên hoặc bí danh khớp. Chạm nền hay vuốt lên để đóng.
 - [Xem phần trên bàn phím](docs/jp-bank-demo/previews/iphone/932-search-ime.png) và [nguồn hình cùng các mốc kiểm thử](docs/jp-bank-demo/07-home-search.md). Bàn phím thật do thiết bị hiển thị.
 
 ## Giao diện và tài nguyên
 
-- [93 biểu tượng SVG](assets/icons) dùng cho lưới ứng dụng, dock, tiện ích, ngân hàng mẫu và các nút nghiệp vụ. Máy thứ hai nhận sẵn [bản vector đã biên dịch](assets/compiled_icons) qua Git. Chỉ cần chạy [quy trình cập nhật icon](docs/jp-bank-demo/04-thiet-ke.md#bộ-hình-trong-bản-060) khi sửa SVG.
-- Home, dock và bảng gợi ý dùng 12 SVG và [18 PNG 384 × 384](assets/launcher). Giữ cả thư mục này khi đồng bộ sang máy build.
+- [110 biểu tượng SVG](assets/icons) dùng cho lưới ứng dụng, dock, tiện ích, ngân hàng mẫu và các nút nghiệp vụ. Máy thứ hai nhận sẵn [bản vector đã biên dịch](assets/compiled_icons) qua Git. Chỉ cần chạy [quy trình cập nhật icon](docs/jp-bank-demo/04-thiet-ke.md#bộ-hình-trong-bản-060) khi sửa SVG.
+- Cả hai bố cục Home, dock và bảng gợi ý dùng chung bộ 27 SVG và [18 PNG 384 × 384](assets/launcher). Giữ cả thư mục này khi đồng bộ sang máy build.
 - Căn lại lề thẻ, thanh trên, kích thước chữ, số tiền và khoảng cách từng hàng theo video. Lưới dịch vụ tự chuyển sang ba cột khi chữ lớn trên màn hẹp. Ảnh đối chiếu đã bật đổ bóng thật trong Flutter.
 - Mở từ vị trí biểu tượng được chạm. Hiệu ứng nhấn tự hủy khi cuộn. Khung chờ, nhịp năm chấm và bảng lỗi có thời lượng riêng, tuân theo chế độ Giảm chuyển động.
 
@@ -42,7 +45,7 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7
 
 ## Lưu ý khi sử dụng
 
-- **Home và tìm kiếm.** Vuốt xuống từ giữa màn hình hoặc bấm 検索. Kết quả thay đổi khi nhập, hỗ trợ hiragana, katakana và chữ số toàn chiều rộng. Ô tìm kiếm chỉ lọc ứng dụng luyện tập. Chạm biểu tượng sẽ mở trang từ vị trí đã chạm. [Thao tác tham khảo trên iOS 27](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27).
+- **Home và tìm kiếm.** Vuốt xuống từ giữa màn hình hoặc chạm 検索 hay cụm hai chấm trên máy nhỏ. Kết quả thay đổi khi nhập, hỗ trợ hiragana, katakana và chữ số toàn chiều rộng. Ô tìm kiếm chỉ lọc ứng dụng luyện tập. Chạm biểu tượng sẽ mở trang từ vị trí đã chạm. [Thao tác tham khảo trên iOS 27](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27).
 - **Trên điện thoại.** Thanh trạng thái và bàn phím do hệ điều hành hiển thị. Trên iPhone, dùng bộ gõ Nhật đã chọn trên máy. Không vẽ thêm đồng hồ, trạng thái sóng, bàn phím hoặc nút AssistiveTouch. iOS chọn font hệ thống qua Cupertino. Bố cục tính theo vùng an toàn và cỡ chữ mà thiết bị cung cấp. [Cách đổi bàn phím](https://support.apple.com/ja-jp/guide/iphone/iph73b71eb/27/ios/27) và [cài đặt hiển thị](https://support.apple.com/ja-jp/guide/iphone/iphd6804774e/27/ios/27).
 - **Ngân hàng.** Thay đổi bố cục số dư, tiện ích, sao kê và chọn chi nhánh. Bảng hạn chế trượt từ đáy và phần tối dừng dưới thanh điều hướng. **アカウント → プライバシー設定** ẩn nét vẽ khi mở lại bài tập trong cùng phiên. Không lưu đường vẽ ở bất kỳ chế độ nào.
 - **Nâng cấp.** Giữ dữ liệu đã lưu của bản cũ. Kỳ sao kê mặc định mới là 14/09–14/12/2026, số dư 371円, phí 145円 và bài tập 100円. Nếu cần dùng đúng bộ mẫu mới, chọn **初期データに戻す** rồi xác nhận. Thao tác này thay toàn bộ dữ liệu đang lưu trên máy.

@@ -2,13 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'localization.dart';
 
-const blue = Color(0xff308afe);
-const linkBlue = Color(0xff2179bc);
-const ink = Color(0xff202020);
-const muted = Color(0xff707070);
-const navy = Color(0xff103354);
-const panel = Color(0xfff5f5f5);
-const line = Color(0xffe7e7e7);
+const blue = Color(0xff3895ff);
+const linkBlue = Color(0xff3895ff);
+const ink = Color(0xff242323);
+const muted = Color(0xff606060);
+const navy = Color(0xff002970);
+const panel = Color(0xfff7f7f7);
+const line = Color(0xffbababc);
 
 // UIKit selects the system typeface and Japanese glyphs on the actual iPhone.
 bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
@@ -28,11 +28,16 @@ Duration motion(BuildContext context, int ms) =>
 
 TextStyle jp(double size, {Color color = ink, int weight = 400}) => TextStyle(
   fontFamily: _ios && size >= 20 ? 'CupertinoSystemDisplay' : uiFamily,
+  fontFamilyFallback: _ios ? const ['Hiragino Sans'] : null,
   color: color,
   fontSize: size,
   height: 1.38,
   fontWeight: _ios
-      ? FontWeight.values[(weight / 100).round().clamp(1, 9) - 1]
+      ? weight >= 700
+            ? FontWeight.w800
+            : weight >= 560
+            ? FontWeight.w700
+            : FontWeight.values[(weight / 100).round().clamp(1, 9) - 1]
       : null,
   fontVariations: _ios ? null : [FontVariation('wght', weight.toDouble())],
 );
@@ -63,7 +68,7 @@ class ActionButton extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton(
     onPressed: action,
     style: FilledButton.styleFrom(
-      textStyle: jp(14.2, weight: 525),
+      textStyle: jp(14, weight: 700),
       foregroundColor: outline ? linkBlue : Colors.white,
       backgroundColor: outline ? Colors.white : blue,
       disabledBackgroundColor: const Color(0xffeaeaea),
@@ -149,7 +154,7 @@ class Money extends StatelessWidget {
     alignment: Alignment.centerLeft,
     child: Text.rich(
       TextSpan(
-        style: jp(size, color: color, weight: 680).copyWith(
+        style: jp(size, color: color, weight: 750).copyWith(
           height: 1.15,
           letterSpacing: -.28,
           fontFeatures: const [FontFeature.tabularFigures()],
@@ -159,7 +164,11 @@ class Money extends StatelessWidget {
           TextSpan(text: ' ', style: jp(6)),
           TextSpan(
             text: '円',
-            style: jp(size * .52, color: color, weight: 600),
+            style: jp(
+              size >= 25 ? size * .5 : size * .55,
+              color: color,
+              weight: 700,
+            ),
           ),
         ],
       ),

@@ -288,6 +288,7 @@ class _Offers extends StatelessWidget {
                                     title == homeOffers['pointOffer'])
                             ? Image.asset(
                                 'assets/benefits/$id.png',
+                                filterQuality: FilterQuality.high,
                                 fit: BoxFit.cover,
                               )
                             : _CustomOffer(id, title, details),

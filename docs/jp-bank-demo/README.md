@@ -1,19 +1,20 @@
 # Mô phỏng chuyển khoản tại Nhật cho đội sale
 
-**Bản thử 0.7.0+8 · 18/12/2026 · Flutter cho Android và iPhone**
+**Bản thử 0.7.1+10 · 18/12/2026 · Flutter cho Android và iPhone**
 
 Nhân viên chọn một bộ dữ liệu mẫu trên điện thoại, tìm biểu tượng ứng dụng, hướng dẫn khách xem tài khoản, tra cứu giao dịch và nhập lệnh chuyển khoản. Khi hệ thống mô phỏng báo hạn chế giao dịch, nhân viên giải thích kết quả rồi có thể diễn tập lại. Toàn bộ buổi hướng dẫn thực hiện được khi bật chế độ máy bay sau khi thiết bị đã cài và kích hoạt bản phát hành.
 
 **Đã có bản thử trên nhánh `feature/jp-bank-demo`** từ `core_branch@a4fe3d7`. Xem [hướng dẫn chạy, chỉnh cấu hình và ký trên hai máy Mac](../../README.md), [38 ảnh giao diện](previews/README.md) và [trang so sánh trực tiếp với video](doi-chieu.html). Nhấn giữ icon ngân hàng trên Home mô phỏng hoặc tab **アカウント** để chỉnh dữ liệu.
 
-## Kiểm tra bản 0.7.0+8
+## Kiểm tra bản 0.7.1+10
 
-- Flutter 3.41.6 trên máy Mac ký iOS đã chạy phân tích tĩnh và 52 bài kiểm thử. Mã nguồn dùng thư mục dựng sạch để tránh các tệp cũ của dự án gốc. Không đổi Team trong mã nguồn.
+- Flutter 3.41.6 trên máy Mac ký iOS đã chạy phân tích tĩnh và 54 bài kiểm thử. Đã kiểm tra 110 tệp SVG và 110 tệp vector tương ứng trong IPA. Kiểm thử ở mật độ 2× và 3× kiểm tra biểu tượng bài tập, 14 ô Home và 23 dịch vụ khi cuộn danh mục. Tên dài của ngân hàng được kiểm tra ở chiều rộng 375 điểm cả khi mở bàn phím. Mã nguồn dùng thư mục dựng sạch để tránh các tệp cũ của dự án gốc. Không đổi Team trong mã nguồn.
 - Đã xuất IPA ký Development, kiểm tra chữ ký và quyền cài theo profile, cập nhật và mở **振込デモ** trên iPhone 14 Pro Max. Trên thiết bị thật mới xác nhận cài đặt, phiên bản và tiến trình sau khi mở.
-- Đã chạy kiểm thử ghi và đọc dữ liệu cục bộ cùng luồng điều hướng trên iPhone 14 Pro Max mô phỏng, iOS 26. Đã đối chiếu bố cục 375 × 667 với bộ ảnh mới. Có khác biệt ở dữ liệu đào tạo, chữ, thanh trạng thái, bàn phím và khung hình chuyển cảnh. Một số đoạn ghi hình bị đen. Chưa thể xác nhận độ trùng khớp tuyệt đối hoặc toàn bộ thao tác trên máy thật.
+- Đã chụp 28 trạng thái ứng dụng và màn hình chính iOS trên hai máy mô phỏng iOS 26, gồm iPhone SE 375 × 667 ở 2× và iPhone 14 Pro Max 430 × 932 ở 3×. Đối chiếu với video và 27 ảnh màn hình. Với ảnh 750 × 1334, hàng biểu tượng dịch vụ đầu tại y = 349–402 px và dòng nhãn tại y = 420–438 px ở cả mẫu và bản dựng. Đây là mốc đo bố cục của một vùng.
+- Dữ liệu đào tạo, hướng dẫn bảo vệ mẫu đăng nhập, phông chữ, bàn phím, nền hệ thống, khoảng cuộn và thời điểm chụp chuyển cảnh có khác biệt. Một số đoạn ghi hình bị đen. Chưa thể xác nhận độ trùng khớp tuyệt đối hoặc toàn bộ thao tác trên máy thật.
 - Nhấn giữ biểu tượng hoặc tab **アカウント** để chọn [cấu hình](02-du-lieu-local.md). Nhóm tin tức, ưu đãi và hạn mức có thể chỉnh bằng tiếng Nhật hoặc tiếng Việt. Mẫu 0円 chỉ áp dụng sau khi xác nhận và lưu.
 - Các ảnh trong `previews/` và phép đo cũ là tài liệu tham khảo của bản trước. Có thể chạy `flutter test --dart-define=WRITE_PREVIEWS=true` trong một bản sao để tạo lại ảnh, trong đó `previews/ref/` chứa các màn hình mới. Ảnh gốc và video có dữ liệu cá nhân được giữ riêng trên máy thử.
-- Bản APK và kết quả so sánh video cũ thuộc các đợt kiểm tra trước. Bản 0.7.0+8 chưa được dựng lại cho Android hoặc xuất IPA Ad Hoc.
+- Bản APK và kết quả so sánh video cũ thuộc các đợt kiểm tra trước. Bản 0.7.1+10 chưa được dựng lại cho Android hoặc xuất IPA Ad Hoc.
 
 ## Kết quả phân tích và kế hoạch ban đầu
 

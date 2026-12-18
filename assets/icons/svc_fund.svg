@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-<path d="M2.5 20H6V28H2.5ZM6 21L10 19H18Q21 19 20 22L17 23H13L20 23L26 20Q30 19 29 22L20 27H11L6 28" fill="none" stroke="#103354" stroke-width="1.66" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="18" cy="10" r="7.6" fill="#fff"/>
-<circle cx="18" cy="10" r="7.6" fill="none" stroke="#103354" stroke-width="1.65"/>
-<path d="M14.9 6l3.1 4 3.1-4m-3.1 4v4m-2.6-4h5.2m-5.2 2h5.2" fill="none" stroke="#308aff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="scale(.5)">
+<circle cx="37.5" cy="21.6" r="14.4" fill="none" stroke="#002970" stroke-width="3.3"/>
+<g transform="translate(37.5 21.6) scale(0.64)">
+<path d="M-9-12H-4.6L0-3.5 4.7-12H9L2.6-1H6V1.3H1.9V3.6H6V6H1.9V12H-1.9V6H-6V3.6H-1.9V1.3H-6V-1H-2.6Z" fill="#3895ff" fill-rule="evenodd"/>
+</g>
+<rect x="7" y="42" width="7" height="14.4" rx="0.6" fill="none" stroke="#002970" stroke-width="3.1"/>
+<path d="M14 44.6Q20.8 39.6 27.4 43.2L30.4 45.1H40.4C46.2 45 46.2 51.3 40.3 51.3H30.8M45.1 48L53 44.8C57.2 42.9 59.5 48.5 55.7 50.1L42.9 55.9Q39.3 57.7 34 57.1L14 54.3" fill="none" stroke="#002970" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
 </svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<g transform="scale(.5)">
+<path d="M49 28V10Q49 6 45 6H10Q6 6 6 10V54Q6 58 10 58H25" fill="none" stroke="#002970" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="13" y="12" width="29" height="7" rx="1.4" fill="#002970" stroke="none" stroke-width="0"/>
+<rect x="13" y="23" width="6.5" height="6.5" rx="1.6" fill="#002970" stroke="none" stroke-width="0"/>
+<rect x="23" y="23" width="6.5" height="6.5" rx="1.6" fill="#002970" stroke="none" stroke-width="0"/>
+<rect x="33" y="23" width="6.5" height="6.5" rx="1.6" fill="#002970" stroke="none" stroke-width="0"/>
+<rect x="13" y="33" width="6.5" height="6.5" rx="1.6" fill="#002970" stroke="none" stroke-width="0"/>
+<rect x="23" y="33" width="6.5" height="6.5" rx="1.6" fill="#002970" stroke="none" stroke-width="0"/>
+<rect x="13" y="43" width="6.5" height="6.5" rx="1.6" fill="#002970" stroke="none" stroke-width="0"/>
+<circle cx="46" cy="47" r="11" fill="none" stroke="#3895ff" stroke-width="2.9"/>
+<g transform="translate(46 47) scale(0.55)">
+<path d="M-9-12H-4.6L0-3.5 4.7-12H9L2.6-1H6V1.3H1.9V3.6H6V6H1.9V12H-1.9V6H-6V3.6H-1.9V1.3H-6V-1H-2.6Z" fill="#3895ff" fill-rule="evenodd"/>
+</g>
+</g>
+</svg>
