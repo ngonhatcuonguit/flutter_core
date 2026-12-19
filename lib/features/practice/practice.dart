@@ -116,25 +116,24 @@ class _PracticePageState extends State<PracticePage> {
           children: [
             Column(
               children: [
-                SizedBox(height: headerGap(context) + 10),
-                Text('ログイン', style: jp(16, weight: 700)),
-                const SizedBox(height: 37),
+                SizedBox(height: headerGap(context) + 12),
+                Text('ログイン', style: jp(14.5, weight: 600)),
+                const SizedBox(height: 35),
                 Text(
                   context.tr('practice'),
                   textAlign: TextAlign.center,
-                  style: jp(13),
+                  style: jp(13, weight: 500),
                 ),
-                const SizedBox(height: 5),
-                Text('実際のパターンは使わないでください', style: jp(11, color: muted)),
+                const SizedBox(height: 29),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, c) {
                       final size = math.min(
-                        c.maxWidth * .82,
+                        c.maxWidth - 70,
                         math.min(356.0, c.maxHeight),
                       );
                       return Align(
-                        alignment: const Alignment(0, -.87),
+                        alignment: const Alignment(0, -.9),
                         child: SizedBox.square(
                           dimension: size,
                           child: _TrainingGrid(onComplete: enter),
@@ -143,8 +142,16 @@ class _PracticePageState extends State<PracticePage> {
                     },
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+                  child: Text(
+                    context.tr('practiceNotice'),
+                    textAlign: TextAlign.center,
+                    style: jp(11, color: muted),
+                  ),
+                ),
                 Container(
-                  height: 72,
+                  constraints: const BoxConstraints(minHeight: 68),
                   width: double.infinity,
                   decoration: const BoxDecoration(
                     color: Colors.white,
@@ -159,15 +166,12 @@ class _PracticePageState extends State<PracticePage> {
                   child: TextButton(
                     key: const Key('skip-practice'),
                     style: TextButton.styleFrom(
-                      padding: EdgeInsets.only(
-                        top: (MediaQuery.viewPaddingOf(context).bottom * .6)
-                            .clamp(0.0, 20.0),
-                      ),
+                      padding: const EdgeInsets.only(top: 24),
                     ),
                     onPressed: enter,
                     child: Text(
-                      context.tr('skip'),
-                      style: jp(14, weight: 600, color: blue),
+                      context.tr('patternReset'),
+                      style: jp(13, weight: 600, color: blue),
                     ),
                   ),
                 ),
@@ -273,8 +277,8 @@ class _GridPaint extends CustomPainter {
       }
       canvas.drawCircle(
         center,
-        size.width * .026,
-        Paint()..color = active ? blue : const Color(0xff858585),
+        8,
+        Paint()..color = active ? blue : const Color(0xff909090),
       );
     }
   }

@@ -13,22 +13,23 @@ String _date(String day) {
 }
 
 class SectionLink extends StatelessWidget {
-  const SectionLink(this.label, this.open, {super.key});
+  const SectionLink(this.label, this.open, {this.compact = false, super.key});
   final String label;
   final VoidCallback open;
+  final bool compact;
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: open,
     child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: BoxConstraints(minHeight: compact ? 33 : 44),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
-            child: Text(label, style: jp(13.5, color: muted, weight: 630)),
+            child: Text(label, style: jp(13, color: muted, weight: 600)),
           ),
           Flexible(
-            child: Text('もっと見る', style: jp(13.5, color: blue, weight: 600)),
+            child: Text('もっと見る', style: jp(13, color: blue, weight: 600)),
           ),
         ],
       ),
@@ -72,20 +73,23 @@ class _DashboardFeedState extends State<DashboardFeed> {
         InkWell(
           key: const Key('benefits-toggle'),
           onTap: () => setState(() => expanded = !expanded),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     '今月の無料特典',
-                    style: jp(13.5, weight: 630, color: muted),
+                    style: jp(13, weight: 600, color: muted),
                   ),
                 ),
                 AnimatedRotation(
                   turns: expanded ? 0 : .5,
                   duration: motion(context, 210),
-                  child: const Icon(CupertinoIcons.chevron_up, size: 17),
+                  child: const Padding(
+                    padding: EdgeInsets.only(right: 4),
+                    child: Art('up', 16, tint: Colors.black),
+                  ),
                 ),
               ],
             ),
@@ -95,52 +99,7 @@ class _DashboardFeedState extends State<DashboardFeed> {
           duration: motion(context, 230),
           alignment: Alignment.topCenter,
           curve: Curves.easeOutCubic,
-          child: !expanded
-              ? const SizedBox.shrink()
-              : Surface(
-                  Row(
-                    children: [
-                      for (final (field, label) in const [
-                        ('freeTransfers', '他行振込'),
-                        ('freeDeposits', 'ATM入金'),
-                        ('freeWithdrawals', 'ATM出金'),
-                      ]) ...[
-                        if (field != 'freeTransfers')
-                          const SizedBox(
-                            height: 40,
-                            child: VerticalDivider(
-                              width: 1,
-                              color: Color(0xffc9cbd1),
-                            ),
-                          ),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              Text(
-                                label,
-                                style: jp(11.5, color: muted),
-                                textAlign: TextAlign.center,
-                              ),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text.rich(
-                                  TextSpan(
-                                    text: '${s.home[field]} ',
-                                    style: jp(17, weight: 650),
-                                    children: [
-                                      TextSpan(text: '回無料', style: jp(13.5)),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  padding: 8,
-                ),
+          child: !expanded ? const SizedBox.shrink() : _FreeBenefits(s.home),
         ),
         const SizedBox(height: 6),
         SectionLink(
@@ -220,6 +179,65 @@ class _DashboardFeedState extends State<DashboardFeed> {
         ),
         _NewsList(s.newestNews.take(5).toList()),
       ],
+    );
+  }
+}
+
+class _FreeBenefits extends StatelessWidget {
+  const _FreeBenefits(this.home);
+  final Json home;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget benefit(String field, String label) => Expanded(
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: jp(11, color: muted, weight: 500),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text.rich(
+              TextSpan(
+                text: '${home[field]} ',
+                style: jp(
+                  17.5,
+                  weight: 700,
+                  color: Colors.black,
+                ).copyWith(height: 1.3),
+                children: [
+                  TextSpan(
+                    text: '回無料',
+                    style: jp(13, weight: 500, color: Colors.black),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    const separator = SizedBox(
+      height: 40,
+      child: VerticalDivider(width: 16, thickness: 1, color: Color(0xffd1d1d6)),
+    );
+    return Surface(
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            benefit('freeTransfers', '他行振込'),
+            separator,
+            benefit('freeDeposits', 'ATM入金'),
+            separator,
+            benefit('freeWithdrawals', 'ATM出金'),
+          ],
+        ),
+      ),
+      padding: 0,
     );
   }
 }

@@ -4,6 +4,20 @@
 
 ## Kết quả đo
 
+### Ảnh tham chiếu ở 375 × 667 điểm
+
+Các ảnh PNG trong thư mục JP_APP có kích thước 750 × 1.334 px. Chia khoảng cách cho 2 để đối chiếu với bố cục Flutter ở cỡ chữ mặc định.
+
+| Ảnh | Vùng kiểm tra | Mốc đối chiếu |
+|---|---|---|
+| IMG_0003 | Mở khóa | Một dòng hướng dẫn phía trên lưới. Tâm hàng giữa ở y ≈ 292,5 điểm. Nút **パターン再登録** mở Home trong bản demo. Lời nhắc dùng mẫu giả nằm dưới lưới. |
+| IMG_0005 | Home | Nút **キャンペーン情報** rộng 152, cao 30 điểm. Ba mũi tên giảm dần độ đậm. |
+| IMG_0006 | Home sau khi cuộn | Thẻ **預金革命** cao 137 điểm. Nút **設定する** vẫn hiện khi kịch bản đã có điểm. Ba cột lượt miễn phí cách nhau bằng vạch cao 40 điểm. |
+| IMG_0018 | Điều kiện ngoại tệ | Hai cờ đặt cạnh tiêu đề. Khi chưa gửi ngoại tệ, hai dòng điều kiện có màu `#606060` và `#BABABA`. |
+| IMG_0019 | Lịch nhận lãi | Mỗi ô ngày rộng 72, cao 82 điểm, cách ô kế tiếp 10 điểm. Chiều cao tăng theo chiều rộng và có thể tăng thêm để chứa chữ lớn. |
+
+### Video ở 390 × 844 điểm
+
 Ngày 17/12/2026, bản **0.6.0+7** đạt dung sai ±3 px ở 13 vị trí theo chiều dọc. Trong nhóm này, sai lệch lớn nhất ở mức khoảng 1,1 px. Các mốc được ước lượng thủ công từ video. Kết quả chỉ mô tả bố cục tại các mốc đó.
 
 [Kiểm thử Flutter](../../test/training_test.dart) dùng khung 390 × 844 điểm, vùng an toàn 47 điểm trên và 34 điểm dưới, cỡ chữ mặc định. Quy đổi theo công thức `y video = y Flutter × 848 / 844` để so với khung 384 × 848. Tất cả số đo lấy từ cạnh trên. Các dòng có nhiều giá trị giữ nguyên thứ tự từ trên xuống.
@@ -78,7 +92,7 @@ Tách màu nút khỏi màu liên kết. Kiểm tương phản chữ trên thi�
 
 ### Bộ hình trong bản 0.6.0
 
-Từ bản **0.7.1**, có **110 tệp SVG** tại [assets/icons](../../assets/icons). Flutter đọc `.vec` trên thiết bị. Hệ điều hành dùng từng kích thước PNG dựng từ `app_training.svg`. Khi thay hình này, chạy thêm `swift tool/draw_app_icon.swift` trên macOS và giữ các thay đổi trong AppIcon và mipmap. Logo nhỏ bên cạnh tên chi nhánh dùng `training.svg` với lề riêng.
+Thư mục [assets/icons](../../assets/icons) có **113 tệp SVG**. Flutter đọc `.vec` trên thiết bị. Hệ điều hành dùng từng kích thước PNG dựng từ `app_training.svg`. Khi thay hình này, chạy thêm `swift tool/draw_app_icon.swift` trên macOS và giữ các thay đổi trong AppIcon và mipmap. Logo nhỏ bên cạnh tên chi nhánh dùng `training.svg` với lề riêng.
 
 | Nhóm | Số tệp | Cách nhận biết |
 |---|---:|---|
@@ -86,7 +100,7 @@ Từ bản **0.7.1**, có **110 tệp SVG** tại [assets/icons](../../assets/ic
 | Tổng quan và danh mục | 23 | Tiền tố `svc_`, khung 32 × 32. Dùng chung giữa Home và Tất cả |
 | Ngân hàng và biểu tượng đào tạo | 9 | `training.svg` và các tệp `bank_*`. Dùng cùng mã vị trí sau khi lọc tìm kiếm |
 | Logo trong danh sách ngân hàng tham chiếu | 8 | `wordmark_*` có khung 80 × 44. Chữ phụ dùng đường nét từ [Noto Sans JP](../../assets/fonts/OFL.txt). Biểu tượng đầu tiên dùng `training.svg` |
-| Điều hướng và chức năng | 36 | Thanh dưới, chuông, tài khoản, trợ giúp, lịch, sắp xếp, thông tin, cảnh báo, thao tác chuyển khoản và biểu tượng phụ |
+| Điều hướng và chức năng | 39 | Thanh dưới, chuông, tài khoản, trợ giúp, lịch, sắp xếp, thông tin, cảnh báo, thao tác chuyển khoản, cờ và dấu kiểm |
 
 Trên Mac thứ hai, đồng bộ `assets/launcher`, `assets/icons` và `assets/compiled_icons` qua Git. App đọc bản vector đã biên dịch sẵn. Khi sửa SVG, chạy lần lượt từ thư mục gốc dự án, giữ các thay đổi của cả hai thư mục trong cùng commit.
 

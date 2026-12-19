@@ -7,7 +7,7 @@ import '../editor/inputs.dart';
 import 'service_pages.dart';
 import 'statement.dart';
 
-const savingsGreen = Color(0xff1dbf82);
+const savingsGreen = Color(0xff20bf7a);
 const _faint = Color(0xffbababa);
 const _thresholds = [0, 50000, 100000, 1000000];
 
@@ -27,8 +27,7 @@ class SavingsPage extends StatelessWidget {
     final base = home['domesticRateBps'] as int;
     final level = _savingsTier(home['averageYen']);
     final nextMonth = data.businessDay.month % 12 + 1;
-    const days = [1, 8, 15, 20];
-    final heading = jp(14, weight: 700);
+    final heading = jp(14, weight: 600);
 
     Widget header(String text, Widget trailing) => Row(
       children: [
@@ -171,9 +170,9 @@ class SavingsPage extends StatelessWidget {
                             style: jp(11.5, color: blue),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 19),
                         _Offer(
-                          icon: const Art('megaphone', 22),
+                          icon: const Art('foreign_flags', 24),
                           title: '条件達成で金利アップ',
                           bps: home['foreignRateBps'],
                           message: home['foreignYen'] > 0
@@ -192,89 +191,42 @@ class SavingsPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Surface(
-                    Column(
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text('金利・ポイントが適用される残高', style: heading),
-                            ),
-                            _Help('円普通預金残高をもとに表示しています。'),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            Expanded(child: Text('円普通預金残高', style: jp(13))),
-                            Flexible(
-                              child: Align(
-                                alignment: Alignment.centerRight,
-                                child: Money(yen(data.balance), size: 20),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Surface(
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text('今月・来月の付与スケジュール', style: heading),
-                            ),
-                            TextButton(
-                              onPressed: () => showGuide(
-                                context,
-                                '付与スケジュール',
-                                days
-                                    .map((day) => '取扱予定日　$nextMonth月$day日　利息')
-                                    .join('\n'),
-                              ),
-                              child: Text(
-                                '詳細',
-                                style: jp(14, color: blue, weight: 600),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          '$nextMonth月',
-                          style: jp(16, color: muted, weight: 650),
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            for (final day in days) ...[
-                              if (day != days.first) const SizedBox(width: 10),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
                               Expanded(
-                                child: Surface(
-                                  Column(
-                                    children: [
-                                      FittedBox(
-                                        child: Text(
-                                          '$day',
-                                          style: jp(20, weight: 650),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text('利息', style: jp(11, color: muted)),
-                                    ],
-                                  ),
-                                  color: panel,
-                                  padding: 10,
+                                child: Text('金利・ポイントが適用される残高', style: heading),
+                              ),
+                              _Help('円普通預金残高をもとに表示しています。'),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '円普通預金残高',
+                                  style: jp(14, weight: 500),
+                                ),
+                              ),
+                              Flexible(
+                                child: Align(
+                                  alignment: Alignment.centerRight,
+                                  child: Money(yen(data.balance), size: 20),
                                 ),
                               ),
                             ],
-                          ],
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ),
+                    padding: 0,
                   ),
+                  const SizedBox(height: 16),
+                  _InterestSchedule(nextMonth),
                   const SizedBox(height: 16),
                   Text(
                     '※これまでの獲得額は2025年以降の合計。米ドル利息は付与時の円換算レートで計算\n'
@@ -286,7 +238,7 @@ class SavingsPage extends StatelessWidget {
                       color: const Color(0xff909090),
                     ).copyWith(height: 1.5),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 34),
                 ],
               ),
             ),
@@ -295,6 +247,87 @@ class SavingsPage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _InterestSchedule extends StatelessWidget {
+  const _InterestSchedule(this.month);
+  final int month;
+  static const days = [1, 8, 15, 20];
+
+  @override
+  Widget build(BuildContext context) => Surface(
+    Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 9, 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 7),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text('今月・来月の付与スケジュール', style: jp(14, weight: 600)),
+                ),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(44, 44),
+                    padding: EdgeInsets.zero,
+                    alignment: Alignment.centerRight,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () => showGuide(
+                    context,
+                    '付与スケジュール',
+                    days.map((day) => '取扱予定日　$month月$day日　利息').join('\n'),
+                  ),
+                  child: Text('詳細', style: jp(14, color: blue, weight: 600)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text('$month月', style: jp(16, color: muted, weight: 600)),
+          const SizedBox(height: 9),
+          Row(
+            children: [
+              for (final day in days) ...[
+                if (day != days.first) const SizedBox(width: 10),
+                Expanded(child: _InterestDay(day)),
+              ],
+            ],
+          ),
+        ],
+      ),
+    ),
+    padding: 0,
+  );
+}
+
+class _InterestDay extends StatelessWidget {
+  const _InterestDay(this.day);
+  final int day;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) => Surface(
+      // 72 × 82 pt on a 375 pt screen. Grow for larger type.
+      ConstrainedBox(
+        constraints: BoxConstraints(minHeight: bounds.maxWidth * 82 / 72),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('$day', style: jp(20, weight: 650)),
+            const SizedBox(height: 6),
+            Text('利息', style: jp(11, color: const Color(0xff909090))),
+            const SizedBox(height: 4),
+          ],
+        ),
+      ),
+      key: Key('interest-day-$day'),
+      color: panel,
+      padding: 0,
+    ),
+  );
 }
 
 class _StepUp extends StatelessWidget {
@@ -503,7 +536,9 @@ class _Help extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     onPressed: () => showGuide(context, '預金革命', text),
-    icon: const Art('help', 17),
+    padding: EdgeInsets.zero,
+    alignment: Alignment.centerRight,
+    icon: const Art('help', 20),
     visualDensity: VisualDensity.compact,
   );
 }
@@ -528,44 +563,36 @@ class _Offer extends StatelessWidget {
   Widget build(BuildContext context) => Surface(
     Column(
       children: [
-        Row(
-          children: [
-            icon,
-            const SizedBox(width: 6),
-            Expanded(
-              flex: 2,
-              child: Text(title, style: jp(12, weight: 650, color: muted)),
-            ),
-            Flexible(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: _Rate(bps, active ? savingsGreen : _faint),
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: foreign ? 42 : 0),
+          child: Row(
+            children: [
+              icon,
+              SizedBox(width: foreign ? 4 : 6),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  title,
+                  style: jp(foreign ? 14 : 12, weight: 600, color: muted),
+                ),
               ),
-            ),
-          ],
+              Flexible(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: _Rate(bps, active ? savingsGreen : _faint),
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 15),
-        if (foreign)
-          for (final text in ['外貨預金口座を開設', '米ドルを預け入れ'])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.check_circle,
-                    color: active ? savingsGreen : const Color(0xffd9d9dc),
-                    size: 24,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      text,
-                      style: jp(12, color: active ? ink : muted),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+        if (foreign) ...[
+          const SizedBox(height: 10),
+          _Condition('外貨預金口座を開設', active: active),
+          const SizedBox(height: 8),
+          _Condition('米ドルを預け入れ', active: active, pendingColor: _faint),
+          const SizedBox(height: 16),
+        ] else
+          const SizedBox(height: 15),
         Stack(
           clipBehavior: Clip.none,
           children: [
@@ -581,19 +608,34 @@ class _Offer extends StatelessWidget {
                       style: jp(12, weight: 630),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  ActionButton(button, action),
+                  SizedBox(height: foreign ? 13 : 12),
+                  FilledButton(
+                    onPressed: action,
+                    style: FilledButton.styleFrom(
+                      textStyle: jp(foreign ? 13 : 11, weight: 600),
+                      minimumSize: Size(68, foreign ? 44 : 34),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(button),
+                  ),
                 ],
               ),
               padding: 12,
             ),
-            if (!foreign) ...[
-              const Positioned(
-                left: 0,
-                right: 0,
-                top: -11,
-                child: Icon(Icons.arrow_drop_up, size: 26, color: Colors.white),
-              ),
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: -15,
+              child: Icon(Icons.arrow_drop_up, size: 26, color: Colors.white),
+            ),
+            if (!foreign)
               for (final right in [false, true])
                 for (final small in [false, true])
                   Positioned(
@@ -605,12 +647,40 @@ class _Offer extends StatelessWidget {
                       child: Art('points', small ? 17 : 23),
                     ),
                   ),
-            ],
           ],
         ),
       ],
     ),
     color: foreign ? panel : const Color(0xffe5f1ff),
+  );
+}
+
+class _Condition extends StatelessWidget {
+  const _Condition(
+    this.label, {
+    required this.active,
+    this.pendingColor = muted,
+  });
+  final String label;
+  final bool active;
+  final Color pendingColor;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      CircleAvatar(
+        radius: 13,
+        backgroundColor: active ? savingsGreen : const Color(0xffe5e5e5),
+        child: Art('condition_check', 26, tint: active ? Colors.white : _faint),
+      ),
+      const SizedBox(width: 16),
+      Expanded(
+        child: Text(
+          label,
+          style: jp(14, weight: 500, color: active ? ink : pendingColor),
+        ),
+      ),
+    ],
   );
 }
 

@@ -493,8 +493,8 @@ class _DashboardState extends State<_Dashboard> {
                                 child: Text(
                                   s.home['banner'],
                                   style: jp(
-                                    12,
-                                    weight: 700,
+                                    11,
+                                    weight: 600,
                                     color: Colors.black,
                                   ),
                                 ),
@@ -505,142 +505,19 @@ class _DashboardState extends State<_Dashboard> {
                               ),
                             ],
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: 1),
+                          padding: const EdgeInsets.symmetric(vertical: 1.5),
                         ),
                       SectionLink(
                         '預金革命',
                         () => _openFlow(context, _Flow.savings),
+                        compact: true,
                         key: const Key('more-savings'),
                       ),
-                      if (loading)
-                        _card(
-                          Column(
-                            children: [
-                              for (final label in [
-                                '金利',
-                                'ポイント',
-                                'これまでの獲得額',
-                              ]) ...[
-                                if (label != '金利')
-                                  const Divider(height: 22, color: line),
-                                Row(
-                                  children: [
-                                    Expanded(child: Text(label, style: jp(14))),
-                                    const SizedBox(width: 8),
-                                    const Flexible(
-                                      child: SizedBox(
-                                        width: 130,
-                                        height: 22,
-                                        child: ColoredBox(color: line),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ],
-                          ),
-                          padding: const EdgeInsets.all(16),
-                        )
-                      else
-                        _card(
-                          Column(
-                            children: [
-                              Row(
-                                children: [
-                                  Text('金利', style: jp(14)),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Align(
-                                      alignment: Alignment.centerRight,
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Row(
-                                          children: [
-                                            const _CurrencyFlag(japan: false),
-                                            const SizedBox(width: 5),
-                                            Text(
-                                              "${rate(s.home['foreignRateBps'])}%",
-                                              style: jp(
-                                                17,
-                                                weight: 670,
-                                                color: muted,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 12),
-                                            const _CurrencyFlag(japan: true),
-                                            const SizedBox(width: 5),
-                                            Text(
-                                              "${rate(savingsRateBps(s.home, s.home['averageYen']))}%",
-                                              style: jp(
-                                                17,
-                                                weight: 700,
-                                                color: const Color(0xff079775),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const Divider(height: 22, color: line),
-                              InkWell(
-                                onTap: () => _openFlow(context, _Flow.savings),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text('PayPayポイント', style: jp(13)),
-                                    ),
-                                    Flexible(
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.end,
-                                        children: [
-                                          const Art('points', 16),
-                                          const SizedBox(width: 5),
-                                          Flexible(
-                                            child: Text(
-                                              s.home['points'] == 0
-                                                  ? '設定する'
-                                                  : "${yen(s.home['points'])} pt",
-                                              style: jp(
-                                                12,
-                                                color: blue,
-                                                weight: 600,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Divider(height: 22, color: line),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text('これまでの獲得額', style: jp(13.5)),
-                                  ),
-                                  Flexible(
-                                    child: Align(
-                                      alignment: Alignment.centerRight,
-                                      child: Money(
-                                        hidden ? '—' : yen(s.home['earnedYen']),
-                                        size: 19,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 11,
-                          ),
-                        ),
+                      _SavingsSummary(
+                        home: s.home,
+                        hidden: hidden,
+                        loading: loading,
+                      ),
                       if (!loading)
                         DashboardFeed(
                           openStatement: () =>
@@ -662,7 +539,7 @@ class _DashboardState extends State<_Dashboard> {
         ),
         if (!loading)
           Positioned(
-            bottom: 16,
+            bottom: 16.5,
             left: 0,
             right: 0,
             child: IgnorePointer(
@@ -671,7 +548,7 @@ class _DashboardState extends State<_Dashboard> {
                 duration: motion(context, 170),
                 opacity: nearTop ? 1 : 0,
                 child: Center(
-                  child: FilledButton.icon(
+                  child: FilledButton(
                     key: const Key('campaign-jump'),
                     onPressed: () {
                       final target = campaigns.currentContext;
@@ -687,15 +564,22 @@ class _DashboardState extends State<_Dashboard> {
                       backgroundColor: blue,
                       elevation: 6,
                       shadowColor: Colors.black38,
-                      minimumSize: const Size(152, 31),
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      minimumSize: const Size(152, 30),
+                      padding: const EdgeInsets.only(left: 16, right: 10),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    iconAlignment: IconAlignment.end,
-                    icon: const Art('down_double', 15, tint: Colors.white70),
-                    label: Text(
-                      'キャンペーン情報',
-                      style: jp(13, color: Colors.white, weight: 600),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'キャンペーン情報',
+                            style: jp(13, color: Colors.white, weight: 600),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Art('campaign_arrows', 16),
+                      ],
                     ),
                   ),
                 ),
@@ -1358,47 +1242,158 @@ class _Account extends StatelessWidget {
   }
 }
 
-class _CurrencyFlag extends StatelessWidget {
-  const _CurrencyFlag({required this.japan});
-  final bool japan;
+class _SavingsSummary extends StatelessWidget {
+  const _SavingsSummary({
+    required this.home,
+    required this.hidden,
+    required this.loading,
+  });
+
+  final Json home;
+  final bool hidden, loading;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: 18,
-    height: 18,
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: Colors.white,
-      border: Border.all(color: line),
-    ),
-    child: japan
-        ? const Center(
-            child: Icon(Icons.circle, color: Color(0xffd32638), size: 9),
-          )
-        : Stack(
-            children: [
-              Column(
-                children: [
-                  for (var i = 0; i < 9; i++)
-                    Expanded(
-                      child: ColoredBox(
-                        color: i.isEven
-                            ? const Color(0xffd74d56)
-                            : Colors.white,
-                        child: const SizedBox.expand(),
+  Widget build(BuildContext context) {
+    Widget row(String label, Widget value, {Color color = ink}) => Row(
+      children: [
+        Expanded(
+          child: Text(label, style: jp(13, weight: 500, color: color)),
+        ),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: loading
+                ? const SizedBox(
+                    width: 130,
+                    height: 22,
+                    child: ColoredBox(color: line),
+                  )
+                : value,
+          ),
+        ),
+      ],
+    );
+
+    const divider = Divider(height: .5, thickness: .5, color: line);
+    return _card(
+      Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 43),
+              child: row('金利', _InterestRates(home)),
+            ),
+          ),
+          divider,
+          // Receiving points has not been set up in this exercise. The
+          // existing points balance belongs to the history and offers.
+          InkWell(
+            onTap: loading ? null : () => _openFlow(context, _Flow.savings),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 41.5),
+              child: row(
+                loading ? 'ポイント' : 'PayPayポイント',
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Art('points', 16),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        '設定する',
+                        style: jp(11, color: blue, weight: 600),
                       ),
                     ),
-                ],
-              ),
-              const ColoredBox(
-                color: navy,
-                child: SizedBox.square(
-                  dimension: 9,
-                  child: Icon(Icons.star, color: Colors.white, size: 6),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
-  );
+          divider,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 43.5),
+              child: row(
+                'これまでの獲得額',
+                Money(
+                  hidden ? '—' : yen(home['earnedYen']),
+                  size: 20,
+                  color: Colors.black,
+                ),
+                color: Colors.black,
+              ),
+            ),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+    );
+  }
+}
+
+class _InterestRates extends StatelessWidget {
+  const _InterestRates(this.home);
+  final Json home;
+
+  @override
+  Widget build(BuildContext context) {
+    final yenFlag = Container(
+      width: 16,
+      height: 16,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white,
+        border: Border.all(color: const Color(0xffe0e0e0), width: .5),
+      ),
+      child: const Center(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Color(0xffff0033),
+          ),
+          child: SizedBox.square(dimension: 6.5),
+        ),
+      ),
+    );
+    Widget percentage(int bps, Color color) => Text.rich(
+      TextSpan(
+        text: rate(bps),
+        style: jp(19, weight: 700, color: color),
+        children: [
+          TextSpan(
+            text: ' %',
+            style: jp(11.5, weight: 600, color: color),
+          ),
+        ],
+      ),
+    );
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 26,
+            child: Stack(
+              children: [
+                const Art('flag_us', 16),
+                Positioned(right: 0, child: yenFlag),
+              ],
+            ),
+          ),
+          const SizedBox(width: 4),
+          percentage(
+            home['foreignRateBps'],
+            home['foreignYen'] > 0 ? savingsGreen : const Color(0xffbababa),
+          ),
+          const SizedBox(width: 8),
+          yenFlag,
+          const SizedBox(width: 4),
+          percentage(savingsRateBps(home, home['averageYen']), savingsGreen),
+        ],
+      ),
+    );
+  }
 }

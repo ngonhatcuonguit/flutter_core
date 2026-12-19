@@ -7,7 +7,7 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7
 ## Thử nhanh với bộ dữ liệu mặc định
 
 1. Mở app. Trên màn hình điện thoại mô phỏng, chạm **振込デモ** ở hàng 5 cột 3. Có thể vuốt xuống hoặc bấm **検索**, gõ `bank`, `jp`, `銀行` hoặc `振込` rồi chạm kết quả duy nhất. Các biểu tượng còn lại minh họa bố cục.
-2. Nối ít nhất bốn điểm khác nhau trong lưới luyện tập, hoặc chọn **練習をスキップ**. Không nhập mẫu mở khóa thật.
+2. Nối ít nhất bốn điểm khác nhau trong lưới luyện tập hoặc chọn **パターン再登録** để bỏ qua. Nút này mở Home trong bản demo. Chỉ dùng mẫu giả. Ứng dụng không lưu nét vẽ.
 3. Kiểm tra số dư **371円**, biểu tượng con mắt, tab **アカウント**, **すべて**, **ホーム** và sao kê **取引明細**.
 4. Từ **ホーム** mở **振り込み** → **新しい振込先** → **さくらデモ銀行** (ô giữa). Gõ `012`, chọn **あおば支店 (012)**, giữ loại **普通**, nhập `0000123`. Chọn **受取人名確認**, bấm **次へ** qua hai bước kiểm tra người nhận.
 5. Nhập `100`, đóng bàn phím bằng **完了** nếu hiện, bấm **確認へ進む**. Ứng dụng hiện thông báo hạn chế giao dịch như cuối video. Bấm **閉じる** để xem lại lịch sử, số dư và sao kê không đổi.
@@ -17,7 +17,7 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7
 - Biểu tượng cài trên iPhone và Android được dựng từ [cùng tệp SVG với Home mô phỏng](assets/icons/app_training.svg). Đã chỉnh nét vẽ, màu sắc, chữ tiếng Nhật và khoảng cách của thanh tab, danh mục, tài khoản, tiền gửi và chuyển khoản.
 - Trên máy nhỏ có nút Home, bố cục theo trang tiện ích trong video. Chạm hai chấm phía trên dock hoặc vuốt xuống để tìm kiếm. Trên máy có vùng an toàn phía dưới, dùng nút **検索**.
 
-- Chạm **各種残高** để chuyển giữa hai tab đầu tư và khoản vay. Mở **預金革命** để xem các bậc lãi suất, tính thử số tiền lãi, xem ưu đãi và lịch nhận lãi.
+- Chạm **各種残高** để chuyển giữa hai tab đầu tư và khoản vay. Mở **預金革命** để xem các bậc lãi suất, tính thử số tiền lãi, xem ưu đãi và lịch nhận lãi. Dòng **PayPayポイント → 設定する** trên Home cũng mở trang này. Chọn **獲得履歴** để xem số điểm đã cấu hình.
 - Cuộn Home để xem lượt miễn phí, các giao dịch gần đây, thẻ ưu đãi và tin tức. **キャンペーン情報** cuộn đến các thẻ. Chạm **もっと見る** ở mục thông báo để chọn năm và đọc từng tin.
 - Vào **アカウント** để xem chuông thông báo giao dịch, **限度額変更** và **お手続き**. Các thao tác nghiệp vụ sử dụng dữ liệu cục bộ. Những mục liên kết dịch vụ, mở tài khoản và thay đổi hồ sơ thật chỉ có hướng dẫn.
 - Mở cấu hình, chọn **Tiếng Việt** rồi cuộn đến **Dùng mẫu tài khoản trống như ảnh** để thử giao diện 0円. Xem kỹ những mục sẽ thay đổi trước khi lưu. Muốn giữ sao kê và chỉ đổi tên chín ngân hàng, dùng **Dùng tên và logo ngân hàng trong ảnh** ở nhóm ngân hàng và chi nhánh.
@@ -31,7 +31,7 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7
 
 ## Giao diện và tài nguyên
 
-- [110 biểu tượng SVG](assets/icons) dùng cho lưới ứng dụng, dock, tiện ích, ngân hàng mẫu và các nút nghiệp vụ. Máy thứ hai nhận sẵn [bản vector đã biên dịch](assets/compiled_icons) qua Git. Chỉ cần chạy [quy trình cập nhật icon](docs/jp-bank-demo/04-thiet-ke.md#bộ-hình-trong-bản-060) khi sửa SVG.
+- [113 biểu tượng SVG](assets/icons) dùng cho lưới ứng dụng, dock, tiện ích, ngân hàng mẫu và các nút nghiệp vụ. Máy thứ hai nhận sẵn [bản vector đã biên dịch](assets/compiled_icons) qua Git. Chỉ cần chạy [quy trình cập nhật icon](docs/jp-bank-demo/04-thiet-ke.md#bộ-hình-trong-bản-060) khi sửa SVG.
 - Cả hai bố cục Home, dock và bảng gợi ý dùng chung bộ 27 SVG và [18 PNG 384 × 384](assets/launcher). Giữ cả thư mục này khi đồng bộ sang máy build.
 - Căn lại lề thẻ, thanh trên, kích thước chữ, số tiền và khoảng cách từng hàng theo video. Lưới dịch vụ tự chuyển sang ba cột khi chữ lớn trên màn hẹp. Ảnh đối chiếu đã bật đổ bóng thật trong Flutter.
 - Mở từ vị trí biểu tượng được chạm. Hiệu ứng nhấn tự hủy khi cuộn. Khung chờ, nhịp năm chấm và bảng lỗi có thời lượng riêng, tuân theo chế độ Giảm chuyển động.

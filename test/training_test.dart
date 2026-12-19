@@ -1545,6 +1545,15 @@ void main() {
       await preview(tester, 'ref/02-splash', settle: false);
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
+      expect(find.text('登録したパターンを描いてください'), findsOneWidget);
+      expect(find.text('パターン再登録').hitTestable(), findsOneWidget);
+      final grid = tester.getRect(byKey('practice-grid'));
+      expect(grid.center.dy, closeTo(292.5, 1));
+      expect(grid.width / 3, closeTo(101.7, .1));
+      expect(
+        tester.getTopLeft(find.textContaining('実際のパターン')).dy,
+        greaterThan(grid.bottom),
+      );
       await preview(tester, 'ref/03-login');
       await tester.tap(byKey('skip-practice'));
       await tester.pump();
@@ -1555,6 +1564,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(byKey('home-0')).dy + 17.5, closeTo(188, 4));
       expect(tester.getCenter(byKey('toggle-services')).dy, closeTo(492, 5));
+      expect(tester.getSize(byKey('campaign-jump')), const Size(152, 30));
+      expect(find.text('設定する'), findsOneWidget);
       await preview(tester, 'ref/05-home');
       expect(find.text('直近３ヶ月以内のお取引はありません'), findsOneWidget);
       await tester.drag(
@@ -1589,6 +1600,22 @@ void main() {
       await preview(tester, 'ref/28-branches-keyboard', aboveKeyboard: true);
       expect(byKey('directory').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'points setup stays available with an existing balance and opens savings',
+    (tester) async {
+      final store = TestStore();
+      await mount(tester, store, const Size(430, 932));
+      await launch(tester);
+      await skip(tester);
+      expect(find.text('120 pt'), findsNothing);
+      expect(find.text('設定する').hitTestable(), findsOneWidget);
+      await press(tester, find.text('設定する'));
+      await press(tester, find.text('獲得履歴'));
+      expect(find.textContaining('120 pt'), findsOneWidget);
+      expect(store.current.home['points'], 120);
     },
   );
 
@@ -1727,11 +1754,36 @@ void main() {
       if (size == compact) await preview(tester, 'ref/17-savings-return');
       await tester.drag(byKey('savings-scroll'), const Offset(0, -516));
       await tester.pumpAndSettle();
+      if (size == compact) {
+        expect(
+          find.byWidgetPredicate((w) => w is Art && w.name == 'foreign_flags'),
+          findsOneWidget,
+        );
+        expect(
+          tester.widget<Text>(find.text('外貨預金口座を開設')).style!.color,
+          const Color(0xff606060),
+        );
+        expect(
+          tester.widget<Text>(find.text('米ドルを預け入れ')).style!.color,
+          const Color(0xffbababa),
+        );
+      }
       if (size == compact) await preview(tester, 'ref/18-savings-middle');
       await tester.drag(byKey('savings-scroll'), const Offset(0, -2600));
       await tester.pumpAndSettle();
       if (size == compact) await preview(tester, 'ref/19-savings-end');
       expect(find.text('今月・来月の付与スケジュール'), findsOneWidget);
+      Rect? previous;
+      for (final day in [1, 8, 15, 20]) {
+        final cell = tester.getRect(byKey('interest-day-$day'));
+        if (size == compact) expect(cell.size, const Size(72, 82));
+        expect(cell.height, greaterThanOrEqualTo(cell.width * 82 / 72 - .01));
+        if (previous != null) {
+          expect(cell.left - previous.right, closeTo(10, .01));
+          expect(cell.top, previous.top);
+        }
+        previous = cell;
+      }
       await press(tester, byKey('close-flow'));
       expect(tester.takeException(), isNull);
     });
