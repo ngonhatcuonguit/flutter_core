@@ -74,7 +74,7 @@ git switch feature/jp-bank-demo
 git pull --ff-only
 ```
 
-**MacBook viết mã và thử Android** dùng Flutter 3.35.7 theo `.fvmrc`. Script `./tool/flutterw` ưu tiên `.fvm/flutter_sdk` rồi mới dùng Flutter trên PATH. **MacBook ký IPA** cần Flutter stable mới hỗ trợ Xcode 27 và `FlutterImplicitEngineDelegate`. Dùng trực tiếp Flutter của SDK mới theo [mục iOS](#ipa-trên-macbook-thứ-hai). Không đồng bộ thư mục build, SDK, cấu hình ký, danh sách thiết bị hay dữ liệu cá nhân.
+**MacBook viết mã và thử Android** dùng Flutter 3.35.7 theo `.fvmrc`. Script `./tool/flutterw` ưu tiên `.fvm/flutter_sdk` rồi mới dùng Flutter trên PATH. **MacBook ký IPA** đã tạo thành công bản 0.7.1 (11) bằng Flutter 3.41.6, Dart 3.11.4 và Xcode 26.0. Xem [hướng dẫn build IPA có hình](docs/jp-bank-demo/08-build-ipa.html) để chọn đúng SDK trên máy ký. Không đồng bộ thư mục build, SDK, cấu hình ký, danh sách thiết bị hay dữ liệu cá nhân.
 
 ```sh
 ./tool/flutterw --version
@@ -105,6 +105,10 @@ Nếu ổ đĩa còn ít chỗ, ưu tiên APK ARM64. Chừa thêm dung lượng 
 **Ký cho Android.** Bản dùng để thử ở đây ở chế độ release, ký bằng khóa debug của Mac này. Khóa debug hai Mac thường khác nhau nên không thể cập nhật đè khi khác chữ ký. Trước khi cấp cho sale, chỉ định khóa riêng của dự án trong `android/training-signing.properties` trên máy ký. Điền bốn trường `storeFile` (đường dẫn tuyệt đối), `storePassword`, `keyAlias`, `keyPassword`. Tệp được bỏ qua bởi Git. Giữ cùng ID và khóa cho các bản tiếp theo, tăng số build. Không dùng lại khóa của core.
 
 ## IPA trên MacBook thứ hai
+
+**Cài trên iPhone cá nhân** · Mở [hướng dẫn tự build IPA](docs/jp-bank-demo/08-build-ipa.html) trong trình duyệt. Giữ thư mục `ipa-hinh/` bên cạnh tệp HTML. Bắt đầu ở trang 02, chọn cách A bằng Xcode ở trang 06 hoặc cách B bằng Terminal ở trang 10. Nếu đã có IPA, xem trang 12–15. Hướng dẫn sử dụng số build riêng, giữ được tệp `pubspec.lock` đang chỉnh trên máy làm việc.
+
+### Phân phối Ad Hoc cho nhóm thử
 
 Có thể dùng Apple Developer Team đang hoạt động. **Ad Hoc** phù hợp để thử nội bộ trên danh sách iPhone cố định đã đăng ký. Không cần đưa bản thử lên App Store Connect. Chỉ gửi một tệp IPA qua tin nhắn sẽ không cấp quyền cài. Xem [hướng dẫn Apple về Ad Hoc](https://developer.apple.com/help/account/provisioning-profiles/create-an-ad-hoc-provisioning-profile/).
 

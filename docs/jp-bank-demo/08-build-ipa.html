@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>JP Bank Demo · Tự xuất IPA và cài lên iPhone</title>
+<style>
+:root{--ink:#132941;--sub:#455f76;--accent:#1761ba;--mint:#06725c;--rule:#d5e0e9;--pale:#eef5fd}
+*{box-sizing:border-box}
+html{background:#e7edf4;scroll-padding-top:78px}
+body{margin:0;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+article{margin:22px auto;background:white;padding:14mm 15mm 12mm;width:210mm;min-height:297mm;display:flex;flex-direction:column;box-shadow:0 4px 21px #27456716}
+header,footer,nav,.label,.pair{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:12px;border-bottom:2px solid var(--ink);font-size:12px;letter-spacing:1.3px;text-transform:uppercase;font-weight:700}
+header span{color:var(--accent)}footer{margin-top:auto;padding-top:16px;color:var(--sub);font-size:12px}
+footer a{text-decoration:none;font-weight:600}footer b{font-variant-numeric:tabular-nums}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:white;padding:11px max(14px,calc(50% - 365px));justify-content:center}
+nav b{white-space:nowrap}button,select,input{font:inherit}
+button,select{border:1px solid #bfd0de;background:white;color:var(--ink);border-radius:7px;padding:7px 12px;font-size:13px;cursor:pointer}
+button:hover{background:#cee6ff}select{min-width:0;flex:1}nav button{white-space:nowrap}
+h1,h2,h3,h4,p,figure,table,pre{margin:0}h1,h2{line-height:1.14;letter-spacing:-.8px}h1{font-size:42px;margin:20px 0 14px}h2{font-size:30px;margin:20px 0 9px}
+h3{font-size:17px;line-height:1.35;margin:17px 0 5px;letter-spacing:-.1px}h4{font-size:15px}p{margin:6px 0}b,strong{font-weight:650}
+.lead{font-size:16px;color:var(--sub);margin:0 0 12px}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:hover{text-decoration:underline}small,.small,figcaption{font-size:13px;color:var(--sub);line-height:1.45}
+code,pre,.mono{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:.9em;font-variant-ligatures:none;overflow-wrap:anywhere}
+code{color:#114a89;background:#eff5fb;padding:1px 3px;border-radius:3px}
+pre{white-space:pre-wrap;word-break:normal;line-height:1.52;font-size:12.5px}
+.cmd{background:#132941;color:#f3f8ff;border-radius:10px;margin:10px 0 8px;overflow:hidden;break-inside:avoid}
+.cmd pre{padding:12px 15px}.label{background:#213c57;color:#dbeafe;padding:6px 14px;font-size:12px;line-height:20px;font-weight:550}
+.label button{color:white;background:transparent;border-color:#7797b3;font-size:12px;padding:2px 8px}
+.label button:hover{background:#294f75}.out{border:1px solid #c5dfdc;background:#f2faf7;color:#175443;margin:8px 0;padding:11px 14px;border-radius:9px;font-size:12.5px;line-height:1.5}
+.note{border-left:4px solid var(--accent);border-radius:0 8px 8px 0;background:var(--pale);padding:12px 15px;margin:12px 0 4px;font-size:14px}
+.note.good{background:#e8f7f2;border-color:var(--mint)}.note.warn{background:#fff5e4;border-color:#cc7008}
+.note strong{display:block;margin-bottom:3px}
+figure{margin:10px 0;break-inside:avoid}
+figure img{width:100%;display:block;margin:auto;max-height:390px;object-fit:contain;cursor:zoom-in}
+figcaption{margin:6px 0 0}ol,ul{padding-left:22px;margin:6px 0}li{padding-left:3px;margin:5px 0}
+li::marker{font-weight:700;color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0 7px;text-align:left}
+th,td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{background:var(--pale);font-weight:650}td:first-child{font-weight:600}td code{font-size:12px}
+.flow{margin:13px 0;display:flex;align-items:stretch;gap:7px}
+.flow>div{background:#edf4fc;border:1px solid #d7e5f5;padding:10px 6px;flex:1;border-radius:9px;text-align:center;position:relative}
+.flow>div:last-child{background:#e8f7f2;border-color:#bee7da}.flow b{display:block;font-size:14px}
+.flow i{align-self:center;font-style:normal;color:#557492}.flow small{font-size:12px}
+.pair{align-items:flex-start;gap:20px;margin:10px 0}.pair>*{flex:1;min-width:0}
+.card{padding:14px 16px;background:#f1f6fc;border-radius:10px}
+.card h3,.pair h3:first-child{margin-top:0}
+.big{background:var(--ink);padding:18px 20px;border-radius:12px;margin:14px 0;color:white}
+.big b{font-size:18px}.big small{color:#bde9e1}.big .mono{color:white;font-size:14px;line-height:1.8}
+.row{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:10px}.row strong{display:block;font-size:18px}
+.line{padding:11px 0;display:grid;grid-template-columns:65px auto;border-bottom:1px solid var(--rule);text-decoration:none;gap:8px;color:var(--ink)}
+.line b{color:var(--accent)}.line:hover{background:#f0f6ff}
+.tip{border-top:1px solid var(--rule);margin-top:12px;padding-top:10px}
+.trouble{margin:11px 0 0;padding:12px 15px;border:1px solid #dce5ee;border-radius:10px;font-size:14px}
+.trouble h3{margin:0 0 5px;font-size:15px;color:#124e91}.trouble p:last-child{margin-bottom:0}
+.fields{border:1px solid #a7c6e4;border-radius:10px;background:var(--pale);margin:10px 0 3px;padding:12px 16px}
+.fields label{display:grid;grid-template-columns:139px auto;align-items:center;font-weight:600;font-size:14px;margin:7px 0}
+input{max-width:100%;min-width:0;color:var(--ink);background:white;border:1px solid #abbfce;border-radius:6px;padding:8px;font-family:Menlo,monospace;font-size:13px}
+input:invalid{border:2px solid #c35b3b}dialog{border:none;max-width:96vw;padding:10px;background:white;border-radius:14px}dialog::backdrop{background:#102438cb}dialog img{max-width:92vw;max-height:85vh;display:block}dialog button{float:right}
+.marker{font-size:12px;font-weight:650;color:#0c5ba7;background:#edf5ff;display:inline-block;border-radius:5px;padding:4px 9px}
+@media screen and (max-width:810px){article{width:100%;padding:25px 5%;margin:12px 0;min-height:0}h2{font-size:26px}h1{font-size:32px}nav b{display:none}nav{gap:6px}pre{font-size:12px}.pair{flex-direction:column}.pair>*{width:100%}.fields label{display:block}.fields input{display:block;margin-top:5px;width:100%}.flow,.row{display:grid;grid-template-columns:1fr 1fr}.flow i{display:none}table{font-size:13px}td,th{padding:7px;overflow-wrap:anywhere}header{font-size:10px}footer{font-size:11px}}
+@page{size:A4;margin:0}
+@media print{
+html{background:white;scroll-padding-top:0}article{margin:0;box-shadow:none;break-after:page;min-height:296.6mm}article:last-of-type{break-after:auto}
+nav,.screen,button,dialog{display:none!important}
+body{font-size:14.3px;line-height:1.43}
+article{padding:13mm 14mm 10mm}
+h2{font-size:28px;margin-top:17px}
+h3{margin-top:13px}
+.lead{font-size:15.5px}
+.cmd pre,.out{line-height:1.41}
+.cmd pre{padding:10px 14px}
+.label{padding:4px 14px}
+.note,.trouble{padding:10px 13px}
+#p06 figure img{max-height:384px!important}
+#p07 .pair{margin:8px 0}
+#p09 figure img{max-height:296px!important}
+#p09 th,#p09 td{padding:7px 10px}
+#p12 .note{margin-top:8px}
+#p16 .trouble,#p17 .trouble,#p18 .trouble{margin-top:10px}
+a{text-decoration:none}footer{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Đi đến trang"><b>JP Bank Demo</b><select id="jump" aria-label="Mục lục"></select><button onclick="window.print()">In / Lưu PDF</button></nav>
+<article id="p01">
+<header><b>JP Bank Demo　/　iOS</b><span>Sổ tay thực hành</span></header>
+<h1>Tự xuất file IPA và cài lên iPhone</h1>
+<p class="lead">Từ mã nguồn Flutter của JP Bank Demo đến ứng dụng 振込デモ trên iPhone cá nhân. Có hai cách ký ứng dụng và xuất file. Bạn chỉ cần chọn một.</p>
+<main>
+<div class="big"><div class="row"><div><small>Đã cài và mở</small><strong>0.7.1 (11)</strong></div><div><small>Thiết bị đã thử</small><strong>14 Pro Max</strong></div><div><small>Kiểu ký</small><strong>Development</strong></div></div>
+<p class="mono">jp_bank_training.ipa　/　khoảng 15 MB</p></div>
+<div class="flow"><div><b>Mã nguồn</b><small>Flutter</small></div><i>→</i><div><b>Archive</b><small>Runner.xcarchive</small></div><i>→</i><div><b>Xuất IPA</b><small>Debugging</small></div><i>→</i><div><b>Cài thử</b><small>iPhone thật</small></div></div>
+<h3>Bắt đầu từ đâu?</h3>
+<a class="line" href="#p02"><b>02–05</b><span>Chuẩn bị chung · Kiểm tra Mac, kết nối iPhone và chuẩn bị bản sao sạch</span></a>
+<a class="line" href="#p06"><b>06–09</b><span>Cách A · Chọn Team, Archive và xuất IPA bằng cửa sổ Xcode</span></a>
+<a class="line" href="#p10"><b>10–11</b><span>Cách B · Tự chạy lệnh Terminal như bản đã cài trên máy này</span></a>
+<a class="line" href="#p12"><b>12–14</b><span>Kiểm tra chữ ký, cài IPA, mở ứng dụng và xác nhận số build</span></a>
+<a class="line" href="#p15"><b>15</b><span>Kiểm tra quyền cài và xử lý khi có thêm iPhone</span></a>
+<a class="line" href="#p16"><b>16–18</b><span>Tra lỗi theo thông báo của Flutter, Xcode hoặc iPhone</span></a>
+<a class="line" href="#p19"><b>19</b><span>Lần build tiếp theo, bảo quản bản ký và tài liệu gốc</span></a>
+<aside class="note good"><strong>Nếu bạn chỉ muốn cài một file IPA có sẵn</strong>Bắt đầu ở trang 03, làm tiếp trang 12. Để cài, chọn trang 13 nếu dùng Terminal hoặc trang 14 nếu dùng giao diện. Trang 15 giúp kiểm tra khi máy từ chối bản cài.</aside>
+<p class="tip small">Bản HTML cho phép bấm vào mục lục, phóng to ảnh và sao chép lệnh. Bản PDF dùng được khi không có mạng. Ảnh Xcode từ tài liệu Apple và Flutter dùng tên dự án mẫu. Các bước bên dưới ghi rõ tên cần dùng cho dự án này.</p></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · 20/12/2026</span><b>01 / 19</b></footer>
+</article>
+<article id="p02">
+<header><b>JP Bank Demo　/　iOS</b><span>Chuẩn bị · 1/4</span></header>
+<h2>Kiểm tra công cụ trên Mac</h2>
+<p class="lead">Mở Terminal bằng ⌘ Space, gõ Terminal rồi nhấn Return. Giữ nguyên cửa sổ này tới cuối để dùng lại các biến thư mục.</p>
+<main>
+<h3>1. Chọn đúng bộ Flutter trên máy ký</h3>
+<div class="cmd"><div class="label">Terminal · chạy cả khối<button type="button">Sao chép</button></div><pre>export PATH="/Volumes/MyData/development/flutter/bin:$PATH"
+command -v flutter
+flutter --version
+xcode-select -p
+xcodebuild -version
+xcrun --find devicectl
+df -h /Volumes/MyData</pre></div>
+<pre class="out">/Volumes/MyData/development/flutter/bin/flutter
+Flutter 3.41.6   ·   Dart 3.11.4
+/Applications/Xcode.app/Contents/Developer
+Xcode 26.0   ·   Build version 17A324</pre>
+<p class="small">Các dòng xanh tóm tắt lần build ngày 20/12/2026 trên macOS 15.6. Kết quả thực tế có thể dài hơn. Kiểm tra cột <b>Avail</b> của ổ chứa dự án và bảo đảm còn đủ chỗ cho archive cùng bộ nhớ đệm.</p>
+<h3>2. Kiểm tra tài khoản ký trong Xcode</h3>
+<ol>
+<li>Mở <b>Xcode → Settings… → Apple Accounts</b>. Một số phiên bản dùng tên <b>Accounts</b>. Nếu tài khoản đã có sẵn, chọn tài khoản đó.</li>
+<li>Chọn đúng Team. Trong <b>Manage Certificates…</b>, kiểm tra chứng chỉ <b>Apple Development</b> còn hiệu lực. Chỉ tạo mới nếu Team cho phép và máy chưa có chứng chỉ dùng được.</li>
+<li>Quay về Terminal, kiểm tra máy có chứng chỉ đi cùng khóa riêng.</li>
+</ol>
+<div class="cmd"><div class="label">Kiểm tra Keychain<button type="button">Sao chép</button></div><pre>security find-identity -v -p codesigning</pre></div>
+<p>Tìm dòng <b>Apple Development</b> và ít nhất một <code>valid identities found</code>. Nếu không thấy, xem <a href="#p17">trang 17</a>. Dãy trong ngoặc của tên chứng chỉ có thể khác Team ID.</p>
+<aside class="note warn"><strong>Lưu ý cho thư mục flutter_core</strong>Lúc kiểm tra, liên kết <code>.fvm/flutter_sdk</code> trỏ tới Flutter 3.19.0, còn dự án yêu cầu Dart từ 3.9. Dùng lệnh <code>flutter</code> sau khi đặt PATH ở trên. Nếu chuyển Mac, thay đường dẫn bằng vị trí Flutter tương thích trên Mac đó.</aside></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>02 / 19</b></footer>
+</article>
+<article id="p03">
+<header><b>JP Bank Demo　/　iOS</b><span>Chuẩn bị · 2/4</span></header>
+<h2>Ghép đôi iPhone với Mac</h2>
+<p class="lead">Có thể xuất file khi iPhone rút cáp nếu Mac đã có chứng chỉ và profile phù hợp. Hãy kết nối khi cần ghép đôi, cài hoặc thử mở app.</p>
+<main>
+<div class="pair"><div style="flex:1.45"><h3>1. Xác nhận tin cậy</h3><ol>
+<li>Mở khóa iPhone. Cắm cáp truyền dữ liệu và mở Xcode.</li>
+<li>Chọn <b>Allow</b> trên Mac nếu có yêu cầu. Trên iPhone chọn <b>Trust</b> hoặc <b>Tin cậy</b>, rồi nhập mật mã ngay trên điện thoại.</li>
+<li>Trong Xcode 26, mở <b>Window → Devices and Simulators → Devices</b>. Chọn iPhone và chờ quá trình chuẩn bị kết thúc. Nếu phiên bản mới có <b>Device Hub</b>, chọn máy thật trong thanh bên.</li>
+</ol></div><div><figure><img src="ipa-hinh/trust-computer.png" alt="Hộp thoại Trust This Computer trên iPhone" style="max-height:192px"><figcaption>Hình 1. Bấm Trust bên trái trên máy của bạn · <a href="https://docs.flutter.dev/platform-integration/ios/setup" target="_blank" rel="noopener noreferrer">Ảnh từ Flutter</a></figcaption></figure></div></div>
+<h3>2. Bật Developer Mode nếu iPhone yêu cầu</h3>
+<p>Vào <b>Cài đặt → Quyền riêng tư &amp; Bảo mật → Chế độ nhà phát triển</b>. Bật công tắc, chọn khởi động lại. Sau khi máy mở lên, xác nhận <b>Turn On</b> hoặc <b>Enable</b> và nhập mật mã. Nếu mục này chưa xuất hiện, hãy thực hiện ghép đôi ở bước 1 trước.</p>
+<div class="cmd"><div class="label">Terminal · tìm máy thật<button type="button">Sao chép</button></div><pre>xcrun devicectl list devices</pre></div>
+<pre class="out">Name     Hostname     Identifier        State                Model
+…        …            XXXXXXXX-…        available (paired)   iPhone 14 Pro Max</pre>
+<p>Ghi lại <b>nguyên chuỗi ở cột Identifier</b> trên dòng iPhone của bạn để dùng tại trang 13. Sau khi ghép đôi, máy có thể được nhận qua mạng nội bộ. Nếu chập chờn, dùng lại cáp.</p>
+<table><thead><tr><th>Loại mã</th><th>Dùng ở đâu?</th></tr></thead><tbody><tr><td>Identifier của CoreDevice</td><td>Đối số <code>--device</code> khi chạy devicectl.</td></tr><tr><td>UDID phần cứng</td><td>Danh sách thiết bị trong profile và cổng Apple Developer. Xem trang 15.</td></tr></tbody></table>
+<p class="small">Chỉ bật Developer Mode trên thiết bị bạn dùng để phát triển và chỉ cài bản ký bạn tin cậy. <a href="https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device">Hướng dẫn của Apple</a>.</p></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>03 / 19</b></footer>
+</article>
+<article id="p04">
+<header><b>JP Bank Demo　/　iOS</b><span>Chuẩn bị · 3/4</span></header>
+<h2>Tạo thư mục build sạch</h2>
+<p class="lead">Mỗi lần build có thư mục riêng. Các lệnh dưới đây sao chép mã nguồn trên đĩa, bao gồm thay đổi đã lưu trong các tệp Git đang theo dõi.</p>
+<main>
+<h3>1. Lưu tệp trong IDE rồi kiểm tra đúng dự án</h3>
+<div class="cmd"><div class="label">Terminal · thư mục mã nguồn<button type="button">Sao chép</button></div><pre>SRC="/Volumes/MyData/project/flutter_core/flutter_core"
+cd "$SRC"
+pwd
+git status -sb
+grep -E '^(name|version):' pubspec.yaml</pre></div>
+<pre class="out">name: jp_bank_training
+version: 0.7.1+10</pre>
+<p><code>0.7.1</code> là phiên bản. <code>10</code> là số build ghi trong mã nguồn khi viết hướng dẫn. Bản đã cài dùng số 11 do truyền thêm tham số lúc build. Nếu có tệp mới ký hiệu <b>??</b>, kiểm tra mục bên dưới trước khi tiếp tục.</p>
+<h3>2. Tạo bản sao, bỏ qua Pods và cache cũ</h3>
+<div class="cmd"><div class="label">Terminal · cùng cửa sổ<button type="button">Sao chép</button></div><pre>BASE="/Volumes/MyData/JPBank-builds"
+mkdir -p "$BASE"
+WORK="$(mktemp -d "$BASE/ios-$(date +%Y%m%d-%H%M%S).XXXXXX")"
+echo "$WORK"
+mkdir -p "$WORK/src" "$WORK/tmp" "$WORK/logs"
+cd "$SRC"
+git ls-files -z -- ios lib assets test tool pubspec.yaml \
+  pubspec.lock analysis_options.yaml .metadata | \
+  rsync -a --from0 --files-from=- ./ "$WORK/src/"
+cd "$WORK/src"
+ls pubspec.yaml ios/Runner.xcworkspace/contents.xcworkspacedata</pre></div>
+<p>Chạy từng lệnh và dừng nếu có lỗi. Chỉ chuyển bước khi dòng <code>echo</code> hiện một thư mục mới trong <code>JPBank-builds</code> và <code>ls</code> tìm thấy cả hai tệp. Lưu đường dẫn WORK vào ghi chú để mở lại sau.</p>
+<aside class="note warn"><strong>Có tệp mới, đổi tên hoặc xóa tệp?</strong>Danh sách trên lấy từ Git. Nếu muốn đưa tệp mới vào build, kiểm tra rồi dùng <code>git add -- đường_dẫn_tệp</code> cho đúng tệp hoặc sao chép thủ công vào vị trí tương ứng trong bản sao. Nếu rsync báo thiếu tệp đã xóa, kiểm tra thay đổi đó. Không đưa khóa ký hoặc dữ liệu riêng vào Git.</aside></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>04 / 19</b></footer>
+</article>
+<article id="p05">
+<header><b>JP Bank Demo　/　iOS</b><span>Chuẩn bị · 4/4</span></header>
+<h2>Chuẩn bị Flutter và số build</h2>
+<p class="lead">Tiếp tục trong cửa sổ Terminal đang có biến WORK. Chạy từng khối, kiểm tra kết quả rồi mới chuyển sang khối tiếp theo.</p>
+<main>
+<h3>1. Lấy thư viện và biên dịch hình vector</h3>
+<div class="cmd"><div class="label">Chỉ chạy trong bản sao<button type="button">Sao chép</button></div><pre>cd "$WORK/src"
+flutter pub get
+dart tool/compile_icons.dart
+dart tool/compile_icons.dart --check</pre></div>
+<p>Lần build 11, công cụ xác nhận <b>113 icons verified</b>. Số lượng có thể đổi khi thêm hình. Dòng thông báo có phiên bản thư viện mới sau <code>Got dependencies!</code> thường không chặn build.</p>
+<h3>2. Kiểm tra mã và tạo cấu hình iOS Release</h3>
+<div class="fields screen"><label>Số build<input autocomplete="off" id="build" inputmode="numeric" value="12" pattern="[1-9][0-9]{0,7}"></label><small>Điền số cho lần build này. Các kết quả mẫu trong tài liệu minh họa số 12.</small></div>
+<div class="cmd"><div class="label">Terminal · cấu hình cho lần build tiếp theo<button type="button">Sao chép</button></div><pre>BUILD_NO=12
+flutter analyze --no-pub
+flutter test --no-pub --reporter expanded
+flutter build ios --release --config-only --no-codesign \
+  --no-pub --build-number="$BUILD_NO"
+grep -E '^FLUTTER_(TARGET|BUILD_NAME|BUILD_NUMBER)=' \
+  ios/Flutter/Generated.xcconfig</pre></div>
+<pre class="out">No issues found!
+All tests passed!
+FLUTTER_TARGET=lib/main.dart
+FLUTTER_BUILD_NAME=0.7.1
+FLUTTER_BUILD_NUMBER=12</pre>
+<p><code>--config-only</code> chuẩn bị cấu hình. Cảnh báo tắt ký ở bước này là dự kiến. Xcode sẽ ký khi tạo archive. Để sửa số build, đổi <code>BUILD_NO</code> và chạy lại cả khối trước khi Archive.</p>
+<div class="pair"><div class="card"><h3><a href="#p06">A · Cửa sổ Xcode →</a></h3><p>Dùng khi muốn chọn Team, xem trạng thái ký và lưu IPA bằng chuột. Tiếp tục ở trang 06.</p></div><div class="card"><h3><a href="#p10">B · Terminal →</a></h3><p>Đường đi đã dùng trên Mac này. Phù hợp khi Team có sẵn profile cho iPhone. Đến thẳng trang 10.</p></div></div>
+<p class="small">Giữ cùng mã nguồn, Team và Bundle ID nếu muốn cập nhật lên ứng dụng đã cài. Số hiển thị trong dữ liệu demo có thể được tùy chỉnh riêng.</p></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>05 / 19</b></footer>
+</article>
+<article id="p06">
+<header><b>JP Bank Demo　/　iOS</b><span>Cách A · Xcode 1/4</span></header>
+<h2>Mở đúng workspace và target</h2>
+<p class="lead">Thực hiện sau trang 05. Chỉ chỉnh cấu hình ký trong bản sao vừa tạo để giữ nguyên thiết lập của dự án gốc.</p>
+<main>
+<div class="cmd"><div class="label">Terminal · mở workspace của bản sao<button type="button">Sao chép</button></div><pre>cd "$WORK/src"
+open ios/Runner.xcworkspace</pre></div>
+<figure><img src="ipa-hinh/xcode_settings.png" alt="Xcode có Runner trong cột điều hướng và TARGETS" style="max-height:425px"><figcaption>Hình 2. Chọn Runner ở hai cột · <a href="https://docs.flutter.dev/deployment/ios" target="_blank" rel="noopener noreferrer">Ảnh từ Flutter</a></figcaption></figure><h3>1. Tìm đúng target</h3>
+<ol><li>Nhấn <b>⌘ 1</b> để mở Project Navigator.</li><li>Chọn biểu tượng dự án <b>Runner</b> màu xanh.</li><li>Dưới <b>TARGETS</b>, chọn <b>Runner</b>. Tránh chọn RunnerTests.</li></ol>
+<h3>2. Kiểm tra đúng thư mục đang mở</h3>
+<p>Trong thanh điều hướng bên trái, bấm chuột phải vào Runner rồi chọn <b>Show in Finder</b> nếu có. Thư mục chứa dự án phải thuộc <code>JPBank-builds/ios-…/src/ios</code>. Đóng cửa sổ bản cũ nếu dễ nhầm giữa hai workspace.</p>
+<aside class="note good"><strong>Kết quả cần thấy</strong>Trong cột TARGETS đang chọn Runner, ở giữa có các tab General, Signing &amp; Capabilities và Build Settings. Tiếp tục trang 07.</aside>
+</main><footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>06 / 19</b></footer>
+</article>
+<article id="p07">
+<header><b>JP Bank Demo　/　iOS</b><span>Cách A · Xcode 2/4</span></header>
+<h2>Chọn Team và kiểm tra chữ ký</h2>
+<p class="lead">Mở <b>Signing &amp; Capabilities → All</b>. Ở đây bạn chọn nhóm phát triển, định danh ứng dụng và cách Xcode quản lý hồ sơ ký.</p>
+<main>
+<figure><img src="ipa-hinh/changing-the-bundle-identifier.png" alt="Xcode hiển thị ô Automatically manage signing, Team và Bundle Identifier" style="max-height:339px"><figcaption>Hình 3. Xem ba dòng trong mục Signing. Dự án trong hình là Landmarks · <a href="https://developer.apple.com/documentation/xcode/changing-the-bundle-identifier" target="_blank" rel="noopener noreferrer">Ảnh từ Apple</a></figcaption></figure>
+<ol>
+<li>Bật <b>Automatically manage signing</b>. Nếu gặp <b>Set Up Signing</b>, chọn Team có quyền ký cho ứng dụng.</li>
+<li><b>Team</b> là nhóm Apple Developer đã ký bản cài trước. Kiểm tra phần <b>Release</b> cũng dùng đúng Team nếu màn hình tách theo cấu hình.</li>
+<li><b>Bundle Identifier</b> của Runner phải là <code>vn.training.jpbankdemo</code>. Dùng đúng giá trị này dù hình minh họa có tên khác.</li></ol>
+<div class="pair"><div><figure><img src="ipa-hinh/set-up-signing.png" alt="Cửa sổ Signing với Team, Role và Bundle Identifier" style="max-height:174px"><figcaption>Hình 3b. Cửa sổ thiết lập nhanh · <a href="https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices">Ảnh từ Apple</a></figcaption></figure></div>
+<div style="flex:1.34"><h3>Nếu Xcode mở cửa sổ Signing</h3><p>Chọn Team, kiểm tra vai trò và nhập Bundle Identifier của Runner. Nhấn <b>Set Up</b> khi nút khả dụng. Nếu nhóm chưa xuất hiện, quay lại <b>Settings → Apple Accounts</b> để kiểm tra tài khoản.</p></div></div>
+<aside class="note good"><strong>Có thể sang bước tiếp theo khi</strong>Xcode đã chọn được nhóm ký và không còn lỗi đỏ trong Signing. Nếu có lỗi về chứng chỉ, App ID hoặc profile, xem trang 17.</aside></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>07 / 19</b></footer>
+</article>
+<article id="p08">
+<header><b>JP Bank Demo　/　iOS</b><span>Cách A · Xcode 3/4</span></header>
+<h2>Tạo archive cho thiết bị thật</h2>
+<p class="lead">Archive là gói Xcode lưu để xuất ứng dụng nhiều lần. Tệp .ipa để cài đặt sẽ được tạo ở trang 09.</p>
+<main>
+<h3>1. Kiểm tra thanh công cụ Xcode</h3>
+<div class="flow"><div><b>Scheme</b><small>Runner</small></div><i>→</i><div><b>Destination</b><small>Any iOS Device</small></div><i>→</i><div><b>Product</b><small>Archive</small></div><i>→</i><div><b>Organizer</b><small>Archives</small></div></div>
+<ol>
+<li>Ở cạnh nút ▶, chọn scheme <b>Runner</b>. Chọn <b>Any iOS Device (arm64)</b> hoặc iPhone thật đã ghép đôi. Nếu tên có chữ Simulator, hãy đổi đích.</li>
+<li>Để kiểm tra cấu hình, mở <b>Product → Scheme → Edit Scheme…</b>, chọn <b>Archive</b> bên trái. Dòng <b>Build Configuration</b> cần là <b>Release</b>. Nhấn <b>Close</b>.</li>
+<li>Chọn <b>Product → Archive</b>. Chờ tới khi Xcode báo thành công. Nếu Keychain hỏi quyền dùng khóa, kiểm tra đúng tiến trình ký rồi xác nhận trên Mac.</li>
+</ol>
+<h3>2. Chọn đúng phiên bản trong Organizer</h3>
+<figure><img src="ipa-hinh/creating-an-archive-of-your-app.png" alt="Organizer hiển thị archive và nút Distribute App bên phải" style="max-height:390px"><figcaption>Hình 4. Chọn dòng vừa tạo ở giữa, sau đó bấm Distribute App phía trên bên phải · <a href="https://developer.apple.com/documentation/xcode/creating-an-archive-of-your-app" target="_blank" rel="noopener noreferrer">Ảnh từ Apple</a></figcaption></figure>
+<p>Nếu cửa sổ chưa xuất hiện, chọn <b>Window → Organizer → Archives</b>. Chọn app của bạn, kiểm tra ngày giờ, phiên bản <b>0.7.1 (12)</b> nếu làm theo ví dụ và Bundle ID. Nếu mọi thứ đúng, bấm <b>Distribute App</b>.</p>
+<aside class="note warn"><strong>Nút Archive bị mờ hoặc Runner nằm trong Other Items</strong>Kiểm tra workspace, scheme, thiết bị đích và Build Configuration trước. Nếu còn lỗi, xem trang 16–17. Giữ lại archive vừa tạo cho tới khi cài thành công.</aside></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>08 / 19</b></footer>
+</article>
+<article id="p09">
+<header><b>JP Bank Demo　/　iOS</b><span>Cách A · Xcode 4/4</span></header>
+<h2>Xuất file IPA từ Organizer</h2>
+<p class="lead">Để cài lên iPhone cá nhân đã đăng ký, chọn Debugging. Phương thức xuất này dùng chữ ký phát triển. Mã Flutter vẫn được biên dịch ở chế độ Release.</p>
+<main>
+<figure><img src="ipa-hinh/select-export-distribution-method.png" alt="Các lựa chọn phân phối của Xcode gồm Debugging ở hàng dưới bên trái và Release Testing ở hàng trên" style="max-height:390px"><figcaption>Hình 5. Ảnh của Apple đang tô Release Testing. Để lặp lại lần cài này, bấm Debugging ở hàng dưới bên trái · <a href="https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices" target="_blank" rel="noopener noreferrer">Ảnh từ Apple</a></figcaption></figure>
+<div class="flow"><div><b>Debugging</b><small>Ô cần chọn</small></div><i>→</i><div><b>Distribute</b><small>Xem thông tin</small></div><i>→</i><div><b>Export</b><small>Chọn thư mục</small></div><i>→</i><div><b>Export</b><small>Lưu IPA</small></div></div>
+<ol>
+<li>Chọn <b>Debugging</b>, bấm <b>Distribute</b>. Nếu có bước chọn cách ký, chọn quản lý tự động và đúng Team.</li>
+<li>Kiểm tra tên, Bundle ID, phiên bản và kiểu ký. Nếu cửa sổ yêu cầu tải lên App Store Connect, quay lại chọn Debugging.</li>
+<li>Nhấn <b>Export</b>. Tạo thư mục mới dễ tìm, ví dụ <code>Desktop/JPBank-12</code>. Chọn thư mục rồi bấm <b>Export</b> để xác nhận.</li>
+<li>Mở thư mục bằng Finder. Tìm tệp đuôi <code>.ipa</code>. Tên có thể khác giữa các phiên bản Xcode. Giữ lại các tệp .plist và log để tra lỗi.</li>
+</ol>
+<table><thead><tr><th>Mục đích</th><th>Chọn trong Xcode</th></tr></thead><tbody><tr><td>Cài và gỡ lỗi trên máy đã đăng ký</td><td>Debugging · Apple Development</td></tr><tr><td>Phân phối Ad Hoc cho máy đã đăng ký</td><td>Release Testing · Apple Distribution</td></tr><tr><td>Thử qua TestFlight</td><td>App Store Connect · cần quy trình tải lên riêng</td></tr></tbody></table>
+<aside class="note good"><strong>Đã có file .ipa?</strong>Chuyển thẳng đến <a href="#p12">trang 12</a>. Bỏ qua phần Terminal tạo archive và xuất file bên dưới.</aside></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>09 / 19</b></footer>
+</article>
+<article id="p10">
+<header><b>JP Bank Demo　/　iOS</b><span>Cách B · Terminal 1/2</span></header>
+<h2>Ký archive bằng Terminal</h2>
+<p class="lead">Đi từ trang 05 đến đây nếu muốn dùng đúng quy trình đã chạy trên Mac này. Các lệnh sử dụng cấu hình ký và profile đã có trên máy.</p>
+<main>
+<h3>1. Xác định Team ID</h3>
+<p>Đăng nhập <a href="https://developer.apple.com/account/">Apple Developer</a>, chọn đúng nhóm rồi mở <b>Membership details</b>. Tìm <b>Team ID</b> gồm 10 ký tự. Thông tin này khác mã thiết bị. <a href="https://developer.apple.com/help/glossary/team-id/">Vị trí theo Apple</a>.</p>
+<div class="fields screen"><h4>Điền để cập nhật các lệnh trong tài liệu</h4>
+<label>Team ID<input autocomplete="off" spellcheck="false" id="team" placeholder="10 ký tự của Team" maxlength="10" pattern="[A-Za-z0-9]{10}"></label>
+
+<small>Giá trị chỉ dùng trong trang này. Không nhập mật khẩu hay mã xác minh.</small></div>
+<h3>2. Tạo Runner.xcarchive</h3>
+<p>Trong PDF hoặc nếu chưa điền ô trên, thay <code>TEAM_ID_CUA_BAN</code> trước khi chạy. Dán nguyên khối, giữ các dấu gạch chéo ngược ở cuối dòng.</p>
+<div class="cmd"><div class="label">Terminal · ghi chi tiết vào logs/archive.txt<button type="button">Sao chép</button></div><pre>cd "$WORK/src"
+TEAM_ID="TEAM_ID_CUA_BAN"
+xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \
+  -configuration Release -destination 'generic/platform=iOS' \
+  -archivePath "$WORK/Runner.xcarchive" \
+  -derivedDataPath "$WORK/DerivedData" -jobs 3 \
+  COMPILER_INDEX_STORE_ENABLE=NO "DEVELOPMENT_TEAM=$TEAM_ID" \
+  CODE_SIGN_STYLE=Automatic archive &gt; "$WORK/logs/archive.txt" 2&gt;&amp;1
+tail -n 6 "$WORK/logs/archive.txt"</pre></div>
+<pre class="out">** ARCHIVE SUCCEEDED **</pre>
+<p>Khi chờ, Terminal có thể im lặng vì đầu ra được chuyển vào file log. Nếu thấy <code>ARCHIVE FAILED</code>, xem lỗi đầu tiên ở trang 17. Khi thành công, có thể mở archive bằng <code>open "$WORK/Runner.xcarchive"</code> để xuất theo trang 09.</p>
+<aside class="note warn"><strong>Lệnh không tự đăng ký iPhone mới</strong>Nếu Xcode chưa có profile phù hợp, làm bước ký trong giao diện ở trang 07. Việc đăng ký thiết bị mới cần đúng quyền của Team và có thể sử dụng một suất thiết bị.</aside>
+<h3>3. Kiểm tra số build trong archive</h3>
+<div class="cmd"><div class="label">Sau khi Archive thành công<button type="button">Sao chép</button></div><pre>/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleVersion' \
+  "$WORK/Runner.xcarchive/Info.plist"</pre></div>
+<p>Giá trị phải trùng <code>BUILD_NO</code> ở trang 05. Nếu số build đã đúng, tiếp tục trang 11. Nếu sai, kiểm tra lại thư mục làm việc và thời điểm tạo archive.</p></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>10 / 19</b></footer>
+</article>
+<article id="p11">
+<header><b>JP Bank Demo　/　iOS</b><span>Cách B · Terminal 2/2</span></header>
+<h2>Xuất IPA với chữ ký Development</h2>
+<p class="lead">Dùng lại cửa sổ Terminal ở trang 10. Đảm bảo bước Archive đã thành công và biến TEAM_ID vẫn có đúng giá trị.</p>
+<main>
+<h3>1. Tạo ExportOptions.plist bên ngoài Git</h3>
+<div class="cmd"><div class="label">Terminal · thiết lập cho Xcode 26<button type="button">Sao chép</button></div><pre>PLIST="$WORK/ExportOptions.plist"
+plutil -create xml1 "$PLIST"
+plutil -insert method -string debugging "$PLIST"
+plutil -insert signingStyle -string automatic "$PLIST"
+plutil -insert teamID -string "$TEAM_ID" "$PLIST"
+plutil -insert destination -string export "$PLIST"
+plutil -lint "$PLIST"
+plutil -p "$PLIST"</pre></div>
+<p>Kiểm tra kết quả <b>OK</b>. Giá trị <code>method</code> là <code>debugging</code>, <code>destination</code> là <code>export</code> và <code>teamID</code> có đủ 10 ký tự. File này điều khiển cách xuất từ archive.</p>
+<h3>2. Xuất vào thư mục ipa</h3>
+<div class="cmd"><div class="label">Terminal · chạy khi thư mục đích chưa có bản xuất khác<button type="button">Sao chép</button></div><pre>xcodebuild -exportArchive \
+  -archivePath "$WORK/Runner.xcarchive" \
+  -exportOptionsPlist "$PLIST" -exportPath "$WORK/ipa" \
+  &gt; "$WORK/logs/export.txt" 2&gt;&amp;1
+tail -n 6 "$WORK/logs/export.txt"
+ls -lh "$WORK/ipa/"*.ipa
+open "$WORK/ipa"</pre></div>
+<pre class="out">** EXPORT SUCCEEDED **
+ipa/
+├── jp_bank_training.ipa       ← tệp để cài
+├── DistributionSummary.plist
+├── ExportOptions.plist
+└── Packaging.log</pre>
+<aside class="note good"><strong>Chỉ xuất lại khi archive vẫn đúng</strong>Nếu chỉ sửa cách ký, có thể dùng lại archive và chọn thư mục xuất mới. Khi đổi mã, icon, số build hoặc Bundle ID, hãy tạo archive mới. Kiểm tra IPA ở trang 12.</aside>
+<p class="small">Dùng <code>xcodebuild -help</code> để xem tên phương thức tại phiên bản Xcode đang cài. Trên Xcode 26 của máy này, các tên cũ development và ad-hoc đã được thay bằng debugging và release-testing.</p></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>11 / 19</b></footer>
+</article>
+<article id="p12">
+<header><b>JP Bank Demo　/　iOS</b><span>Kiểm tra kết quả</span></header>
+<h2>Kiểm tra IPA trước khi cài</h2>
+<p class="lead">Chọn đúng một trong hai lệnh lấy đường dẫn file. Sau đó giải nén vào thư mục tạm và kiểm tra chữ ký của ứng dụng bên trong.</p>
+<main>
+<div class="cmd"><div class="label">Nếu đã dùng cách A hoặc đang có sẵn IPA · mở hộp chọn file<button type="button">Sao chép</button></div><pre>IPA="$(osascript -e 'POSIX path of (choose file with prompt "Chọn IPA")')"
+echo "$IPA"</pre></div>
+<div class="cmd"><div class="label">Nếu đã dùng cách B · lấy file từ thư mục vừa xuất<button type="button">Sao chép</button></div><pre>IPA="$WORK/ipa/jp_bank_training.ipa"
+ls -lh "$IPA"</pre></div>
+<h3>1. Mở gói IPA, lấy đường dẫn tới Runner.app</h3>
+<div class="cmd"><div class="label">Terminal · cả hai cách đều dùng khối này<button type="button">Sao chép</button></div><pre>CHECK="$(mktemp -d)"
+ditto -x -k "$IPA" "$CHECK"
+APP="$CHECK/Payload/Runner.app"
+codesign --verify --deep --strict --verbose=2 "$APP"
+for key in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion
+do
+  /usr/libexec/PlistBuddy -c "Print :$key" "$APP/Info.plist"
+done</pre></div>
+<pre class="out">…/Runner.app: valid on disk
+…/Runner.app: satisfies its Designated Requirement
+vn.training.jpbankdemo
+0.7.1
+12</pre>
+<p>Ví dụ trên dùng build 12. Khi kiểm tra IPA đi kèm đợt này, dòng cuối là <b>12</b>. Nếu số khác dự kiến, kiểm tra lại file đã chọn, giá trị cấu hình trang 05 và ngày tạo archive.</p>
+<h3>2. Xem thời hạn profile</h3>
+<div class="cmd"><div class="label">Terminal · thực hiện trên máy của bạn<button type="button">Sao chép</button></div><pre>security cms -D -i "$APP/embedded.mobileprovision" \
+  -o "$CHECK/profile.plist"
+/usr/libexec/PlistBuddy -c 'Print :ExpirationDate' "$CHECK/profile.plist"</pre></div>
+<aside class="note good"><strong>Ý nghĩa của kết quả</strong>Chữ ký hợp lệ xác nhận gói đã ký còn nguyên vẹn. Quyền cài còn phụ thuộc loại profile, thiết bị, chứng chỉ và trạng thái tài khoản. Để xác nhận đúng UDID, xem trang 15.</aside></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>12 / 19</b></footer>
+</article>
+<article id="p13">
+<header><b>JP Bank Demo　/　iOS</b><span>Cài đặt · Terminal</span></header>
+<h2>Cài và mở app trên iPhone</h2>
+<p class="lead">Cách đã dùng trên máy này. Giữ kết nối, mở khóa iPhone và dùng cửa sổ Terminal còn biến APP ở trang 12.</p>
+<main>
+<h3>1. Chọn đúng mã thiết bị</h3>
+<div class="cmd"><div class="label">Hiện các iPhone đang kết nối<button type="button">Sao chép</button></div><pre>xcrun devicectl list devices</pre></div>
+<div class="fields screen"><label>Identifier<input id="phone" autocomplete="off" spellcheck="false" placeholder="Dán mã từ cột Identifier" maxlength="48" pattern="[a-fA-F0-9\-]{20,48}"></label><small>Chỉ điền mã của iPhone cá nhân. Trình duyệt thay mã trong lệnh bên dưới mà không lưu vào tệp.</small></div>
+<p>Trong PDF, thay <code>ID_IPHONE</code> bằng toàn bộ mã ở cột <b>Identifier</b> của iPhone. Kiểm tra đúng dòng máy trước khi chạy lệnh cài.</p>
+<h3>2. Cài bản đã kiểm tra ở trang 12</h3>
+<div class="cmd"><div class="label">Terminal · truyền đường dẫn .app cho devicectl<button type="button">Sao chép</button></div><pre>DEVICE="ID_IPHONE"
+BUNDLE="vn.training.jpbankdemo"
+xcrun devicectl device install app --device "$DEVICE" \
+  --timeout 90 "$APP"</pre></div>
+<p>Tìm <code>App installed</code> và <code>bundleID: vn.training.jpbankdemo</code>. Nếu Xcode báo lỗi, dừng tại đây để tránh mở nhầm bản cũ.</p>
+<h3>3. Mở ứng dụng và đọc lại phiên bản</h3>
+<div class="cmd"><div class="label">Terminal · xác nhận số build vừa cài<button type="button">Sao chép</button></div><pre>xcrun devicectl device process launch --device "$DEVICE" \
+  --timeout 30 "$BUNDLE"
+xcrun devicectl device info apps --device "$DEVICE" \
+  --timeout 20 | grep -F "$BUNDLE"</pre></div>
+<pre class="out">Launched application with vn.training.jpbankdemo bundle identifier.
+振込デモ    vn.training.jpbankdemo    0.7.1    12</pre>
+<p>Nếu iPhone đang khóa, mở khóa máy và chạy lại phần mở app. Trên iPhone tìm <b>振込デモ</b>. Mở ứng dụng, chọn biểu tượng trong màn hình mô phỏng, dùng <b>練習をスキップ</b> rồi thử các tab. Không dùng mẫu khóa thật để thử.</p>
+<aside class="note warn"><strong>Giữ dữ liệu đã chỉnh</strong>Khi nâng cấp, ưu tiên cài đè cùng Bundle ID và cùng nhóm ký. Gỡ bản cũ có thể làm mất cấu hình lưu trên máy.</aside></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>13 / 19</b></footer>
+</article>
+<article id="p14">
+<header><b>JP Bank Demo　/　iOS</b><span>Cài đặt · Giao diện</span></header>
+<h2>Cài bằng Xcode hoặc Device Hub</h2>
+<p class="lead">Đây là lựa chọn thay cho trang 13. Tên cửa sổ thay đổi theo phiên bản Xcode. Trên Xcode 26, bắt đầu ở Devices and Simulators.</p>
+<main>
+<h3>Cửa sổ Devices and Simulators</h3>
+<ol>
+<li>Trong Xcode chọn <b>Window → Devices and Simulators → Devices</b>. Chọn iPhone thật đang mở khóa trong thanh bên.</li>
+<li>Tìm mục <b>Installed Apps</b>. Bấm nút <b>+</b> và chọn IPA nếu hộp thoại cho phép. Nếu cần chọn gói <code>.app</code>, mở thư mục chứa file đã kiểm tra bằng lệnh sau.</li>
+</ol>
+<div class="cmd"><div class="label">Finder · làm sau trang 12<button type="button">Sao chép</button></div><pre>open -R "$APP"</pre></div>
+<p>Chọn <b>Runner.app</b> trong thư mục Payload. Nếu giao diện không nhận file, quay về trang 13 và chạy lệnh cài đã kiểm tra.</p>
+<h3>Phiên bản Xcode có Device Hub</h3>
+<figure><img src="ipa-hinh/device-hub-apps-inspector.png" alt="Device Hub với thanh thiết bị bên trái và tab Apps bên phải" style="max-height:305px"><figcaption>Hình 6. Ảnh minh họa đang chọn Simulator. Khi cài thật, chọn iPhone của bạn trong nhóm thiết bị vật lý · <a href="https://developer.apple.com/documentation/xcode/managing-apps-on-devices" target="_blank" rel="noopener noreferrer">Ảnh từ Apple</a></figcaption></figure>
+<ol><li>Chọn thiết bị thật ở cột trái. Mở tab <b>Apps</b> bên phải.</li><li>Bấm dấu <b>+</b> bên dưới danh sách, chọn <code>jp_bank_training.ipa</code> rồi <b>Open</b>. Đợi app xuất hiện trên iPhone và mở thử.</li></ol>
+<aside class="note "><strong>Nếu chỉ có điện thoại và file IPA</strong>Mở tệp trong Files hoặc gửi qua tin nhắn thường không cài được ứng dụng. Với bản này hãy dùng máy Mac và iPhone đã đăng ký. Với nhóm thử từ xa, cân nhắc kênh TestFlight riêng.</aside></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>14 / 19</b></footer>
+</article>
+<article id="p15">
+<header><b>JP Bank Demo　/　iOS</b><span>Thiết bị và phân phối</span></header>
+<h2>Kiểm tra đúng máy, đúng profile</h2>
+<p class="lead">Khi iPhone khác không nhận IPA, hãy kiểm tra UDID trước khi đăng ký máy mới hay đổi cách ký.</p>
+<main>
+<h3>1. Tìm UDID phần cứng của iPhone</h3>
+<p>Mở <b>Finder → Locations → iPhone → General</b>. Bấm vào thông tin dưới tên thiết bị cho đến khi thấy UDID, sau đó sao chép. Bạn cũng có thể xem thông tin thiết bị trong Xcode. Giữ UDID và tệp profile trên máy cá nhân.</p>
+<div class="cmd"><div class="label">Sau trang 12 · thay UDID_PHAN_CUNG bằng UDID cần tra<button type="button">Sao chép</button></div><pre>UDID="UDID_PHAN_CUNG"
+/usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' \
+  "$CHECK/profile.plist" | awk '{print $1}' | \
+  grep -Fxi "$UDID" &gt;/dev/null \
+  &amp;&amp; echo "Co trong profile" || echo "Can kiem tra lai UDID"</pre></div>
+<p>Nếu không thấy mã, kiểm tra lại UDID, đúng profile và phương thức xuất. Trường <code>ProvisionedDevices</code> có trong profile cho thiết bị được chỉ định. Không áp dụng phép kiểm tra này cho bản App Store.</p>
+<h3>2. Khi cần thêm iPhone cho nhóm thử</h3>
+<div class="flow"><div><b>Xác nhận</b><small>Team và quyền</small></div><i>→</i><div><b>Đăng ký</b><small>UDID chính xác</small></div><i>→</i><div><b>Ký lại</b><small>Profile mới</small></div><i>→</i><div><b>Kiểm tra</b><small>Cài trên máy</small></div></div>
+<ol><li>Kiểm tra thiết bị đã có trong <b>Certificates, Identifiers &amp; Profiles → Devices</b> chưa. Với máy mới, thống nhất với quản trị viên trước khi dùng một suất đăng ký của Team.</li>
+<li>Người có quyền chọn <b>+</b>, chọn nền tảng iOS, nhập tên và UDID, kiểm tra kỹ rồi chọn <b>Register</b>. Nếu Xcode đề xuất tự đăng ký, kiểm tra cùng các thông tin trước khi bấm.</li>
+<li>Cho Xcode cập nhật profile tự động hoặc tạo lại profile thủ công có máy vừa thêm. Xuất lại IPA. File cũ giữ nguyên danh sách thiết bị lúc ký.</li></ol>
+<table><thead><tr><th>Tình huống</th><th>Chứng chỉ và profile cần kiểm tra</th></tr></thead><tbody><tr><td>Máy phát triển</td><td>Apple Development kèm profile Development.</td></tr><tr><td>Ad Hoc cho máy đăng ký</td><td>Apple Distribution và profile Ad Hoc. Chọn Release Testing trong Organizer.</td></tr><tr><td>Chỉ thấy Personal Team</td><td>Có thể thử Run trên máy cá nhân trong giới hạn Apple. Kiểm tra quyền thành viên trước khi dùng chức năng phân phối.</td></tr></tbody></table>
+<p class="small"><a href="https://developer.apple.com/help/account/devices/register-a-single-device/">Đăng ký thiết bị</a> · <a href="https://developer.apple.com/help/account/provisioning-profiles/create-a-development-provisioning-profile/">Development</a> · <a href="https://developer.apple.com/help/account/provisioning-profiles/create-an-ad-hoc-provisioning-profile/">Ad Hoc</a> · <a href="https://developer.apple.com/support/compare-memberships/">Quyền thành viên</a></p></main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>15 / 19</b></footer>
+</article>
+<article id="p16">
+<header><b>JP Bank Demo　/　iOS</b><span>Tra lỗi · 1/3</span></header>
+<h2>Flutter hoặc Xcode chưa build được</h2>
+<p class="lead">Bắt đầu từ dòng lỗi đầu tiên. Các dòng cuối kiểu Command PhaseScriptExecution failed thường chỉ cho biết bước nào đã dừng.</p>
+<main>
+<section class="trouble"><h3>01　Không tìm thấy flutter hoặc Dart SDK version solving failed</h3>Chạy <code>command -v flutter</code> và <code>flutter --version</code>. Đặt lại PATH theo trang 02. Kiểm tra SDK trong IDE và Terminal. Với mã nguồn này, ưu tiên Flutter 3.41.6 trên máy đã thử. Không hạ yêu cầu SDK trong pubspec chỉ để vượt lỗi.</section>
+<section class="trouble"><h3>02　Xcode yêu cầu license hoặc active developer directory bị sai</h3>Mở Xcode một lần, xem và chấp nhận điều khoản nếu đồng ý, đợi cài thành phần bổ sung. Để chọn Xcode chỉ trong cửa sổ hiện tại, dùng khối dưới. Nếu cần iOS SDK, kiểm tra <b>Settings → Components</b> trong Xcode.</section>
+<div class="cmd"><div class="label">Ưu tiên bản Xcode cài trong Applications<button type="button">Sao chép</button></div><pre>export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
+xcodebuild -version
+xcodebuild -showsdks
+flutter doctor -v</pre></div>
+<section class="trouble"><h3>03　pub get lỗi mạng, thiếu gói hoặc lockfile thay đổi</h3>Kiểm tra kết nối tới pub.dev, proxy và giờ trên Mac. Chạy lại <code>flutter pub get</code> trong <code>$WORK/src</code>. Chỉ chạy với <code>--offline</code> nếu cache đã đủ gói. Không cần cập nhật toàn bộ dependency chỉ vì có phiên bản mới.</section>
+<section class="trouble"><h3>04　Check generated artwork against assets/icons</h3>Trong bản sao, chạy hai lệnh Dart ở trang 05. Lần này ba tệp app_browser.vec, app_clock.vec và bank_yuki.vec khác kết quả biên dịch trên SDK máy ký. Kiểm tra lại sau khi biên dịch từ SVG. Nếu còn lỗi, đối chiếu tên tệp SVG và .vec, tránh xóa nguyên thư mục tài nguyên.</section>
+<section class="trouble"><h3>05　Generated.xcconfig bị thiếu, Pods hoặc module cũ</h3>Quay về bản sao sạch theo trang 04–05 và mở <code>Runner.xcworkspace</code>. Lần build này không có Podfile và không cần chạy pod install. Nếu nhánh mới dùng CocoaPods và thực sự có <code>ios/Podfile</code>, làm theo thông báo của Flutter sau pub get.</section>
+<section class="trouble"><h3>06　Archive bị mờ, thiếu chỗ hoặc lệnh báo No such file</h3>Kiểm tra Runner và Any iOS Device. Dùng <code>df -h</code> để xem dung lượng, <code>echo "$WORK"</code> để kiểm tra đường dẫn. Khi đổi cửa sổ Terminal, khôi phục biến theo trang 19. Không xóa cache hoặc archive thuộc dự án khác.</section>
+</main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>16 / 19</b></footer>
+</article>
+<article id="p17">
+<header><b>JP Bank Demo　/　iOS</b><span>Tra lỗi · 2/3</span></header>
+<h2>Lỗi chứng chỉ, Team và xuất IPA</h2>
+<p class="lead">Các bước dưới dành cho bản Development cài cá nhân. Xem thông báo đầy đủ trước khi thay đổi chứng chỉ hoặc cấu hình nhóm.</p>
+<main>
+<div class="cmd"><div class="label">Cách B · đọc lỗi, chỉ hỏi các file đã tạo<button type="button">Sao chép</button></div><pre>grep -inE 'error:|failed|provisioning profile|certificate' \
+  "$WORK/logs/archive.txt" | head -n 12
+tail -n 25 "$WORK/logs/export.txt"</pre></div>
+<p class="small">Nếu chưa tới bước Export, file export.txt có thể chưa tồn tại. Với cách A, mở <b>Report Navigator</b> bằng ⌘ 9 và chọn lần Archive gần nhất.</p>
+<section class="trouble"><h3>07　Signing for Runner requires a development team</h3>Kiểm tra <b>TARGETS → Runner → Signing &amp; Capabilities → Release</b>. Ở cách B, <code>echo "$TEAM_ID"</code> phải ra đúng Team ID của Membership details. Nếu vừa mở lại Terminal, cần gán lại biến rồi chạy Archive.</section>
+<section class="trouble"><h3>08　No signing certificate hoặc 0 valid identities found</h3>Trong Keychain Access, chọn <b>login → My Certificates</b>. Mở mũi tên bên cạnh chứng chỉ và kiểm tra có khóa riêng. Nếu thiếu, nhờ người quản lý nhóm khôi phục chứng chỉ kèm khóa qua kênh an toàn hoặc tạo chứng chỉ mới theo quyền được cấp. Tệp .cer riêng lẻ không chứa khóa riêng.</section>
+<section class="trouble"><h3>09　No profiles for … were found hoặc profile không chứa iPhone</h3>So khớp Team, Bundle ID, loại profile và UDID trên trang 15. Kết nối mạng để Xcode làm mới hồ sơ, mở bước ký ở trang 07 rồi thử lại. Lệnh trang 10 chủ động dùng tài nguyên ký đã có.</section>
+<section class="trouble"><h3>10　Failed to register bundle identifier hoặc App ID is not available</h3>Kiểm tra đang chọn đúng tài khoản có quyền với <code>vn.training.jpbankdemo</code>. Đổi Bundle ID sẽ tạo một ứng dụng riêng. Nếu cần cập nhật đè, giữ nguyên ID và giải quyết quyền với Team cũ.</section>
+<section class="trouble"><h3>11　ARCHIVE SUCCEEDED nhưng không có file IPA</h3>Archive và Export là hai thao tác riêng. Thực hiện trang 09 hoặc 11. Nếu có <code>exportArchive</code> báo lỗi, kiểm tra file plist bằng <code>plutil -p</code>, tên phương thức và Team. Chọn thư mục xuất mới, giữ archive hiện có.</section>
+<section class="trouble"><h3>12　Chỉ thấy lựa chọn App Store hoặc Release Testing thất bại</h3>Xác nhận archive thuộc Runner cho iOS. Chọn Debugging nếu mục tiêu là cài máy phát triển đã đăng ký. Với Release Testing cần quyền phân phối, Apple Distribution và profile đúng. Xem trang 15.</section>
+</main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>17 / 19</b></footer>
+</article>
+<article id="p18">
+<header><b>JP Bank Demo　/　iOS</b><span>Tra lỗi · 3/3</span></header>
+<h2>iPhone từ chối cài hoặc không mở</h2>
+<p class="lead">Kiểm tra lần lượt kết nối, bản ký, số build và trạng thái ứng dụng. Có thể thay cáp hoặc kết nối lại mà vẫn giữ IPA đã xuất.</p>
+<main>
+<section class="trouble"><h3>13　Không thấy iPhone hoặc hiện unavailable</h3>Mở khóa điện thoại, dùng cáp truyền dữ liệu và kiểm tra Trust. Mở Devices and Simulators. Nếu thiết bị đang chuẩn bị dịch vụ phát triển, chờ hoàn tất. Kiểm tra Xcode và iOS có tương thích trước khi nâng cấp môi trường.</section>
+<section class="trouble"><h3>14　Connection was invalidated hoặc Connection reset by peer</h3>Lỗi này đã xảy ra khi đọc danh sách app qua mạng nội bộ. Chạy lại <code>xcrun devicectl list devices</code>, đợi trạng thái paired rồi thử lại. Nếu vẫn lỗi, dùng cáp trực tiếp, giữ máy mở khóa và kiểm tra mạng hoặc VPN. Không cần ký lại chỉ vì lỗi kết nối.</section>
+<section class="trouble"><h3>15　Developer Mode disabled hoặc Untrusted Developer</h3>Làm theo trang 03. Nếu iOS yêu cầu tin cậy nhà phát triển, vào <b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị</b>. Kiểm tra đúng danh tính của nhóm ký trước khi xác nhận. Kết nối Internet nếu iOS cần xác minh.</section>
+<section class="trouble"><h3>16　A valid provisioning profile for this executable was not found</h3>Thử lại trang 12 và 15. Nếu UDID chưa nằm trong profile, bổ sung thiết bị theo quyền của Team và ký lại. Nếu profile hoặc chứng chỉ hết hạn, cấp lại rồi xuất bản ký mới. Không chỉnh sửa nội dung trong Payload sau khi ký.</section>
+<section class="trouble"><h3>17　Cài đè thất bại, vẫn hiện bản cũ hoặc mất biểu tượng</h3>Đọc số build bằng trang 13. So lại Bundle ID và nhóm ký của bản cũ. Tìm <b>振込デモ</b> trong App Library. Nếu chỉ icon cũ do cache, thử mở lại hoặc khởi động lại iPhone. Tránh gỡ ứng dụng khi chưa có cách khôi phục dữ liệu.</section>
+<section class="trouble"><h3>18　Bấm vào app rồi thoát, hoặc không chạy khi rút cáp</h3>Xác nhận đúng bản Release, kiểm tra hạn profile và trạng thái tin cậy. Xem nhật ký thiết bị từ Xcode hoặc Console trên Mac, lọc Runner theo thời điểm mở app. Khi gửi lỗi, che ID máy, đường dẫn cá nhân và dữ liệu tài khoản.</section>
+<aside class="note good"><strong>Cần phân biệt hai màn hình</strong>Sau khi mở ứng dụng iOS, bạn sẽ thấy Home mô phỏng bên trong app. Chạm biểu tượng bài tập ở hàng 5, cột 3 hoặc tìm bằng từ khóa bank để vào luồng luyện tập.</aside>
+</main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>18 / 19</b></footer>
+</article>
+<article id="p19">
+<header><b>JP Bank Demo　/　iOS</b><span>Tham khảo nhanh</span></header>
+<h2>Lần build tiếp theo</h2>
+<p class="lead">Mỗi bản nên có thư mục riêng để bạn có thể xác định mã nguồn, số build và chữ ký đã dùng nếu cần kiểm tra lại.</p>
+<main>
+<h3>Danh sách kiểm tra trước khi bàn giao</h3>
+<table><thead><tr><th>Giai đoạn</th><th>Dấu hiệu hoàn tất</th></tr></thead><tbody><tr><td>01 · Chuẩn bị</td><td>Đúng thư mục, SDK, Team và thiết bị. Đã lưu mã mới, kiểm tra file chưa được Git theo dõi.</td></tr><tr><td>02 · Cấu hình</td><td>Cập nhật BUILD_NO ở trang 05. Xác nhận số mới trong Generated.xcconfig và các bài test đã qua.</td></tr><tr><td>03 · Ký và xuất</td><td>Có archive và tệp .ipa. Lần tiếp theo chọn A hoặc B, không cần làm cả hai.</td></tr><tr><td>04 · Kiểm tra</td><td>Đúng Bundle ID, phiên bản và số build. Chữ ký hợp lệ và profile cho phép iPhone.</td></tr><tr><td>05 · Cài thử</td><td>Cài đè, mở ứng dụng, xác nhận số build. Kiểm tra dữ liệu mẫu, icon và các tab chính.</td></tr></tbody></table>
+<h3>Nếu đóng Terminal giữa chừng</h3>
+<p>Đặt lại PATH ở trang 02. Tìm thư mục đúng trong Finder, thay <code>TEN_THU_MUC</code> bên dưới. Kiểm tra kết quả trước khi tiếp tục. Thực hiện lại bước gán biến Team hoặc thiết bị nếu lệnh kế tiếp cần.</p>
+<div class="cmd"><div class="label">Khôi phục một bản build có sẵn<button type="button">Sao chép</button></div><pre>WORK="/Volumes/MyData/JPBank-builds/TEN_THU_MUC"
+ls "$WORK"
+cd "$WORK/src"
+grep '^FLUTTER_BUILD_' ios/Flutter/Generated.xcconfig</pre></div>
+<p>Để cài lại IPA, bắt đầu ở trang 12. Để đóng gói lại archive đã ký, mở <code>open "$WORK/Runner.xcarchive"</code> và chọn trang 09. Để lấy thay đổi mới của mã nguồn, làm lại từ trang 04.</p>
+<aside class="note warn"><strong>Bảo quản bản ký</strong>Giữ IPA và archive riêng theo phiên bản. Giữ log để chẩn đoán khi cần. Không đưa profile, khóa riêng, mã thiết bị, tệp cấu hình cá nhân hay danh sách thiết bị lên Git. Không gửi nguyên thư mục build cho bên ngoài.</aside>
+<h3>Tài liệu chính thức</h3>
+<p class="small"><a href="https://docs.flutter.dev/platform-integration/ios/setup">Flutter · Cài công cụ và ghép đôi</a>　/　<a href="https://docs.flutter.dev/deployment/ios">Flutter · Build và phát hành iOS</a></p>
+<p class="small"><a href="https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices">Apple · Chọn Team</a>　/　<a href="https://developer.apple.com/documentation/xcode/creating-an-archive-of-your-app">Tạo archive</a>　/　<a href="https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices">Xuất cho thiết bị đã đăng ký</a>　/　<a href="https://developer.apple.com/documentation/xcode/managing-apps-on-devices">Cài IPA</a>　/　<a href="https://developer.apple.com/support/xcode/">Phiên bản Xcode</a></p>
+</main>
+<footer><a href="#p01">↑ Mục lục</a><span>Flutter · Runner · vn.training.jpbankdemo</span><b>19 / 19</b></footer>
+</article>
+<dialog id="photo"><button>Đóng</button><img alt=""></dialog>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const jump = byId('jump');
+for (const page of document.querySelectorAll('article')) {
+  const heading = page.querySelector('h1,h2');
+  jump.add(new Option(page.id.slice(1)+' · '+heading.textContent,page.id));
+}
+jump.onchange = () => {
+  const dest=byId(jump.value);
+  if(location.hash==='#'+jump.value) dest.scrollIntoView();
+  else location.hash=jump.value;
+};
+const observe = new IntersectionObserver(entries=>{
+  for (const entry of entries) if (entry.isIntersecting) jump.value=entry.target.id;
+},{rootMargin:'-15% 0px -75% 0px'});
+document.querySelectorAll('article').forEach(page=>observe.observe(page));
+const samples = new Map();
+document.querySelectorAll('.cmd pre').forEach(pre=>samples.set(pre,pre.textContent));
+const number = id => byId(id).checkValidity() ? byId(id).value.trim() : '';
+function updateExamples() {
+  for(const [pre,template] of samples) {
+    pre.textContent=template.replaceAll('TEAM_ID_CUA_BAN',number('team').toUpperCase()||'TEAM_ID_CUA_BAN')
+       .replaceAll('ID_IPHONE',number('phone')||'ID_IPHONE')
+       .replace('BUILD_NO=12','BUILD_NO='+(number('build')||'12'));
+  }
+}
+['team','build','phone'].forEach(id=>byId(id).addEventListener('input',updateExamples));
+updateExamples();
+for(const btn of document.querySelectorAll('.cmd button')){
+  btn.addEventListener('click',async()=>{
+    const pre=btn.closest('.cmd').querySelector('pre');
+    const code=pre.textContent;
+    if (/TEAM_ID_CUA_BAN|ID_IPHONE/.test(code)){
+      const id=code.includes('TEAM_ID_CUA_BAN')?'team':'phone';
+      byId(id).focus(); btn.textContent='Điền mã trước';
+    } else {
+      try {await navigator.clipboard.writeText(code);btn.textContent='Đã chép';}
+      catch {
+        const sel=window.getSelection(),range=document.createRange();
+        range.selectNodeContents(pre);sel.removeAllRanges();sel.addRange(range);btn.textContent='Nhấn ⌘ C';
+      }
+    }
+    setTimeout(()=>btn.textContent='Sao chép',2600);
+  });
+}
+const dialog=byId('photo');
+document.querySelectorAll('figure img').forEach(img=>{
+  img.tabIndex=0;img.setAttribute('role','button');img.title='Phóng to hình';
+  img.onclick=()=>{const zoom=dialog.querySelector('img');zoom.src=img.src;zoom.alt=img.alt;dialog.showModal()};
+  img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};
+});
+dialog.onclick=()=>dialog.close();
+window.addEventListener('beforeprint',()=>{if(dialog.open)dialog.close();for(const [pre,sample] of samples)pre.textContent=sample;});
+window.addEventListener('afterprint',updateExamples);
+</script>
+</body></html>

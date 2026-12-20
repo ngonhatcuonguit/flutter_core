@@ -6,6 +6,12 @@ Nhân viên chọn một bộ dữ liệu mẫu trên điện thoại, tìm bi�
 
 **Đã có bản thử trên nhánh `feature/jp-bank-demo`** từ `core_branch@a4fe3d7`. Xem [hướng dẫn chạy, chỉnh cấu hình và ký trên hai máy Mac](../../README.md), [38 ảnh giao diện](previews/README.md) và [trang so sánh trực tiếp với video](doi-chieu.html). Nhấn giữ icon ngân hàng trên Home mô phỏng hoặc tab **アカウント** để chỉnh dữ liệu.
 
+## Cài cá nhân trên iPhone
+
+[Mở sổ tay build IPA có hình minh họa](08-build-ipa.html) trong Safari hoặc Chrome. Giữ thư mục [ipa-hinh](ipa-hinh) cùng cấp với tệp HTML. Có hai cách xuất IPA, kiểm tra chữ ký, hướng dẫn cài đặt và bảng tra lỗi.
+
+Ngày 20/12/2026 đã build bản **0.7.1 (11)**, ký Development và mở trên iPhone 14 Pro Max. Phiên bản trong mã nguồn vẫn là `0.7.1+10`. Số 11 được truyền qua `--build-number` trong thư mục dựng riêng. Flutter Analyze không báo lỗi, 55 bài kiểm thử đã qua, công cụ kiểm tra xác nhận 113 icon.
+
 ## Kiểm tra bản 0.7.1+10
 
 - Flutter 3.41.6 trên máy Mac ký iOS đã chạy phân tích tĩnh và 54 bài kiểm thử. Đã kiểm tra 110 tệp SVG và 110 tệp vector tương ứng trong IPA. Kiểm thử ở mật độ 2× và 3× kiểm tra biểu tượng bài tập, 14 ô Home và 23 dịch vụ khi cuộn danh mục. Tên dài của ngân hàng được kiểm tra ở chiều rộng 375 điểm cả khi mở bàn phím. Mã nguồn dùng thư mục dựng sạch để tránh các tệp cũ của dự án gốc. Không đổi Team trong mã nguồn.

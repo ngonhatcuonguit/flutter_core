@@ -6,6 +6,8 @@
 
 ## iPhone 14 Pro Max với iOS 27.3
 
+**Cập nhật ngày 20/12/2026** · Để tự cài lên iPhone cá nhân, xem [19 trang hướng dẫn xuất IPA có hình](08-build-ipa.html). Máy ký đã xuất bản Development 0.7.1 (11) trên macOS 15.6 với Xcode 26.0 và Flutter 3.41.6. Đã xác nhận cài và mở được trên iPhone 14 Pro Max đang ghép đôi. Phần sau dành cho phương án Ad Hoc và các cấu hình SDK khác.
+
 **Có thể cài trực tiếp bằng Ad Hoc** nếu Team Apple Developer còn hoạt động và profile của IPA chứa đúng UDID máy. [Apple liệt kê iPhone 14 Pro Max trong các máy dùng iOS 27](https://support.apple.com/guide/iphone/iphone-models-compatible-with-ios-27-iphe3fa5df43/27/ios/27). Đối chiếu ngày và mã build hệ điều hành tại [Apple Developer Releases](https://developer.apple.com/news/releases/). Trên điện thoại, kiểm tra **Cài đặt → Cài đặt chung → Giới thiệu → Phiên bản iOS**.
 
 ### Chuẩn bị máy Mac ký
