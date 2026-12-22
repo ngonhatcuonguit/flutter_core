@@ -31,7 +31,7 @@ Nguồn `jp_bank.mp4` dài **144,83 giây**, dọc **384 × 848 px**, 3.760 khun
 | 02:17,3–02:22,5 | T7 | Biểu tượng tam giác cam, エラーが発生しました。, nội dung 取引制限エラー và nút 閉じる | Lỗi do kịch bản định sẵn. Không suy ra thiếu tiền, mất mạng hay trạng thái tài khoản thật |
 | 02:22,5–02:24,8 | T0 | Đóng bảng lỗi về lịch sử chuyển ban đầu | Xóa lệnh nháp. Số dư, sao kê và danh sách người nhận cũ giữ nguyên |
 
-## Điều hướng của bản 0.6.0
+## Điều hướng sau khi đối chiếu hai video bổ sung
 
 ```mermaid
 flowchart TD
@@ -46,7 +46,7 @@ flowchart TD
   B0 --> S0["S0 · Mở sao kê"] --> S1["S1 · Sao kê"]
   S1 -->|Đóng| B0
   B0 --> T0["T0 · Lịch sử chuyển"]
-  T0 -->|Chọn người nhận cũ| T3
+  T0 -->|Chọn người nhận cũ| T5
   T0 --> T1["T1 · Ngân hàng"] --> T2["T2 · Chi nhánh"]
   T2 --> T3["T3 · Tài khoản nhận"]
   T3 -->|Tra tên| T4["T4 · Xác nhận tên"]
@@ -55,6 +55,21 @@ flowchart TD
   T5 --> T6["T6 · Chờ"] --> T7["T7 · Lỗi hạn chế"]
   T7 -->|Đóng| T0
 ```
+
+### Hai bản ghi bổ sung ngày 22/12/2026
+
+Hai video dùng người nhận có sẵn trong lịch sử. Kiểm tra bằng `flutter test test/video_flows_test.dart`. Bộ kiểm thử dựng tài khoản hư cấu có bốn dòng sao kê và số dư 355円. Dữ liệu mặc định cùng cấu hình đã lưu của người dùng được giữ nguyên.
+
+| Mốc video 1 | Mốc video 2 | Kiểm tra |
+|---|---|---|
+| — | 00:00–00:07 | Từ lưới luyện tập qua trạng thái chờ đến Home. Dùng cử chỉ thử riêng. |
+| 00:03–00:08 | 00:10–00:15 | Chọn người cũ từ 履歴, kiểm tra thông tin, số tiền trống hiển thị 0円 và nút đang tắt. |
+| 00:08–00:10 | 00:15–00:18 | Nhập 1 → 10 → 100, kiểm tra số dư và ngày phía trên bàn phím. Chọn 完了 để thấy tên người gửi và nút 確認へ進む. |
+| 00:10–00:15 | 00:18–00:22 | Khi chờ, không nhận thêm thao tác. Lỗi hạn chế hiện trên lịch sử. Chọn 閉じる để hạ bảng và xóa nháp. |
+| 00:17–00:19 | 00:24–00:27 | Đóng chức năng bằng ×, màn hình trượt xuống rồi Home có một lượt chờ. Số dư không đổi. |
+| — | 00:27–00:38 | Mở 取引明細, kiểm tra bốn dòng từ mới đến cũ, phí trước khoản chuyển trùng giờ và mã. Cuộn xuống giữ kỳ xem rồi cuộn về đầu và đóng. |
+
+Các mốc dùng để đối chiếu thứ tự và trạng thái. Không lưu mẫu đăng nhập, thông tin người thật hay video vào kho mã. Thông báo hạn chế trong bài tập vẫn ghi rõ đây là mô phỏng.
 
 ## Hành vi bổ sung ngoài phần nhìn thấy
 
@@ -79,7 +94,7 @@ flowchart TD
 
 | Tình huống | Kết quả xác định |
 |---|---|
-| Chọn T0 → người cũ | Đi thẳng tới T3 với thông tin đã điền, vẫn cần xác nhận tên. Nút 戻る ở T3 quay lại T0. Đường thao tác chính đi qua 新しい振込先 |
+| Chọn T0 → người cũ | Chạm một dòng trong 履歴 mở thẳng T5 với người nhận đã chọn. 戻る quay về T0 và xóa nháp. Chỉ đi qua T3 và T4 khi chọn 新しい振込先 |
 | Tìm ngân hàng hoặc chi nhánh | Lọc local theo tên, bí danh hoặc mã. Chuyển `０１２` thành `012`, giữ số 0 đầu. Từ khóa trống ở T1 hiện đủ 9 ô, ở T2 chưa gợi ý. Không khớp thì hiện 該当なし. Chạm ? để xem thông tin người nhận của bài tập |
 | Chuyển ngân hàng, chi nhánh, loại hoặc sửa số sau khi tra tên | Xóa mọi lựa chọn phụ thuộc, tên đã xác nhận và số tiền nháp. Không được đi tiếp với tên cũ kể cả khi gõ lại số trước |
 | Nút tra tên sáng nhưng số chưa đủ | Khi bấm, giải thích yêu cầu 7 số của bài tập. Đủ số nhưng không có trong kịch bản thì hiện `デモデータにありません` ngay tại form. Không tự tạo tên |

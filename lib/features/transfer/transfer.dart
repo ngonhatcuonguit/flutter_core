@@ -86,12 +86,12 @@ class _TransferPageState extends State<TransferPage> {
       case _Step.branches:
         go(_Step.banks);
       case _Step.account:
-        go(fromHistory ? _Step.history : _Step.branches);
+        go(_Step.branches);
       case _Step.confirmName:
         clearName();
         go(_Step.account);
       case _Step.amount:
-        go(_Step.account);
+        go(fromHistory ? _Step.history : _Step.account);
     }
   }
 
@@ -101,15 +101,23 @@ class _TransferPageState extends State<TransferPage> {
     branch = scenario.branch(item);
     number.text = item['accountNumber'];
     type = item['accountType'];
-    go(_Step.account);
+    // A history row is already a complete recipient in the local scenario.
+    // Only a new destination needs the separate name lookup and review.
+    recipient = item;
+    accepted = true;
+    go(_Step.amount);
   }
 
   void help() {
-    final p = scenario.target;
+    final p = fromHistory ? recipient! : scenario.target;
+    final instruction = fromHistory
+        ? '履歴の振込先を確認し、金額を入力してください。'
+        : '口座番号を入力し、「受取人名確認」を押してください。名前を確認したら「次へ」を押して金額の入力に進みます。';
     showGuide(
       context,
       '振り込みの練習',
-      "${scenario.bank(p['bankId'])['name']}\n${scenario.branch(p)['name']}（${p['branchCode']}）\n${accountKind(p['accountType'])}　${p['accountNumber']}\n${p['nameKana']} 様\n${yen(scenario.exercise['suggestedYen'])}円\n\n口座番号を入力し、「受取人名確認」を押してください。名前を確認したら「次へ」を押して金額の入力に進みます。実際の送金はありません。",
+      "${scenario.bank(p['bankId'])['name']}\n${scenario.branch(p)['name']}（${p['branchCode']}）\n${accountKind(p['accountType'])}　${p['accountNumber']}\n${p['nameKana']} 様\n${yen(scenario.exercise['suggestedYen'])}円\n\n$instruction"
+          '実際の送金はありません。',
     );
   }
 
@@ -181,7 +189,7 @@ class _TransferPageState extends State<TransferPage> {
 
   Future<void> finish() async {
     if (waiting || !valid || !accepted) return;
-    if (!await showProgress(460) || !mounted) return;
+    if (!await showProgress(fromHistory ? 1000 : 460) || !mounted) return;
     go(_Step.history);
     final exercise = scenario.exercise;
     await showGeneralDialog<void>(
@@ -448,7 +456,7 @@ class _TransferPageState extends State<TransferPage> {
             Expanded(
               child: step == _Step.account
                   ? ActionButton('次へ', accepted ? () => go(_Step.amount) : null)
-                  : ActionButton('確認へ進む', valid ? finish : null),
+                  : ActionButton('確認へ進む', valid && !waiting ? finish : null),
             ),
           ],
         ),
@@ -1006,6 +1014,8 @@ class _TransferPageState extends State<TransferPage> {
               key: const Key('amount'),
               controller: amount,
               focusNode: amountFocus,
+              // Keep the balance and date visible above the number pad.
+              scrollPadding: const EdgeInsets.fromLTRB(16, 16, 16, 185),
               textAlign: TextAlign.right,
               keyboardType: TextInputType.number,
               style: jp(21),
@@ -1023,9 +1033,15 @@ class _TransferPageState extends State<TransferPage> {
                 focusedBorder: const UnderlineInputBorder(
                   borderSide: BorderSide(color: blue, width: 1.5),
                 ),
-                suffixText: ' 円',
-                suffixStyle: jp(15, weight: 600),
+                suffixIconConstraints: const BoxConstraints(minWidth: 20),
+                suffixIcon: Align(
+                  alignment: Alignment.centerRight,
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text('円', style: jp(15, weight: 600)),
+                ),
                 hintText: '0',
+                hintStyle: jp(21, color: line),
                 errorText: value > scenario.balance
                     ? '残高が不足しています'
                     : value > scenario.home['transferLimit']

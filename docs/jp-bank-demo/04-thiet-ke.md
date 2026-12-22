@@ -120,11 +120,11 @@ Trình biên dịch xử lý tuần tự trong một tiến trình Dart. Nếu x
 | Thao tác | Thời lượng cài trong Flutter |
 |---|---|
 | Hoàn thành hoặc bỏ qua bài vẽ | 570 ms trên màn vẽ rồi 1.210 ms trên tổng quan. Trong lúc chờ, số dư tạm hiển thị 0円, các ô thông tin để trống, các nút bên dưới không nhận chạm. Dữ liệu đã lưu xuất hiện khi lớp mờ bắt đầu tan |
-| Mở sao kê, mở chuyển khoản | 2.250 ms và 1.900 ms, gồm lớp mờ, khung trượt từ dưới lên và nội dung hiện dần |
+| Mở sao kê, mở chuyển khoản | 1.800 ms và 1.900 ms, gồm lớp mờ, khung trượt từ dưới lên và nội dung hiện dần |
 | Tra tên đúng trong kịch bản | 500 ms trước khi chuyển sang thẻ kiểm tra |
-| Bấm xác nhận cuối | Chờ 460 ms rồi trượt bảng hạn chế lên trong 320 ms |
+| Bấm xác nhận cuối | Chờ 1.000 ms nếu chọn người cũ hoặc 460 ms với người mới, sau đó trượt bảng hạn chế lên trong 320 ms |
 
-Các thời lượng này được chọn sau khi xem chậm video. Tốc độ khung hình trên thiết bị cần đo riêng. Khi bật Giảm chuyển động, app bỏ phần chuyển động và thời gian chờ mô phỏng.
+Đóng sao kê hoặc chuyển khoản từ Home dùng 1.780 ms cho hiệu ứng trượt xuống, khoảng nghỉ và một lượt chờ trên Home. Các thời lượng này được chọn sau khi xem chậm video. Tốc độ khung hình trên thiết bị cần đo riêng. Khi bật Giảm chuyển động, app bỏ phần chuyển động và thời gian chờ mô phỏng.
 
 ## Cách nghiệm thu mục tiêu trên 95%
 

@@ -40,7 +40,7 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7
 
 - **Cấu hình tiếng Nhật và tiếng Việt** có tám nhóm. Bấm vào một giao dịch, người nhận hoặc ngân hàng để sửa. **反映** đưa thay đổi về bản nháp, **プレビュー** để kiểm tra số dư và **保存して開始** để lưu vào máy. Xem [hướng dẫn từng nhóm](docs/jp-bank-demo/02-du-lieu-local.md).
 - **Sao kê** có khung chờ riêng và kỳ xem ghim khi cuộn. Chọn **期間選択** rồi chọn khoảng nhanh, nhập ngày hoặc mở lịch. Chọn **照会** để lọc, **全期間** để bỏ lọc, **表示順** để đảo thứ tự hoặc **メモ** để đọc ghi chú.
-- **Chuyển khoản** cho phép chọn người cũ, chạm **?** để đọc hướng dẫn và thử sửa ngày, tên người gửi trong lượt. Dữ liệu vừa nhập trong lượt sẽ bị xóa khi kết thúc. Kết quả vẫn là tình huống hạn chế giao dịch.
+- **Chuyển khoản** cho phép chọn người cũ trong **履歴** để nhập số tiền ngay. Người mới đi qua bước kiểm tra tên. Chạm **?** để đọc hướng dẫn, thử sửa ngày và tên người gửi trong lượt. Dữ liệu vừa nhập trong lượt sẽ bị xóa khi kết thúc. Kết quả vẫn là tình huống hạn chế giao dịch.
 - **Bàn phím Nhật** hỗ trợ nhập kanji, hiragana, katakana, khoảng trắng tiếng Nhật và số toàn chiều rộng. Có thể gõ `２０２６年１２月１４日 ９時０５分`, `１，２３４円` hoặc `０．４％` trong các ô tương ứng của cấu hình.
 
 ## Lưu ý khi sử dụng

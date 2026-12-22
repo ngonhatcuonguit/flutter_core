@@ -599,11 +599,11 @@ void _openFlow(BuildContext context, _Flow flow) {
     PageRouteBuilder<void>(
       transitionDuration: motion(
         context,
-        flow == _Flow.statement ? 2250 : 1900,
+        flow == _Flow.statement ? 1800 : 1900,
       ),
       reverseTransitionDuration: motion(
         context,
-        flow == _Flow.statement ? 1150 : 460,
+        flow == _Flow.savings ? 460 : 1780,
       ),
       pageBuilder: (_, _, _) => switch (flow) {
         _Flow.transfer => const TransferPage(),
@@ -612,8 +612,11 @@ void _openFlow(BuildContext context, _Flow flow) {
       },
       transitionsBuilder: (context, animation, _, child) {
         final t = animation.value;
-        if (t >= 1) return child;
         final closing = animation.status == AnimationStatus.reverse;
+        if (flow != _Flow.savings && (closing || animation.isCompleted)) {
+          return _returnToDashboard(child, 1 - t);
+        }
+        if (t >= 1) return child;
         final veil = closing ? const Interval(0, .5).transform(t) : 1.0;
         final body = Interval(
           closing ? .84 : .94,
@@ -654,6 +657,40 @@ void _openFlow(BuildContext context, _Flow flow) {
           ),
         );
       },
+    ),
+  );
+}
+
+// Both recordings show the sheet leaving first, a brief view of Home,
+// then a single refresh. Keep the same page mounted during the slide so a
+// scrolled statement or an in-progress form does not jump back to its start.
+Widget _returnToDashboard(Widget child, double elapsed) {
+  final slide = const Interval(
+    0,
+    .18,
+    curve: Curves.easeInOutCubic,
+  ).transform(elapsed);
+  final loading =
+      const Interval(.38, .44).transform(elapsed) *
+      (1 - const Interval(.92, 1).transform(elapsed));
+  return AbsorbPointer(
+    absorbing: elapsed > 0,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        FractionalTranslation(translation: Offset(0, slide), child: child),
+        if (loading > 0)
+          Opacity(
+            opacity: loading,
+            child: const ColoredBox(
+              color: Color(0xc0ffffff),
+              child: Padding(
+                padding: EdgeInsets.only(top: 18),
+                child: Center(child: Dots()),
+              ),
+            ),
+          ),
+      ],
     ),
   );
 }
