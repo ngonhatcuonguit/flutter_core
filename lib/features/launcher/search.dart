@@ -21,7 +21,6 @@ class SearchOverlay extends StatefulWidget {
     required this.focus,
     required this.query,
     required this.data,
-    required this.resultKey,
     required this.open,
     required this.actions,
     required this.close,
@@ -31,7 +30,6 @@ class SearchOverlay extends StatefulWidget {
   final FocusNode focus;
   final TextEditingController query;
   final Scenario data;
-  final GlobalKey resultKey;
   final AppAction open;
   final AppAction actions;
   final VoidCallback close;
@@ -42,6 +40,7 @@ class SearchOverlay extends StatefulWidget {
 
 class _SearchOverlayState extends State<SearchOverlay> {
   bool expanded = false;
+  final firstIcon = GlobalKey<IconAnchorState>();
 
   List<LauncherApp> matches(String input) {
     final layout = HomeLayout.read(widget.data);
@@ -250,7 +249,11 @@ class _SearchOverlayState extends State<SearchOverlay> {
                         Expanded(
                           child: i + j >= count
                               ? const SizedBox.shrink()
-                              : _tile(apps[i + j], math.min(width * .158, 72)),
+                              : _tile(
+                                  apps[i + j],
+                                  math.min(width * .158, 72),
+                                  i + j == 0,
+                                ),
                         ),
                     ],
                   ),
@@ -264,23 +267,24 @@ class _SearchOverlayState extends State<SearchOverlay> {
     );
   }
 
-  Widget _tile(LauncherApp app, double size) {
+  Widget _tile(LauncherApp app, double size, bool first) {
     final primary = app == LauncherApp.exercise;
     final name = app.title(context, widget.data);
-    return Builder(
-      builder: (ctx) => PressScale(
+    return IconAnchor(
+      key: first ? firstIcon : null,
+      builder: (key, bounds) => PressScale(
         key: primary
             ? const Key('result-icon')
             : Key('suggestion-${app.asset}'),
-        onTap: () => widget.open(ctx, app),
-        onLongPress: () => widget.actions(ctx, app),
+        onTap: () => widget.open(bounds(), app),
+        onLongPress: () => widget.actions(bounds(), app),
         child: Semantics(
           label: name,
           button: true,
           excludeSemantics: true,
           child: Column(
             children: [
-              TileArt(app, key: primary ? widget.resultKey : null, size: size),
+              TileArt(app, key: key, size: size),
               const SizedBox(height: 4),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -361,7 +365,14 @@ class _SearchOverlayState extends State<SearchOverlay> {
         onSubmitted: (value) {
           final results = matches(value);
           if (normalize(value).isNotEmpty && results.isNotEmpty) {
-            widget.open(context, results.first);
+            final rect =
+                firstIcon.currentState?.bounds() ??
+                Rect.fromCenter(
+                  center: MediaQuery.sizeOf(context).center(Offset.zero),
+                  width: 60,
+                  height: 60,
+                );
+            widget.open(rect, results.first);
           }
         },
       ),

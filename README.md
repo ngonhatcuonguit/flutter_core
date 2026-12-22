@@ -15,7 +15,7 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7
 ## Màn hình chính và cửa hàng mô phỏng
 
 - Hai lưới dùng biểu tượng cỡ thường. Vuốt qua trang thứ hai để vào thư viện. Nhấn giữ một app để sửa, ẩn, xoá hoặc chia sẻ tên. Trong chế độ sửa, chạm **＋** để thêm lại hoặc kéo app vào dock, giữ ở mép để chuyển trang. Bố cục tự lưu trên máy.
-- Home, tìm kiếm và cửa hàng theo ngôn ngữ thiết bị trong ba ngôn ngữ Nhật, Việt và Anh. Bài tập ngân hàng bằng tiếng Nhật, có nhãn DEMO. Cửa hàng không kết nối Apple ID và không cài hay gỡ ứng dụng trên thiết bị.
+- Home, tìm kiếm và cửa hàng theo ngôn ngữ thiết bị trong ba ngôn ngữ Nhật, Việt và Anh. Bài tập ngân hàng bằng tiếng Nhật. Tên mặc định có chữ デモ (mô phỏng). Cửa hàng không kết nối Apple ID và không cài hay gỡ ứng dụng trên thiết bị.
 - Xem [thao tác và nguồn biểu tượng](docs/jp-bank-demo/07-home-search.md), [ảnh mới](docs/jp-bank-demo/previews/README.md) và [đối chiếu nội dung ngân hàng](docs/jp-bank-demo/09-doi-chieu.md).
 
 ## Điểm mới trong bản 0.7.1
@@ -54,7 +54,7 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7
 
 **Nhấn giữ icon ngân hàng trong Home mô phỏng** rồi chọn **デモ設定** hoặc **nhấn giữ tab アカウント** để vào **デモ設定**. Chọn **Tiếng Việt** ở góc trên nếu muốn chỉnh bằng tiếng Việt. Chuyển ngôn ngữ sẽ giữ nội dung đang soạn. Lượt thao tác đang dở sẽ kết thúc. Đây là lối tắt ẩn cho người trình bày, ai biết thao tác đều mở được. Chỉ nhập dữ liệu giả.
 
-- Đổi tên, tài khoản mẫu, chi nhánh, ngày giờ Nhật, số dư cuối kỳ, banner, điểm, lãi suất, tên dưới icon mô phỏng, từ khóa, các dòng sao kê, ngân hàng, người nhận, gợi ý số tiền và cảnh báo. Tên ứng dụng cài ở hệ điều hành vẫn là **振込デモ**.
+- Đổi tên, tài khoản mẫu, chi nhánh, ngày giờ Nhật, số dư cuối kỳ, banner, điểm, lãi suất, tên dưới icon mô phỏng, từ khóa, các dòng sao kê, ngân hàng, người nhận, gợi ý số tiền và cảnh báo. Tên ứng dụng trên máy là **PayPay銀行 デモ**, trùng tên mặc định trong mô phỏng. Đổi tên trong cấu hình chỉ áp dụng cho bài tập.
 - Ví dụ, đổi số dư từ `371` sang `871`, chọn **保存して開始** (Lưu và bắt đầu), mở lại app. Số dư đầu kỳ tự đổi từ 16 thành 516 để khớp ba dòng tiền. Nếu số dư đầu kỳ bị âm, chỉnh lại tiền vào, tiền ra hoặc phí. Đóng hẳn app và mở lại để thử độ bền trên máy thật.
 - **Khôi phục dữ liệu mẫu** yêu cầu xác nhận và thay cấu hình bằng [bản mặc định](assets/demo/scenario.v1.json). Khi chưa lưu, chọn quay lại rồi **Bỏ thay đổi** để giữ bản cũ.
 - Một file JSON trên mỗi thiết bị qua kênh `training/scenario`. Android dùng AtomicFile trong noBackupFilesDir, iOS dùng Application Support và loại file khỏi backup. Gỡ app có thể mất dữ liệu. Git đồng bộ mã và bộ mẫu, mỗi điện thoại giữ phần chỉnh riêng.

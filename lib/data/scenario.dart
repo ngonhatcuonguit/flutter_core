@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 
 typedef Json = Map<String, dynamic>;
 
+const trainingAppName = 'PayPay銀行 デモ';
+
 const referenceBanks = [
   'PayPay銀行',
   '三井住友銀行',
@@ -235,7 +237,7 @@ class Scenario {
     requiredStrings(s.launcher, ['displayName']);
     checkAliases(s.launcher);
     if (s.launcher['displayName'] == '振込デモ') {
-      s.launcher['displayName'] = 'PayPay銀行 デモ';
+      s.launcher['displayName'] = trainingAppName;
     }
     requiredStrings(s.owner, [
       'displayName',

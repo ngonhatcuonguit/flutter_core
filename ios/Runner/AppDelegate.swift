@@ -12,6 +12,26 @@ import UIKit
       name: "training/scenario",
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
+    // Resolve the symbols once using the SF Symbols available on this iPhone.
+    let symbols = FlutterMethodChannel(
+      name: "training/symbols",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    symbols.setMethodCallHandler { call, reply in
+      guard call.method == "render", let names = call.arguments as? [String] else {
+        reply(FlutterMethodNotImplemented)
+        return
+      }
+      let config = UIImage.SymbolConfiguration(pointSize: 20, weight: .regular)
+      var images = [String: FlutterStandardTypedData]()
+      for name in names {
+        guard let image = UIImage(systemName: name, withConfiguration: config) else { continue }
+        let renderer = UIGraphicsImageRenderer(size: image.size)
+        let data = renderer.pngData { _ in image.draw(at: .zero) }
+        images[name] = FlutterStandardTypedData(bytes: data)
+      }
+      reply(images)
+    }
     let share = FlutterMethodChannel(
       name: "training/share",
       binaryMessenger: engineBridge.applicationRegistrar.messenger()

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -6,10 +7,23 @@ import 'package:flutter/services.dart';
 import '../../core/localization.dart';
 import '../../core/ui.dart';
 import '../../data/scenario.dart';
+import 'appearance.dart';
 import 'artwork.dart';
 import 'layout.dart';
 
-enum QuickAction { edit, share, remove, settings, add }
+enum QuickAction {
+  search('search', SystemSymbol.search),
+  games('store.games', SystemSymbol.games),
+  settings('home.settings', SystemSymbol.settings),
+  add('home.add', SystemSymbol.add),
+  edit('home.edit', SystemSymbol.edit),
+  share('home.share', SystemSymbol.share),
+  remove('home.remove', SystemSymbol.remove);
+
+  const QuickAction(this.label, this.symbol);
+  final String label;
+  final SystemSymbol symbol;
+}
 
 Future<QuickAction?> quickMenu(
   BuildContext context,
@@ -17,116 +31,199 @@ Future<QuickAction?> quickMenu(
   LauncherApp app,
   bool visible,
 ) {
-  final screen = MediaQuery.sizeOf(context);
-  final x = (origin.center.dx / screen.width * 2 - 1).clamp(-1.0, 1.0);
-  final above = origin.center.dy > screen.height * .5;
+  final actions = [
+    if (app == LauncherApp.store) ...[QuickAction.search, QuickAction.games],
+    if (app == LauncherApp.exercise) QuickAction.settings,
+    if (!visible) QuickAction.add,
+    QuickAction.edit,
+    if (!const {
+      LauncherApp.store,
+      LauncherApp.settings,
+      LauncherApp.camera,
+      LauncherApp.phone,
+      LauncherApp.clock,
+      LauncherApp.faceTime,
+    }.contains(app))
+      QuickAction.share,
+    QuickAction.remove,
+  ];
+  // Allow for the actual glyph widths of the current language and text size.
+  final text = TextPainter(
+    textDirection: Directionality.of(context),
+    locale: Localizations.localeOf(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  );
+  double preferredWidth = 250;
+  for (final action in actions) {
+    text.text = TextSpan(text: context.tr(action.label), style: systemText(17));
+    text.layout();
+    preferredWidth = math.max(preferredWidth, text.width.ceilToDouble() + 94);
+  }
+  text.dispose();
+  HapticFeedback.mediumImpact();
   return showGeneralDialog<QuickAction>(
     context: context,
     barrierDismissible: true,
     barrierLabel: context.tr('cancel'),
-    barrierColor: const Color(0x4d001226),
-    transitionDuration: motion(context, 215),
-    transitionBuilder: (_, animation, _, child) => FadeTransition(
-      opacity: animation,
-      child: ScaleTransition(
-        alignment: Alignment(x, above ? .6 : -.6),
-        scale: Tween(begin: .86, end: 1.0).animate(
-          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-        ),
-        child: child,
-      ),
-    ),
-    pageBuilder: (ctx, _, _) {
-      Widget item(
-        QuickAction action,
-        String key,
-        IconData icon, {
-        bool destructive = false,
-      }) => ListTile(
-        key: Key(
-          action == QuickAction.settings
-              ? 'demo-settings'
-              : 'quick-${action.name}',
-        ),
-        onTap: () => Navigator.pop(ctx, action),
-        textColor: destructive ? CupertinoColors.destructiveRed : Colors.black,
-        iconColor: destructive ? CupertinoColors.destructiveRed : Colors.black,
-        title: Text(
-          ctx.tr('home.$key'),
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-        trailing: Icon(icon, size: 21),
+    barrierColor: const Color(0x33000812),
+    transitionDuration: motion(context, 295),
+    pageBuilder: (ctx, _, _) => _QuickMenu(actions: actions),
+    transitionBuilder: (ctx, animation, _, menu) {
+      final screen = MediaQuery.sizeOf(ctx);
+      final inset = MediaQuery.viewPaddingOf(ctx);
+      final space = screen.height - inset.bottom;
+      final width = math.min(preferredWidth, screen.width - 24);
+      final radius = origin.width * .575;
+      final center = Offset(
+        origin.center.dx.clamp(radius + 4, screen.width - radius - 4),
+        origin.center.dy.clamp(inset.top + radius, space - radius),
       );
-      final menu = ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Material(
-            color: const Color(0xeaf7f8fb),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (app == LauncherApp.exercise)
-                  item(QuickAction.settings, 'settings', CupertinoIcons.gear),
-                if (!visible)
-                  item(QuickAction.add, 'add', CupertinoIcons.plus_square),
-                item(QuickAction.edit, 'edit', CupertinoIcons.square_grid_2x2),
-                item(QuickAction.share, 'share', CupertinoIcons.share),
-                const Divider(height: 1, indent: 16, endIndent: 16),
-                item(
-                  QuickAction.remove,
-                  'remove',
-                  CupertinoIcons.minus_circle,
-                  destructive: true,
-                ),
-              ],
-            ),
-          ),
-        ),
+      final above = center.dy - inset.top > space - center.dy;
+      final right = center.dx > screen.width / 2;
+      final left = (right ? center.dx + radius - width : center.dx - radius)
+          .clamp(12.0, screen.width - width - 12);
+      final gap = radius + 8;
+      final anchor = Alignment(
+        (center.dx - left) * 2 / width - 1,
+        above ? 1 : -1,
       );
-      final inset = MediaQuery.paddingOf(ctx);
-      final width = (screen.width - 32).clamp(0.0, 278.0);
-      final left = (origin.center.dx - width / 2).clamp(
-        16.0,
-        screen.width - 16 - width,
-      );
-      final anchor = origin.center.dy.clamp(
-        inset.top + 44,
-        screen.height - inset.bottom - 44,
-      );
+      final t = animation.value;
+      final lift = animation.status == AnimationStatus.reverse
+          ? Curves.easeOutCubic.transform(t)
+          : const Cubic(.23, 1.25, .36, 1).transform(t);
+      final fade = const Interval(0, .55, curve: Curves.easeOut).transform(t);
       return Stack(
         children: [
-          Positioned.fill(
+          Positioned.fromRect(
+            rect: Rect.fromCenter(
+              center: Offset.lerp(origin.center, center, lift)!,
+              width: origin.width,
+              height: origin.height,
+            ),
             child: IgnorePointer(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                child: const ColoredBox(color: Colors.transparent),
+              child: Transform.scale(
+                key: const Key('quick-preview'),
+                scale: lerpDouble(.935, 1.15, lift),
+                child: TileArt(app, size: origin.width),
               ),
             ),
           ),
           Positioned(
             left: left,
             width: width,
-            top: above ? null : anchor + 46,
-            bottom: above ? screen.height - anchor + 46 : null,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: above
-                    ? anchor - inset.top - 60
-                    : screen.height - inset.bottom - anchor - 60,
+            top: above ? null : center.dy + gap,
+            bottom: above ? screen.height - center.dy + gap : null,
+            child: Transform.translate(
+              offset: Offset(0, (above ? 1 : -1) * 22 * (1 - lift)),
+              child: Transform.scale(
+                alignment: anchor,
+                scale: lerpDouble(.68, 1, lift),
+                child: Opacity(
+                  opacity: fade,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight:
+                          (above ? center.dy - inset.top : space - center.dy) -
+                          gap -
+                          8,
+                    ),
+                    child: menu,
+                  ),
+                ),
               ),
-              child: SingleChildScrollView(child: menu),
             ),
-          ),
-          Positioned(
-            left: (origin.center.dx - 34).clamp(10, screen.width - 78),
-            top: anchor - 34,
-            child: IgnorePointer(child: TileArt(app, size: 68)),
           ),
         ],
       );
     },
   );
+}
+
+class _QuickMenu extends StatelessWidget {
+  const _QuickMenu({required this.actions});
+  final List<QuickAction> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(34);
+    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x22000000),
+            blurRadius: 25,
+            offset: Offset(0, 9),
+          ),
+        ],
+      ),
+      child: ClipRSuperellipse(
+        key: const Key('quick-panel'),
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          child: Container(
+            decoration: ShapeDecoration(
+              color: dark ? const Color(0xb0222226) : const Color(0xaffcfcff),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: radius,
+                side: BorderSide(
+                  color: dark ? Colors.white24 : Colors.white70,
+                  width: .8,
+                ),
+              ),
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final action in actions) item(context, action, dark),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget item(BuildContext context, QuickAction action, bool dark) {
+    final color = action == QuickAction.remove
+        ? (dark ? const Color(0xffff453a) : const Color(0xffff3026))
+        : (dark ? Colors.white : Colors.black);
+    return InkWell(
+      key: Key(
+        action == QuickAction.settings
+            ? 'demo-settings'
+            : 'quick-${action.name}',
+      ),
+      borderRadius: BorderRadius.circular(26),
+      highlightColor: dark ? Colors.white12 : Colors.black12,
+      onTap: () => Navigator.pop(context, action),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 7),
+        child: Row(
+          children: [
+            action.symbol.icon(size: 21, color: color),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                context.tr(action.label),
+                style: systemText(17, color: color),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 Future<bool?> confirmRemoval(
@@ -205,7 +302,10 @@ Future<LauncherApp?> addPicker(
       heightFactor: .8,
       child: Column(
         children: [
-          Text(ctx.tr('home.addApps'), style: jp(19, weight: 700)),
+          Text(
+            ctx.tr('home.addApps'),
+            style: systemText(19, weight: FontWeight.w600),
+          ),
           const SizedBox(height: 12),
           Expanded(
             child: ListView.builder(
@@ -242,7 +342,7 @@ Future<void> shareDemo(
   Scenario data,
 ) async {
   final label = app == LauncherApp.exercise
-      ? 'PayPay銀行 デモ'
+      ? trainingAppName
       : app.title(context, data);
   final text = '$label · DEMO';
   try {

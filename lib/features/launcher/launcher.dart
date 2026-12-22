@@ -12,6 +12,7 @@ import '../../core/art.dart';
 import '../../data/scenario.dart';
 import '../editor/editor.dart';
 import '../practice/practice.dart';
+import 'appearance.dart';
 import 'artwork.dart';
 import 'search.dart';
 import 'actions.dart';
@@ -33,8 +34,6 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
   bool searching = false;
   bool opening = false;
   double drag = 0;
-  final resultOrigin = GlobalKey();
-  final homeOrigin = GlobalKey();
   final pages = PageController(initialPage: 1);
   final dragLayout = ValueNotifier<HomeLayout?>(null);
   late final AnimationController wiggle = AnimationController(
@@ -143,72 +142,85 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
     }
   }
 
-  Future<void> openApp(BuildContext source, LauncherApp app) async {
+  Future<void> openApp(Rect start, LauncherApp app, {int storeTab = 0}) async {
     if (app != LauncherApp.exercise && app != LauncherApp.store) {
       outside(context);
       return;
     }
     if (opening) return;
     opening = true;
-    // Keep transient Home notifications out of the next practice screen.
     ScaffoldMessenger.of(context).clearSnackBars();
-    final origin = app == LauncherApp.exercise && onHome
-        ? (searching ? resultOrigin : homeOrigin)
-        : null;
-    final box =
-        (origin?.currentContext ?? source).findRenderObject() as RenderBox;
-    final start = box.localToGlobal(Offset.zero) & box.size;
-    final screen = MediaQuery.sizeOf(context);
     FocusManager.instance.primaryFocus?.unfocus();
     search(false);
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        transitionDuration: motion(context, 345),
-        reverseTransitionDuration: motion(context, 225),
-        pageBuilder: (ctx, _, _) =>
-            app == LauncherApp.store ? const StorePage() : practiceScreen(ctx),
-        transitionsBuilder: (_, animation, _, child) {
-          if (animation.isCompleted) return child;
-          final t = const Cubic(.22, .72, .16, 1).transform(animation.value);
-          final frame = Rect.lerp(start, Offset.zero & screen, t)!;
-          // Expand the visible window from the tapped square, without stretching
-          // the content to the phone aspect ratio.
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: ColoredBox(
-                  color: Colors.black.withValues(alpha: .16 * t),
-                ),
-              ),
-              Positioned.fromRect(
-                rect: frame,
-                child: ClipRSuperellipse(
-                  key: const Key('launch-window'),
-                  borderRadius: BorderRadius.circular(
-                    lerpDouble(start.width * .24, 42, t)! * (1 - t * t * t * t),
-                  ),
+    try {
+      await Navigator.of(context).push(
+        PageRouteBuilder<void>(
+          transitionDuration: motion(context, 405),
+          reverseTransitionDuration: motion(context, 285),
+          pageBuilder: (ctx, _, _) => app == LauncherApp.store
+              ? StorePage(initialTab: storeTab)
+              : practiceScreen(ctx),
+          transitionsBuilder: (ctx, animation, _, child) {
+            final screen = MediaQuery.sizeOf(ctx);
+            final t = const Cubic(.25, .8, .2, 1).transform(animation.value);
+            final frame = Rect.lerp(start, Offset.zero & screen, t)!;
+            final reveal = const Interval(
+              .08,
+              .55,
+              curve: Curves.easeOut,
+            ).transform(t);
+            final corner =
+                lerpDouble(start.width * .24, 48, t)! *
+                (1 - const Interval(.76, 1).transform(t));
+            // Keep the same child mounted through opening and closing. The
+            // content scales uniformly while the clipping window changes shape.
+            return Stack(
+              children: [
+                Positioned.fill(
                   child: ColoredBox(
-                    color: Colors.white,
-                    child: OverflowBox(
-                      minWidth: screen.width,
-                      maxWidth: screen.width,
-                      minHeight: screen.height,
-                      maxHeight: screen.height,
-                      child: Transform.scale(
-                        scale: lerpDouble(.48, 1, t),
-                        child: child,
-                      ),
+                    color: Colors.black.withValues(alpha: .16 * t),
+                  ),
+                ),
+                Positioned.fromRect(
+                  rect: frame,
+                  child: ClipRSuperellipse(
+                    key: const Key('launch-window'),
+                    borderRadius: BorderRadius.circular(corner),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        OverflowBox(
+                          minWidth: screen.width,
+                          maxWidth: screen.width,
+                          minHeight: screen.height,
+                          maxHeight: screen.height,
+                          child: Transform.scale(
+                            scale: frame.width / screen.width,
+                            child: child,
+                          ),
+                        ),
+                        if (reveal < 1)
+                          IgnorePointer(
+                            child: Opacity(
+                              opacity: 1 - reveal,
+                              child: FittedBox(
+                                fit: BoxFit.cover,
+                                child: TileArt(app, size: start.width),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-    await Future<void>.delayed(motion(context, 345));
-    opening = false;
+              ],
+            );
+          },
+        ),
+      );
+    } finally {
+      opening = false;
+    }
   }
 
   void edit(bool value) {
@@ -268,9 +280,7 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
     if (page != target) go(target);
   }
 
-  Future<void> actions(BuildContext source, LauncherApp app) async {
-    final box = source.findRenderObject() as RenderBox;
-    final origin = box.localToGlobal(Offset.zero) & box.size;
+  Future<void> actions(Rect origin, LauncherApp app) async {
     FocusManager.instance.primaryFocus?.unfocus();
     final choice = await quickMenu(
       context,
@@ -280,6 +290,10 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
     );
     if (!mounted) return;
     switch (choice) {
+      case QuickAction.search:
+        await openApp(origin, app, storeTab: 4);
+      case QuickAction.games:
+        await openApp(origin, app, storeTab: 1);
       case QuickAction.settings:
         if (searching) search(false);
         EditorPage.open(context);
@@ -443,7 +457,6 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
                         focus: field,
                         query: query,
                         data: data,
-                        resultKey: resultOrigin,
                         open: openApp,
                         actions: actions,
                         close: () => search(false),
@@ -578,7 +591,11 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
                   'finish-edit',
                   Text(
                     context.tr('home.done'),
-                    style: jp(15, color: Colors.white, weight: 650),
+                    style: systemText(
+                      15,
+                      color: Colors.white,
+                      weight: FontWeight.w600,
+                    ),
                   ),
                   () => edit(false),
                 ),
@@ -683,7 +700,11 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
                       const SizedBox(width: 4),
                       Text(
                         context.tr('search'),
-                        style: jp(12, color: Colors.white, weight: 600),
+                        style: systemText(
+                          12,
+                          color: Colors.white,
+                          weight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ],
@@ -751,56 +772,63 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
     if (app != null) {
       final primary = app == LauncherApp.exercise;
       final name = app.title(context, data);
-      final art = TileArt(app, key: primary ? homeOrigin : null, size: size);
-      final contents = Semantics(
-        button: true,
-        label: name,
-        excludeSemantics: true,
-        child: isDock
-            ? Center(child: art)
-            : Column(
-                children: [
-                  const SizedBox(height: 1),
-                  art,
-                  const SizedBox(height: 4),
-                  Flexible(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: jp(labelSize, color: Colors.white, weight: 500)
-                              .copyWith(
-                                shadows: const [
-                                  Shadow(
-                                    blurRadius: 3.4,
-                                    offset: Offset(0, 1.35),
-                                    color: Color(0x80001f3e),
-                                  ),
-                                  Shadow(
-                                    blurRadius: 7,
-                                    color: Color(0x58053251),
-                                  ),
-                                ],
-                              ),
+      Widget contents(Key? key) {
+        final art = TileArt(app, key: key, size: size);
+        return Semantics(
+          button: true,
+          label: name,
+          excludeSemantics: true,
+          child: isDock
+              ? Center(child: art)
+              : Column(
+                  children: [
+                    const SizedBox(height: 1),
+                    art,
+                    const SizedBox(height: 4),
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style:
+                                systemText(
+                                  labelSize,
+                                  color: Colors.white,
+                                  weight: FontWeight.w500,
+                                ).copyWith(
+                                  shadows: const [
+                                    Shadow(
+                                      blurRadius: 3.4,
+                                      offset: Offset(0, 1.35),
+                                      color: Color(0x80001f3e),
+                                    ),
+                                    Shadow(
+                                      blurRadius: 7,
+                                      color: Color(0x58053251),
+                                    ),
+                                  ],
+                                ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-      );
+                  ],
+                ),
+        );
+      }
+
       if (!editing) {
-        icon = Builder(
-          builder: (ctx) => PressScale(
+        icon = IconAnchor(
+          builder: (key, bounds) => PressScale(
             key: primary ? const Key('launch-icon') : Key('tile-${app.name}'),
-            onTap: () => openApp(ctx, app),
-            onLongPress: () => actions(ctx, app),
-            child: contents,
+            onTap: () => openApp(bounds(), app),
+            onLongPress: () => actions(bounds(), app),
+            child: contents(key),
           ),
         );
       } else {
@@ -823,7 +851,7 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
           ),
           child: AnimatedBuilder(
             animation: wiggle,
-            child: contents,
+            child: contents(null),
             builder: (_, child) => Transform.rotate(
               angle: wiggle.isAnimating
                   ? (wiggle.value - .5) * .053 * (index.isEven ? 1 : -1)

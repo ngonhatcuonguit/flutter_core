@@ -530,3 +530,29 @@ class _Hands extends CustomPainter {
   @override
   bool shouldRepaint(_Hands oldDelegate) => oldDelegate.time != time;
 }
+
+/// Measure the painted app icon at gesture time, independently of its label,
+/// hit area and position in a scrolling grid or a library list.
+class IconAnchor extends StatefulWidget {
+  const IconAnchor({super.key, required this.builder});
+  final Widget Function(GlobalKey key, Rect Function() bounds) builder;
+
+  @override
+  State<IconAnchor> createState() => IconAnchorState();
+}
+
+class IconAnchorState extends State<IconAnchor> {
+  final icon = GlobalKey();
+
+  Rect bounds() {
+    final box = icon.currentContext!.findRenderObject()! as RenderBox;
+    return Rect.fromCenter(
+      center: box.localToGlobal(box.size.center(Offset.zero)),
+      width: box.size.width,
+      height: box.size.height,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(icon, bounds);
+}

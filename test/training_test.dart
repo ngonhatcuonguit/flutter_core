@@ -305,7 +305,11 @@ void main() {
         search.bottom,
         lessThan(tester.getTopLeft(tiles.at(apps.length)).dy),
       );
-      expect(byKey('demo-badge'), findsOneWidget);
+      expect(byKey('demo-badge'), findsNothing);
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).title,
+        sample.launcher['displayName'],
+      );
       if (capture) await preview(tester, '01-launcher');
       if (comparison) {
         await preview(tester, 'iphone/${size.height.toInt()}-launcher');
@@ -1991,6 +1995,145 @@ void main() {
       await tester.pumpAndSettle();
       expect(byKey('quick-edit'), findsOneWidget);
     }
+
+    test('the installed label matches the bundled exercise name', () {
+      expect(sample.launcher['displayName'], trainingAppName);
+      final ios = File('ios/Runner/Info.plist').readAsStringSync();
+      final android = File(
+        'android/app/src/main/AndroidManifest.xml',
+      ).readAsStringSync();
+      expect(
+        ios,
+        matches(
+          RegExp(
+            '<key>CFBundleDisplayName</key>\\s*<string>$trainingAppName</string>',
+          ),
+        ),
+      );
+      expect(android, contains('android:label="$trainingAppName"'));
+    });
+
+    for (final lang in ['vi', 'ja']) {
+      testWidgets('anchored menu, Store shortcut and tabs in $lang', (
+        tester,
+      ) async {
+        final vi = lang == 'vi';
+        await mount(tester, TestStore(), size, locale: Locale(lang));
+        final storeIcon = find.descendant(
+          of: byKey('tile-store'),
+          matching: find.byType(TileArt),
+        );
+        final start = tester.getRect(storeIcon);
+        await menu(tester, 'tile-store');
+        expect(
+          tester.getCenter(byKey('quick-preview')).dx,
+          closeTo(start.center.dx, 1),
+        );
+        final panel = tester.getRect(byKey('quick-panel'));
+        expect(panel.top, greaterThan(start.bottom));
+        expect(panel.right, lessThanOrEqualTo(size.width - 12));
+        expect(
+          find.text(vi ? 'Sửa Màn hình chính' : 'ホーム画面を編集'),
+          findsOneWidget,
+        );
+        expect(byKey('quick-share'), findsNothing);
+        expect(byKey('quick-games'), findsOneWidget);
+        final menuText = tester.widget<Text>(
+          find.descendant(of: byKey('quick-edit'), matching: find.byType(Text)),
+        );
+        expect(menuText.style?.fontWeight, FontWeight.w400);
+        expect(menuText.style?.fontSize, 17);
+        await preview(tester, 'sim/menu-store-$lang');
+        await press(tester, byKey('quick-search'));
+        expect(tester.testTextInput.isVisible, isTrue);
+        await tester.enterText(byKey('store-query'), 'PayPay');
+        await tester.pumpAndSettle();
+        await press(tester, byKey('store-cancel'));
+        expect(tester.testTextInput.isVisible, isFalse);
+        final title = tester.widget<Text>(
+          find.text(vi ? 'Tìm kiếm' : '検索').first,
+        );
+        expect(title.style?.fontWeight, FontWeight.w700);
+        final result = tester.widget<Text>(find.text(trainingAppName));
+        expect(result.style?.fontWeight, FontWeight.w400);
+        for (var i = 0; i < 5; i++) {
+          final rect = tester.getRect(byKey('store-tab-$i'));
+          expect(
+            tester.getRect(byKey('store-tabs')).contains(rect.center),
+            isTrue,
+          );
+        }
+        await preview(tester, 'sim/results-$lang');
+        await press(tester, byKey('store-row-exercise'));
+        if (vi) {
+          await tester.dragFrom(const Offset(2, 345), const Offset(340, 0));
+        } else {
+          await tester.binding.handlePopRoute();
+        }
+        await tester.pumpAndSettle();
+        expect(find.text('PayPay'), findsOneWidget);
+        expect(byKey('store-open'), findsOneWidget);
+        await press(tester, byKey('store-close'));
+        await menu(tester, 'tile-store');
+        await press(tester, byKey('quick-games'));
+        expect(
+          tester.getCenter(byKey('store-selection')).dx,
+          closeTo(tester.getCenter(byKey('store-tab-1')).dx, .5),
+        );
+      });
+    }
+
+    testWidgets(
+      'Store expands from its icon and the active tab slides into place',
+      (tester) async {
+        await mount(tester, TestStore(), size);
+        final tile = byKey('tile-store');
+        final icon = tester.getRect(
+          find.descendant(of: tile, matching: find.byType(TileArt)),
+        );
+        await tester.tap(tile);
+        await tester.pump();
+        await tester.pump(const Duration(microseconds: 100));
+        final frame = tester.getRect(byKey('launch-window'));
+        expect(frame.center.dx, closeTo(icon.center.dx, 1));
+        expect(frame.center.dy, closeTo(icon.center.dy, 1));
+        expect(frame.width, closeTo(icon.width, 1));
+        await tester.pumpAndSettle();
+        final highlight = byKey('store-selection');
+        final start = tester.getCenter(highlight).dx;
+        await tester.tap(byKey('store-tab-3'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 55));
+        final moving = tester.getCenter(highlight).dx;
+        await tester.pumpAndSettle();
+        final end = tester.getCenter(byKey('store-tab-3')).dx;
+        expect(moving, greaterThan(start));
+        expect(moving, lessThan(end));
+        expect(tester.getCenter(highlight).dx, closeTo(end, .5));
+      },
+    );
+
+    testWidgets(
+      'compact dock menu opens above the icon and dismisses on background tap',
+      (tester) async {
+        await mount(
+          tester,
+          TestStore(),
+          const Size(320, 568),
+          locale: const Locale('vi'),
+        );
+        final icon = byKey('tile-phone');
+        await menu(tester, 'tile-phone');
+        final bounds = tester.getRect(byKey('quick-panel'));
+        expect(bounds.bottom, lessThan(tester.getCenter(icon).dy));
+        expect(bounds.left, greaterThanOrEqualTo(12));
+        expect(byKey('quick-search'), findsNothing);
+        await tester.tapAt(const Offset(150, 65));
+        await tester.pumpAndSettle();
+        expect(byKey('quick-panel'), findsNothing);
+        expect(icon, findsOneWidget);
+      },
+    );
 
     test(
       'layout keeps distinct IDs, holes, dock and removals across saves',

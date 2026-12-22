@@ -10,7 +10,7 @@ import '../../data/scenario.dart';
 import 'artwork.dart';
 import 'layout.dart';
 
-typedef AppAction = void Function(BuildContext, LauncherApp);
+typedef AppAction = void Function(Rect, LauncherApp);
 
 class AppLibrary extends StatefulWidget {
   const AppLibrary({
@@ -34,6 +34,7 @@ class _AppLibraryState extends State<AppLibrary> {
   final field = FocusNode();
   final query = TextEditingController();
   String? group;
+  final firstIcon = GlobalKey<IconAnchorState>();
 
   @override
   void initState() {
@@ -145,7 +146,16 @@ class _AppLibraryState extends State<AppLibrary> {
                     keyboardAppearance: Brightness.dark,
                     onSubmitted: (_) {
                       if (results.length == 1) {
-                        widget.open(context, results.single);
+                        final rect =
+                            firstIcon.currentState?.bounds() ??
+                            Rect.fromCenter(
+                              center: MediaQuery.sizeOf(
+                                context,
+                              ).center(Offset.zero),
+                              width: 60,
+                              height: 60,
+                            );
+                        widget.open(rect, results.single);
                       }
                     },
                   ),
@@ -179,19 +189,20 @@ class _AppLibraryState extends State<AppLibrary> {
                             );
                           }
                           final app = results[i];
-                          return Builder(
-                            builder: (ctx) => ListTile(
+                          return IconAnchor(
+                            key: i == 0 ? firstIcon : null,
+                            builder: (key, bounds) => ListTile(
                               key: Key('library-${app.name}'),
                               contentPadding: const EdgeInsets.symmetric(
                                 vertical: 4,
                               ),
-                              leading: TileArt(app, size: 46),
+                              leading: TileArt(app, key: key, size: 46),
                               title: Text(
                                 app.title(context, widget.data),
                                 style: jp(17, color: Colors.white, weight: 500),
                               ),
-                              onTap: () => widget.open(ctx, app),
-                              onLongPress: () => widget.actions(ctx, app),
+                              onTap: () => widget.open(bounds(), app),
+                              onLongPress: () => widget.actions(bounds(), app),
                             ),
                           );
                         },
@@ -247,14 +258,14 @@ class _AppLibraryState extends State<AppLibrary> {
               runSpacing: width * .07,
               children: [
                 for (final app in apps.take(apps.length > 4 ? 3 : 4))
-                  Builder(
-                    builder: (ctx) => PressScale(
-                      onTap: () => widget.open(ctx, app),
-                      onLongPress: () => widget.actions(ctx, app),
+                  IconAnchor(
+                    builder: (key, bounds) => PressScale(
+                      onTap: () => widget.open(bounds(), app),
+                      onLongPress: () => widget.actions(bounds(), app),
                       child: Semantics(
                         button: true,
                         label: app.title(context, widget.data),
-                        child: TileArt(app, size: size),
+                        child: TileArt(app, key: key, size: size),
                       ),
                     ),
                   ),
