@@ -13,6 +13,7 @@ import 'package:jp_bank_training/core/ui.dart' show Dots, Money;
 import 'package:jp_bank_training/data/scenario.dart';
 import 'package:jp_bank_training/features/editor/inputs.dart';
 import 'package:jp_bank_training/features/launcher/artwork.dart';
+import 'package:jp_bank_training/features/launcher/layout.dart';
 import 'package:jp_bank_training/features/overview/overview.dart' show services;
 import 'package:jp_bank_training/features/transfer/bank_mark.dart';
 import 'package:jp_bank_training/main.dart';
@@ -62,7 +63,10 @@ Future<void> mount(
   TestStore store,
   Size size, {
   double dpr = 1,
+  Locale locale = const Locale('ja', 'JP'),
 }) async {
+  tester.platformDispatcher.localesTestValue = [locale];
+  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   rootBundle.clear();
   final view = tester.view;
   view.devicePixelRatio = dpr;
@@ -90,6 +94,10 @@ Future<void> mount(
             context,
             onError: (error, _) => fail('Failed to load ${file.path}: $error'),
           ),
+        for (final file in Directory(
+          'assets/store',
+        ).listSync().whereType<File>().where((f) => f.path.endsWith('.png')))
+          precacheImage(AssetImage(file.path), context),
         for (final app in LauncherApp.values)
           if (!app.vector)
             precacheImage(
@@ -134,7 +142,11 @@ Future<void> preview(
           )
         : await boundary.toImage(pixelRatio: 1.5);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    final file = File('docs/jp-bank-demo/previews/$name.png');
+    final base = const String.fromEnvironment(
+      'PREVIEW_DIR',
+      defaultValue: 'docs/jp-bank-demo/previews',
+    );
+    final file = File('$base/$name.png');
     file.parent.createSync(recursive: true);
     file.writeAsBytesSync(bytes!.buffer.asUint8List());
     image.dispose();
@@ -270,7 +282,7 @@ void main() {
       final comparison = size.height == 667 || size.height == 932;
       final safe = safeInsets(size);
       final tiles = find.byType(TileArt);
-      final apps = safe.bottom == 0 ? compactApps : homeApps;
+      final apps = homeApps;
       expect(tiles, findsNWidgets(apps.length + dockApps.length));
       expect(tester.widget<TileArt>(tiles.first).app, apps.first);
       expect(tester.widget<TileArt>(tiles.at(18)).app, LauncherApp.exercise);
@@ -293,7 +305,7 @@ void main() {
         search.bottom,
         lessThan(tester.getTopLeft(tiles.at(apps.length)).dy),
       );
-      expect(byKey('demo-badge'), findsNothing);
+      expect(byKey('demo-badge'), findsOneWidget);
       if (capture) await preview(tester, '01-launcher');
       if (comparison) {
         await preview(tester, 'iphone/${size.height.toInt()}-launcher');
@@ -347,7 +359,7 @@ void main() {
       );
       await press(tester, find.text('新しい振込先'));
       if (capture) await preview(tester, '09-banks');
-      expect(find.text('さくらデモ銀行'), findsOneWidget);
+      expect(find.text('みずほ銀行'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -435,7 +447,7 @@ void main() {
       await press(tester, byKey('tab-0'));
       await press(tester, byKey('home-0'));
       await press(tester, find.text('新しい振込先'));
-      final bank = find.text('さくらデモ銀行');
+      final bank = find.text('みずほ銀行');
       await tester.ensureVisible(bank);
       await tester.pumpAndSettle();
       expect(bank.hitTestable(), findsOneWidget);
@@ -466,7 +478,7 @@ void main() {
   });
 
   testWidgets(
-    'search matches the suggestion card, keyboard and single-page layout',
+    'Spotlight matches the suggestion card, keyboard and first home grid',
     (tester) async {
       await mount(tester, TestStore(), const Size(430, 932), dpr: 3);
       expect(find.text('検索'), findsOneWidget);
@@ -578,7 +590,8 @@ void main() {
       expect(BankMark.named.keys, unorderedEquals(referenceBanks));
       expect({
         ...homeApps,
-        ...compactApps,
+        ...secondApps,
+        ...libraryGroups.values.expand((apps) => apps),
         ...dockApps,
         ...suggestedApps,
       }, LauncherApp.values.toSet());
@@ -649,7 +662,7 @@ void main() {
     });
   }
 
-  testWidgets('search only the demo and enter with a practice gesture', (
+  testWidgets('search the local catalog and enter with a practice gesture', (
     tester,
   ) async {
     await mount(tester, TestStore(), const Size(390, 844));
@@ -715,6 +728,8 @@ void main() {
     expect(byKey('launcher-query'), findsNothing);
     await tester.longPress(byKey('launch-icon'));
     await tester.pumpAndSettle();
+    await tester.tap(byKey('demo-settings'));
+    await tester.pumpAndSettle();
     expect(find.text('デモ設定'), findsOneWidget);
     await tester.enterText(byKey('balance'), '10');
     await press(tester, byKey('editor-language'));
@@ -756,6 +771,8 @@ void main() {
     final store = TestStore();
     await mount(tester, store, const Size(390, 844));
     await tester.longPress(byKey('launch-icon'));
+    await tester.pumpAndSettle();
+    await tester.tap(byKey('demo-settings'));
     await tester.pumpAndSettle();
     await preview(tester, '10-editor');
     expect(find.text('デモ設定'), findsOneWidget);
@@ -801,7 +818,7 @@ void main() {
       await press(tester, byKey('tab-0'));
       await press(tester, byKey('home-0'));
       await press(tester, find.text('新しい振込先'));
-      await press(tester, find.text('さくらデモ銀行'));
+      await press(tester, find.text('みずほ銀行'));
       await tester.enterText(byKey('directory'), 'あおば');
       await tester.pumpAndSettle();
       await press(tester, find.text('あおば支店 (012)'));
@@ -824,7 +841,7 @@ void main() {
       await skip(tester);
       await press(tester, byKey('home-0'));
       await press(tester, find.text('新しい振込先'));
-      await press(tester, find.text('さくらデモ銀行'));
+      await press(tester, find.text('みずほ銀行'));
       const composing = TextEditingValue(
         text: 'あおば',
         selection: TextSelection.collapsed(offset: 3),
@@ -860,7 +877,7 @@ void main() {
       await skip(tester);
       await press(tester, byKey('home-0'));
       await press(tester, find.text('新しい振込先'));
-      await press(tester, find.text('さくらデモ銀行'));
+      await press(tester, find.text('みずほ銀行'));
       await tester.enterText(byKey('directory'), '０１２');
       await tester.pumpAndSettle();
       await preview(tester, '15-branch');
@@ -990,6 +1007,8 @@ void main() {
     await mount(tester, store, size);
     await tester.longPress(byKey('launch-icon'));
     await tester.pumpAndSettle();
+    await tester.tap(byKey('demo-settings'));
+    await tester.pumpAndSettle();
   }
 
   Future<void> fill(WidgetTester tester, String field, String text) async {
@@ -1041,6 +1060,12 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await mount(tester, store, const Size(390, 844));
       expect(find.text('研修アプリ'), findsOneWidget);
+      await launch(tester);
+      await skip(tester);
+      expect(find.text('0000987'), findsOneWidget);
+      await press(tester, byKey('tab-4'));
+      expect(find.textContaining('研修　花子'), findsOneWidget);
+      expect(find.textContaining('0000987'), findsOneWidget);
     },
   );
 
@@ -1295,6 +1320,8 @@ void main() {
       expect(store.current.exercise['errorTitle'], '研修中のお知らせ');
       await tester.longPress(byKey('launch-icon'));
       await tester.pumpAndSettle();
+      await tester.tap(byKey('demo-settings'));
+      await tester.pumpAndSettle();
       await press(tester, find.text('初期データに戻す'));
       await press(tester, find.text('初期化'));
       expect(store.current.encode(), sample.encode());
@@ -1539,7 +1566,10 @@ void main() {
       expect(changed.recipients, sample.recipients);
       await tester.tap(byKey('launch-icon'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 780));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(byKey('splash-logo'), findsOneWidget);
+      expect(find.byType(Dots), findsNothing);
+      await tester.pump(const Duration(milliseconds: 380));
       expect(tester.getCenter(find.byType(Dots)).dx, closeTo(187.5, .5));
       expect(tester.getCenter(find.byType(Dots)).dy, closeTo(342.5, .5));
       await preview(tester, 'ref/02-splash', settle: false);
@@ -1585,7 +1615,11 @@ void main() {
       await tester.drag(find.text(referenceBanks[1]), const Offset(0, -200));
       await tester.pumpAndSettle();
       await preview(tester, 'ref/26-banks-scroll');
-      await press(tester, find.text(referenceBanks[6]));
+      expect(tester.getSize(byKey('bank-tile-b1')).height, closeTo(109, 1));
+      expect(tester.getSize(byKey('bank-tile-b7')).height, closeTo(124, 1));
+      expect(tester.getSize(byKey('bank-tile-b9')).height, closeTo(124, 1));
+      expect(find.text('ドコモSMTB\nネット銀行'), findsOneWidget);
+      await press(tester, find.text('GMOあおぞら\nネット銀行'));
       final bankName = find.text(referenceBanks[6]);
       expect(
         tester.getSize(bankName).height,
@@ -1940,4 +1974,323 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  group('Home simulator', () {
+    const size = Size(390, 844);
+    Future<void> swipe(WidgetTester tester, {bool back = false}) async {
+      await tester.dragFrom(
+        const Offset(194, 370),
+        Offset(back ? 330 : -330, 0),
+      );
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 1050));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> menu(WidgetTester tester, String key) async {
+      await tester.longPress(byKey(key));
+      await tester.pumpAndSettle();
+      expect(byKey('quick-edit'), findsOneWidget);
+    }
+
+    test(
+      'layout keeps distinct IDs, holes, dock and removals across saves',
+      () {
+        expect(sample.banks.map((b) => b['name']), referenceBanks);
+        final layout = HomeLayout.initial();
+        expect(
+          libraryGroups.values.expand((items) => items),
+          unorderedEquals(LauncherApp.values),
+        );
+        final changed = layout
+            .move(18, 24)
+            .move(24, 49)
+            .remove(LauncherApp.line, delete: true)
+            .remove(LauncherApp.photos, delete: false);
+        final draft = sample.draft();
+        draft['launcher']['layout'] = changed.toJson();
+        final restored = HomeLayout.read(Scenario.decode(jsonEncode(draft)));
+        expect(restored.slots[49], LauncherApp.exercise);
+        expect(restored.slots[24], LauncherApp.safari);
+        expect(restored.installed, contains(LauncherApp.photos));
+        expect(restored.installed, isNot(contains(LauncherApp.line)));
+        expect(restored.add(LauncherApp.line, 2)!.slots[36], LauncherApp.line);
+        draft['launcher']['layout']['slots'][2] = 'exercise';
+        expect(
+          HomeLayout.read(Scenario.decode(jsonEncode(draft))).slots,
+          layout.slots,
+        );
+        var full = layout;
+        for (final app
+            in layout.installed
+                .where((app) => !layout.slots.contains(app))
+                .take(4)) {
+          full = full.add(app, 1)!;
+        }
+        expect(full.add(LauncherApp.garageBand, 1), isNull);
+      },
+    );
+    testWidgets('sharing requests a sheet with only a public demo label', (
+      tester,
+    ) async {
+      const share = MethodChannel('training/share');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      MethodCall? request;
+      messenger.setMockMethodCallHandler(share, (call) async {
+        request = call;
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(share, null));
+      final draft = sample.draft();
+      draft['launcher']['displayName'] = 'Private edit';
+      await mount(
+        tester,
+        TestStore()..current = Scenario.decode(jsonEncode(draft)),
+        size,
+      );
+      await menu(tester, 'launch-icon');
+      expect(request, isNull);
+      await press(tester, byKey('quick-share'));
+      expect(request?.method, 'present');
+      expect(request?.arguments, 'PayPay銀行 デモ · DEMO');
+    });
+
+    testWidgets('failed writes leave Home and scenario in sync', (
+      tester,
+    ) async {
+      final store = TestStore()..fail = true;
+      await mount(tester, store, size);
+      await menu(tester, 'tile-photos');
+      await press(tester, byKey('quick-remove'));
+      await press(tester, byKey('hide-app'));
+      expect(byKey('tile-photos'), findsOneWidget);
+      expect(find.text('配置を保存できませんでした。'), findsOneWidget);
+      expect(store.current.encode(), sample.encode());
+    });
+
+    testWidgets(
+      'App Store still opens a hidden bank in a compact viewport with the IME',
+      (tester) async {
+        final draft = sample.draft();
+        draft['launcher']['layout'] = HomeLayout.initial()
+            .remove(LauncherApp.exercise, delete: false)
+            .toJson();
+        await mount(
+          tester,
+          TestStore()..current = Scenario.decode(jsonEncode(draft)),
+          const Size(320, 568),
+        );
+        expect(byKey('launch-icon'), findsNothing);
+        await tester.tap(byKey('tile-store'));
+        await tester.pumpAndSettle();
+        await press(tester, byKey('store-tab-4'));
+        tester.view.viewInsets = const FakeViewPadding(bottom: 262);
+        await tester.enterText(byKey('store-query'), 'ぺいぺいぎんこう');
+        await tester.pumpAndSettle();
+        expect(byKey('store-open').hitTestable(), findsOneWidget);
+        await tester.tap(byKey('store-open'));
+        tester.view.resetViewInsets();
+        await tester.pumpAndSettle();
+        expect(byKey('practice-grid'), findsOneWidget);
+      },
+    );
+
+    testWidgets('two grids, stable dock, library search and Today', (
+      tester,
+    ) async {
+      await mount(tester, TestStore(), const Size(430, 932), dpr: 3);
+      await preview(tester, 'sim/home');
+      final dock = tester.getRect(byKey('home-dock'));
+      await swipe(tester);
+      expect(byKey('tile-line'), findsOneWidget);
+      expect(tester.getRect(byKey('home-dock')), dock);
+      await preview(tester, 'sim/page2');
+      await swipe(tester);
+      expect(byKey('library-query'), findsOneWidget);
+      expect(byKey('home-dock').hitTestable(), findsNothing);
+      await preview(tester, 'sim/library');
+      final suggestions = find.descendant(
+        of: byKey('group-suggestions'),
+        matching: find.byType(TileArt),
+      );
+      expect(suggestions, findsNWidgets(4));
+      expect(
+        tester.getCenter(suggestions.at(1)).dy,
+        tester.getCenter(suggestions.first).dy,
+      );
+      expect(
+        tester
+            .getRect(byKey('group-suggestions'))
+            .contains(tester.getCenter(suggestions.last)),
+        isTrue,
+      );
+      await tester.enterText(byKey('library-query'), 'ﾍﾟｲﾍﾟｲ');
+      await tester.pumpAndSettle();
+      expect(byKey('library-exercise'), findsOneWidget);
+      await press(tester, find.text('キャンセル'));
+      await swipe(tester, back: true);
+      await swipe(tester, back: true);
+      await swipe(tester, back: true);
+      expect(byKey('today-view'), findsOneWidget);
+      await preview(tester, 'sim/today');
+      await swipe(tester);
+      expect(byKey('launch-icon').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets(
+      'hiding retains Spotlight and library, add from library, delete and restore',
+      (tester) async {
+        final store = TestStore();
+        await mount(tester, store, size);
+        await menu(tester, 'launch-icon');
+        await preview(tester, 'sim/menu');
+        await press(tester, byKey('quick-remove'));
+        await preview(tester, 'sim/remove');
+        await press(tester, byKey('hide-app'));
+        expect(byKey('launch-icon'), findsNothing);
+        await press(tester, byKey('open-search'));
+        await tester.enterText(byKey('launcher-query'), 'PayPay');
+        await tester.pumpAndSettle();
+        expect(byKey('result-icon'), findsOneWidget);
+        await tester.tapAt(const Offset(80, 420));
+        await tester.pumpAndSettle();
+        await swipe(tester);
+        await swipe(tester);
+        await tester.enterText(byKey('library-query'), '銀行');
+        await tester.pumpAndSettle();
+        await menu(tester, 'library-exercise');
+        await press(tester, byKey('quick-add'));
+        expect(byKey('launch-icon').hitTestable(), findsOneWidget);
+        await menu(tester, 'launch-icon');
+        await press(tester, byKey('quick-remove'));
+        await press(tester, byKey('delete-app'));
+        await press(tester, byKey('confirm-delete'));
+        expect(
+          HomeLayout.read(store.current).installed,
+          isNot(contains(LauncherApp.exercise)),
+        );
+        await menu(tester, 'tile-line');
+        await tester.tap(byKey('quick-edit'));
+        await tester.pumpAndSettleWhileEditing();
+        await tester.tap(byKey('add-app'));
+        await tester.pumpAndSettleWhileEditing();
+        await tester.tap(byKey('add-exercise'));
+        await tester.pumpAndSettleWhileEditing();
+        await tester.tap(byKey('finish-edit'));
+        await tester.pumpAndSettle();
+        expect(byKey('launch-icon').hitTestable(), findsOneWidget);
+        expect(store.current.owner, sample.owner);
+      },
+    );
+    testWidgets('drag, cross-page edge turn, and dock survive reopening', (
+      tester,
+    ) async {
+      final store = TestStore();
+      await mount(tester, store, size);
+      await menu(tester, 'tile-calendar');
+      await tester.tap(byKey('quick-edit'));
+      await tester.pumpAndSettleWhileEditing();
+      await preview(tester, 'sim/edit', settle: false);
+      Future<void> move(int from, int to) async {
+        final start = tester.getCenter(byKey('slot-$from'));
+        await tester.dragFrom(
+          start,
+          tester.getCenter(byKey('slot-$to')) - start,
+        );
+        await tester.pumpAndSettleWhileEditing();
+      }
+
+      await move(1, 3);
+      expect(HomeLayout.read(store.current).slots[3], LauncherApp.calendar);
+      await move(3, 48);
+      expect(HomeLayout.read(store.current).slots[48], LauncherApp.calendar);
+      final touch = await tester.startGesture(
+        tester.getCenter(byKey('slot-18')),
+      );
+      await touch.moveBy(const Offset(30, 0));
+      await touch.moveTo(const Offset(384, 360));
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pumpAndSettleWhileEditing();
+      await touch.moveTo(tester.getCenter(byKey('slot-46')));
+      await touch.up();
+      await tester.pumpAndSettleWhileEditing();
+      await tester.tap(byKey('finish-edit'));
+      await tester.pumpAndSettle();
+      expect(HomeLayout.read(store.current).slots[46], LauncherApp.exercise);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await mount(tester, store, size);
+      await swipe(tester);
+      expect(byKey('launch-icon').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets(
+      'App Store search opens only the local practice with a splash',
+      (tester) async {
+        await mount(tester, TestStore(), size);
+        await tester.tap(byKey('tile-store'));
+        await tester.pumpAndSettle();
+        await preview(tester, 'sim/store');
+        for (final tab in [1, 2, 3, 4]) {
+          await press(tester, byKey('store-tab-$tab'));
+        }
+        expect(tester.testTextInput.isVisible, isTrue);
+        await tester.enterText(byKey('store-query'), 'ＰａｙＰａｙ　Ｂａｎｋ');
+        await tester.pumpAndSettle();
+        expect(find.text('開く'), findsOneWidget);
+        await tester.enterText(byKey('store-query'), 'PayPay銀行');
+        await tester.pumpAndSettle();
+        await preview(tester, 'sim/store-search');
+        await press(tester, byKey('store-row-exercise'));
+        expect(find.text('ファイナンス'), findsOneWidget);
+        await preview(tester, 'sim/store-detail');
+        await tester.tap(byKey('store-open'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 460));
+        expect(byKey('splash-logo'), findsOneWidget);
+        await preview(tester, 'sim/logo', settle: false);
+        await tester.pump(const Duration(milliseconds: 620));
+        expect(find.byType(Dots), findsOneWidget);
+        expect(byKey('splash-logo'), findsNothing);
+        await tester.pumpAndSettle();
+        expect(byKey('practice-grid'), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await press(tester, byKey('store-close'));
+        expect(byKey('tile-store'), findsOneWidget);
+      },
+    );
+
+    for (final pair in [('vi', 'Lịch'), ('en', 'Calendar'), ('fr', 'カレンダー')]) {
+      testWidgets(
+        'system locale ${pair.$1} and Japanese practice on compact screen',
+        (tester) async {
+          await mount(
+            tester,
+            TestStore(),
+            const Size(320, 568),
+            locale: Locale(pair.$1),
+          );
+          expect(find.text(pair.$2), findsOneWidget);
+          await press(tester, byKey('open-search'));
+          await tester.enterText(byKey('launcher-query'), 'app store');
+          await tester.pumpAndSettle();
+          await press(tester, byKey('suggestion-store'));
+          await press(tester, byKey('store-tab-4'));
+          await tester.enterText(byKey('store-query'), 'paypay');
+          await tester.pumpAndSettle();
+          await press(tester, byKey('store-open'));
+          expect(find.text('登録したパターンを描いてください'), findsOneWidget);
+        },
+      );
+    }
+  });
+}
+
+extension on WidgetTester {
+  // Edit mode wiggles until Done. Let the menu and page transitions finish.
+  Future<void> pumpAndSettleWhileEditing() async {
+    await pump();
+    await pump(const Duration(milliseconds: 500));
+    await pump();
+  }
 }

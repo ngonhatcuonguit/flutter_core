@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import '../../core/art.dart';
+import '../../core/localization.dart';
 
 /// Layered curved surfaces, drawn at device resolution.
 class Wallpaper extends CustomPainter {
@@ -158,8 +159,7 @@ class Wallpaper extends CustomPainter {
   bool shouldRepaint(Wallpaper oldDelegate) => false;
 }
 
-/// Only the exercise can be launched. Other icons are local artwork, including
-/// the four examples shown when the search field is empty.
+/// Stable IDs for local tiles. Only the store and exercise open routes.
 enum LauncherApp {
   faceTime('FaceTime', 'facetime', vector: true),
   calendar('カレンダー', 'calendar', vector: true),
@@ -205,7 +205,32 @@ enum LauncherApp {
   control('SmartControlPlus', 'smart'),
   workvivo('Workvivo', 'workvivo'),
   tiktok('TikTok', 'tiktok'),
-  facebook('Facebook', 'facebook');
+  facebook('Facebook', 'facebook'),
+  line('LINE', 'line'),
+  youtube('YouTube', 'youtube'),
+  chrome('Chrome', 'chrome'),
+  instagram('Instagram', 'instagram'),
+  xSocial('X', 'x_social'),
+  spotify('Spotify', 'spotify'),
+  netflix('Netflix', 'netflix'),
+  googleMaps('Google マップ', 'google_maps'),
+  google('Google', 'google'),
+  googlePhotos('Google フォト', 'google_photos'),
+  amazon('Amazon', 'amazon'),
+  zoom('Zoom', 'zoom'),
+  whatsapp('WhatsApp', 'whatsapp'),
+  yahoo('Yahoo! JAPAN', 'yahoo'),
+  mercari('メルカリ', 'mercari'),
+  drive('ドライブ', 'drive'),
+  calculator('計算機', 'calculator'),
+  shortcuts('ショートカット', 'shortcuts'),
+  voiceMemos('ボイスメモ', 'voice_memos'),
+  measure('計測', 'measure'),
+  messenger('Messenger', 'messenger'),
+  zalo('Zalo', 'zalo'),
+  magnifier('拡大鏡', 'magnifier'),
+  support('Apple サポート', 'support'),
+  garageBand('GarageBand', 'garage_band');
 
   const LauncherApp(this.label, this.asset, {this.vector = false});
   final String label;
@@ -241,8 +266,7 @@ const homeApps = [
   LauncherApp.auth,
   LauncherApp.outlook,
 ];
-// The recording on a phone with a Home button starts on the utilities page.
-const compactApps = [
+const secondApps = [
   LauncherApp.weather,
   LauncherApp.stocks,
   LauncherApp.find,
@@ -252,18 +276,19 @@ const compactApps = [
   LauncherApp.fitness,
   LauncherApp.watch,
   LauncherApp.contacts,
-  LauncherApp.files,
-  LauncherApp.preview,
-  LauncherApp.utilities,
-  LauncherApp.movies,
+  LauncherApp.shortcuts,
+  LauncherApp.calculator,
   LauncherApp.translate,
-  LauncherApp.freeform,
-  LauncherApp.journal,
-  LauncherApp.tips,
-  LauncherApp.gmail,
-  LauncherApp.exercise,
-  LauncherApp.token,
-  LauncherApp.auth,
+  LauncherApp.line,
+  LauncherApp.youtube,
+  LauncherApp.instagram,
+  LauncherApp.xSocial,
+  LauncherApp.googleMaps,
+  LauncherApp.chrome,
+  LauncherApp.tiktok,
+  LauncherApp.spotify,
+  LauncherApp.facebook,
+  LauncherApp.messenger,
 ];
 const dockApps = [
   LauncherApp.phone,
@@ -272,10 +297,10 @@ const dockApps = [
   LauncherApp.music,
 ];
 const suggestedApps = [
-  LauncherApp.control,
-  LauncherApp.workvivo,
-  LauncherApp.tiktok,
   LauncherApp.facebook,
+  LauncherApp.messenger,
+  LauncherApp.tiktok,
+  LauncherApp.zalo,
   LauncherApp.photos,
   LauncherApp.maps,
   LauncherApp.mail,
@@ -435,7 +460,7 @@ class _LiveFaceState extends State<_LiveFace> {
                 Positioned(
                   top: 6,
                   child: Text(
-                    '${'月火水木金土日'[time.weekday - 1]}曜日',
+                    context.tr('weekdays').split('|')[time.weekday - 1],
                     textScaler: TextScaler.noScaling,
                     style: const TextStyle(
                       fontSize: 10.7,

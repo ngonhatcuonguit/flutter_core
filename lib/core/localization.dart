@@ -13,7 +13,7 @@ class _AppDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppDelegate();
   @override
   bool isSupported(Locale locale) =>
-      const {'ja', 'vi'}.contains(locale.languageCode);
+      const {'ja', 'vi', 'en'}.contains(locale.languageCode);
 
   @override
   Future<AppLocalizations> load(Locale locale) async {

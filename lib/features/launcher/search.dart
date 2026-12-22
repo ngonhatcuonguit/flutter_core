@@ -9,8 +9,10 @@ import '../../core/localization.dart';
 import '../../core/ui.dart';
 import '../../data/scenario.dart';
 import 'artwork.dart';
+import 'layout.dart';
+import 'library.dart' show AppAction;
 
-/// This surface only filters the locally configured exercise. It never queries
+/// This surface filters the local demo library. It never queries
 /// Siri, the system's installed apps, contacts or online results.
 class SearchOverlay extends StatefulWidget {
   const SearchOverlay({
@@ -21,6 +23,7 @@ class SearchOverlay extends StatefulWidget {
     required this.data,
     required this.resultKey,
     required this.open,
+    required this.actions,
     required this.close,
   });
 
@@ -29,7 +32,8 @@ class SearchOverlay extends StatefulWidget {
   final TextEditingController query;
   final Scenario data;
   final GlobalKey resultKey;
-  final void Function(BuildContext) open;
+  final AppAction open;
+  final AppAction actions;
   final VoidCallback close;
 
   @override
@@ -38,6 +42,19 @@ class SearchOverlay extends StatefulWidget {
 
 class _SearchOverlayState extends State<SearchOverlay> {
   bool expanded = false;
+
+  List<LauncherApp> matches(String input) {
+    final layout = HomeLayout.read(widget.data);
+    if (normalize(input).isEmpty) {
+      return {...suggestedApps, ...layout.installed}
+          .where((app) => !layout.removed.contains(app))
+          .take(expanded ? 8 : 4)
+          .toList();
+    }
+    return layout.installed
+        .where((app) => app.matches(context, widget.data, input))
+        .toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,8 +126,8 @@ class _SearchOverlayState extends State<SearchOverlay> {
                                       final empty = normalize(
                                         editing.text,
                                       ).isEmpty;
-                                      if (!empty &&
-                                          !widget.data.matches(editing.text)) {
+                                      final apps = matches(editing.text);
+                                      if (apps.isEmpty) {
                                         return Padding(
                                           padding: const EdgeInsets.symmetric(
                                             vertical: 24,
@@ -121,7 +138,7 @@ class _SearchOverlayState extends State<SearchOverlay> {
                                           ),
                                         );
                                       }
-                                      return _section(width, empty);
+                                      return _section(width, empty, apps);
                                     },
                                   ),
                                 ),
@@ -151,8 +168,8 @@ class _SearchOverlayState extends State<SearchOverlay> {
     );
   }
 
-  Widget _section(double width, bool suggestions) {
-    final title = suggestions ? 'Siriからの提案' : 'アプリ';
+  Widget _section(double width, bool suggestions, List<LauncherApp> apps) {
+    final title = context.tr(suggestions ? 'home.suggest' : 'home.apps');
     final textStyle = jp(15.5, color: Colors.white, weight: 485);
     final large = MediaQuery.textScalerOf(context).scale(15.5) * 16 > width;
     final alignment = suggestions
@@ -172,12 +189,15 @@ class _SearchOverlayState extends State<SearchOverlay> {
               alignment: Alignment.centerRight,
               constraints: const BoxConstraints(minHeight: 44),
               padding: const EdgeInsets.only(left: 6),
-              child: Text(expanded ? '表示を減らす' : 'さらに表示', style: textStyle),
+              child: Text(
+                context.tr(expanded ? 'home.less' : 'home.more'),
+                style: textStyle,
+              ),
             ),
           ),
         ),
     ];
-    final count = suggestions ? (expanded ? 8 : 4) : 1;
+    final count = apps.length;
     final columns = large ? 2 : 4;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,12 +250,7 @@ class _SearchOverlayState extends State<SearchOverlay> {
                         Expanded(
                           child: i + j >= count
                               ? const SizedBox.shrink()
-                              : _tile(
-                                  suggestions
-                                      ? suggestedApps[i + j]
-                                      : LauncherApp.exercise,
-                                  math.min(width * .158, 72),
-                                ),
+                              : _tile(apps[i + j], math.min(width * .158, 72)),
                         ),
                     ],
                   ),
@@ -251,15 +266,14 @@ class _SearchOverlayState extends State<SearchOverlay> {
 
   Widget _tile(LauncherApp app, double size) {
     final primary = app == LauncherApp.exercise;
-    final name = primary
-        ? widget.data.launcher['displayName'] as String
-        : app.label;
+    final name = app.title(context, widget.data);
     return Builder(
       builder: (ctx) => PressScale(
         key: primary
             ? const Key('result-icon')
             : Key('suggestion-${app.asset}'),
-        onTap: () => primary ? widget.open(ctx) : outside(ctx),
+        onTap: () => widget.open(ctx, app),
+        onLongPress: () => widget.actions(ctx, app),
         child: Semantics(
           label: name,
           button: true,
@@ -345,7 +359,10 @@ class _SearchOverlayState extends State<SearchOverlay> {
         textInputAction: TextInputAction.search,
         autocorrect: false,
         onSubmitted: (value) {
-          if (widget.data.matches(value)) widget.open(context);
+          final results = matches(value);
+          if (normalize(value).isNotEmpty && results.isNotEmpty) {
+            widget.open(context, results.first);
+          }
         },
       ),
     ),

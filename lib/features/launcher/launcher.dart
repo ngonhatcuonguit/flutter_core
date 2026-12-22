@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/cupertino.dart';
@@ -13,6 +14,10 @@ import '../editor/editor.dart';
 import '../practice/practice.dart';
 import 'artwork.dart';
 import 'search.dart';
+import 'actions.dart';
+import 'layout.dart';
+import 'library.dart';
+import 'store.dart';
 
 class Launcher extends StatefulWidget {
   const Launcher({super.key, this.needsRecovery = false});
@@ -21,8 +26,7 @@ class Launcher extends StatefulWidget {
   State<Launcher> createState() => _LauncherState();
 }
 
-class _LauncherState extends State<Launcher>
-    with SingleTickerProviderStateMixin {
+class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
   late final AnimationController reveal;
   final query = TextEditingController();
   final field = FocusNode();
@@ -31,6 +35,23 @@ class _LauncherState extends State<Launcher>
   double drag = 0;
   final resultOrigin = GlobalKey();
   final homeOrigin = GlobalKey();
+  final pages = PageController(initialPage: 1);
+  final dragLayout = ValueNotifier<HomeLayout?>(null);
+  late final AnimationController wiggle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 145),
+  );
+  int page = 1;
+  bool editing = false;
+  bool saving = false;
+  bool scrolling = false;
+  Timer? dotsTimer;
+  Timer? edgeTimer;
+  late Scenario data;
+  late HomeLayout layout;
+  Scenario? recoverySample;
+  bool get onHome => page == 1 || page == 2;
+
   @override
   void initState() {
     super.initState();
@@ -45,6 +66,7 @@ class _LauncherState extends State<Launcher>
       }
     });
     if (widget.needsRecovery) {
+      recoverySample = context.read<ScenarioCubit>().state;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         showDialog<void>(
@@ -66,6 +88,11 @@ class _LauncherState extends State<Launcher>
 
   @override
   void dispose() {
+    dragLayout.dispose();
+    pages.dispose();
+    wiggle.dispose();
+    dotsTimer?.cancel();
+    edgeTimer?.cancel();
     reveal.dispose();
     field.dispose();
     query.dispose();
@@ -116,22 +143,30 @@ class _LauncherState extends State<Launcher>
     }
   }
 
-  Future<void> openApp(BuildContext source) async {
+  Future<void> openApp(BuildContext source, LauncherApp app) async {
+    if (app != LauncherApp.exercise && app != LauncherApp.store) {
+      outside(context);
+      return;
+    }
     if (opening) return;
     opening = true;
     // Keep transient Home notifications out of the next practice screen.
     ScaffoldMessenger.of(context).clearSnackBars();
-    final origin = searching ? resultOrigin : homeOrigin;
+    final origin = app == LauncherApp.exercise && onHome
+        ? (searching ? resultOrigin : homeOrigin)
+        : null;
     final box =
-        (origin.currentContext ?? source).findRenderObject() as RenderBox;
+        (origin?.currentContext ?? source).findRenderObject() as RenderBox;
     final start = box.localToGlobal(Offset.zero) & box.size;
     final screen = MediaQuery.sizeOf(context);
+    FocusManager.instance.primaryFocus?.unfocus();
     search(false);
-    await Navigator.of(context).push(
+    Navigator.of(context).push(
       PageRouteBuilder<void>(
-        transitionDuration: motion(context, 275),
+        transitionDuration: motion(context, 345),
         reverseTransitionDuration: motion(context, 225),
-        pageBuilder: (_, _, _) => const PracticePage(),
+        pageBuilder: (ctx, _, _) =>
+            app == LauncherApp.store ? const StorePage() : practiceScreen(ctx),
         transitionsBuilder: (_, animation, _, child) {
           if (animation.isCompleted) return child;
           final t = const Cubic(.22, .72, .16, 1).transform(animation.value);
@@ -172,40 +207,199 @@ class _LauncherState extends State<Launcher>
         },
       ),
     );
+    await Future<void>.delayed(motion(context, 345));
     opening = false;
+  }
+
+  void edit(bool value) {
+    if (searching) search(false);
+    if (value && !onHome) pages.jumpToPage(page == 3 ? 2 : 1);
+    setState(() => editing = value);
+    if (value && !MediaQuery.disableAnimationsOf(context)) {
+      wiggle.repeat(reverse: true);
+    } else {
+      edgeTimer?.cancel();
+      wiggle.stop();
+    }
+  }
+
+  void message(String key) {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(context.tr(key))));
+  }
+
+  Future<bool> persist(HomeLayout? next) async {
+    if (next == null || identical(data, recoverySample)) {
+      message(next == null ? 'home.full' : 'home.failed');
+      return false;
+    }
+    if (saving || identical(layout, next)) return false;
+    saving = true;
+    final draft = data.draft();
+    draft['launcher']['layout'] = next.toJson();
+    try {
+      await context.read<ScenarioCubit>().save(draft);
+      return true;
+    } catch (_) {
+      if (mounted) message('home.failed');
+      return false;
+    } finally {
+      saving = false;
+    }
+  }
+
+  Future<void> remove(LauncherApp app) async {
+    final delete = await confirmRemoval(
+      context,
+      app.title(context, data),
+      layout.slots.contains(app),
+    );
+    if (mounted && delete != null) {
+      await persist(layout.remove(app, delete: delete));
+    }
+  }
+
+  Future<void> add(LauncherApp app) async {
+    final next = layout.add(app, page == 3 ? 2 : page);
+    if (!await persist(next) || !mounted || next == null) return;
+    final target = next.slots.indexOf(app) ~/ HomeLayout.pageSize + 1;
+    if (searching) search(false);
+    if (page != target) go(target);
+  }
+
+  Future<void> actions(BuildContext source, LauncherApp app) async {
+    final box = source.findRenderObject() as RenderBox;
+    final origin = box.localToGlobal(Offset.zero) & box.size;
+    FocusManager.instance.primaryFocus?.unfocus();
+    final choice = await quickMenu(
+      context,
+      origin,
+      app,
+      layout.slots.contains(app),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case QuickAction.settings:
+        if (searching) search(false);
+        EditorPage.open(context);
+      case QuickAction.edit:
+        edit(true);
+      case QuickAction.share:
+        await shareDemo(context, app, data);
+      case QuickAction.remove:
+        await remove(app);
+      case QuickAction.add:
+        await add(app);
+      case null:
+        break;
+    }
+  }
+
+  void go(int target) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      pages.jumpToPage(target);
+    } else {
+      pages.animateToPage(
+        target,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  void moveAtEdge(DragUpdateDetails details) {
+    final x = details.globalPosition.dx;
+    final width = MediaQuery.sizeOf(context).width;
+    if (page == 1 && x > width - 26 || page == 2 && x < 26) {
+      if (edgeTimer?.isActive != true) {
+        edgeTimer = Timer(const Duration(milliseconds: 420), () {
+          if (mounted && editing) go(3 - page);
+        });
+      }
+    } else {
+      edgeTimer?.cancel();
+    }
+  }
+
+  bool pageMotion(ScrollNotification event) {
+    if (event.depth != 0 || event.metrics.axis != Axis.horizontal) return false;
+    if (event is ScrollStartNotification) {
+      dotsTimer?.cancel();
+      if (!scrolling) setState(() => scrolling = true);
+    } else if (event is ScrollEndNotification) {
+      dotsTimer?.cancel();
+      dotsTimer = Timer(const Duration(milliseconds: 950), () {
+        if (mounted) setState(() => scrolling = false);
+      });
+    }
+    return false;
   }
 
   @override
   Widget build(BuildContext context) {
-    final data = context.watch<ScenarioCubit>().state;
+    data = context.watch<ScenarioCubit>().state;
+    layout = HomeLayout.read(data);
     final screen = MediaQuery.sizeOf(context);
     final compact =
         screen.height < 750 && MediaQuery.viewPaddingOf(context).bottom == 0;
     final dock = (screen.width * (compact ? .2453 : .25)).clamp(74.0, 107.0);
     final tallInset =
         MediaQuery.viewPaddingOf(context).top >= 54 && screen.height >= 780;
+    final pull = !editing && (onHome || searching);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: Colors.transparent,
       ),
       child: PopScope(
-        canPop: !searching,
+        canPop: !searching && !editing && page == 1,
         onPopInvokedWithResult: (pop, _) {
-          if (!pop) search(false);
+          if (pop) return;
+          if (searching) {
+            search(false);
+          } else if (editing) {
+            edit(false);
+          } else if (page == 0 || page == 2) {
+            go(1);
+          }
         },
         child: Scaffold(
           resizeToAvoidBottomInset: false,
           body: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onVerticalDragStart: (_) => drag = 0,
-            onVerticalDragUpdate: dragSearch,
-            onVerticalDragEnd: endSearchDrag,
-            onVerticalDragCancel: () => search(searching),
+            onVerticalDragStart: pull ? (_) => drag = 0 : null,
+            onVerticalDragUpdate: pull ? dragSearch : null,
+            onVerticalDragEnd: pull ? endSearchDrag : null,
+            onVerticalDragCancel: pull ? () => search(searching) : null,
             child: Stack(
               fit: StackFit.expand,
               children: [
                 const RepaintBoundary(child: CustomPaint(painter: Wallpaper())),
+                AnimatedBuilder(
+                  animation: pages,
+                  builder: (_, _) {
+                    final index = pages.hasClients ? pages.page ?? 1.0 : 1.0;
+                    final t = (index - index.clamp(1.0, 2.0)).abs().clamp(
+                      0.0,
+                      1.0,
+                    );
+                    if (t == 0) return const SizedBox.shrink();
+                    return IgnorePointer(
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(
+                          sigmaX: t * 26,
+                          sigmaY: t * 26,
+                        ),
+                        child: ColoredBox(
+                          color: const Color(
+                            0xff152945,
+                          ).withValues(alpha: .48 * t),
+                        ),
+                      ),
+                    );
+                  },
+                ),
                 ExcludeSemantics(
                   excluding: searching,
                   child: TickerMode(
@@ -213,8 +407,6 @@ class _LauncherState extends State<Launcher>
                     child: SafeArea(
                       bottom: false,
                       minimum: EdgeInsets.only(
-                        // The glass reaches into the home-indicator inset, but each
-                        // icon keeps a 44-point tap target above it.
                         bottom: math.max(
                           compact
                               ? 0
@@ -231,7 +423,7 @@ class _LauncherState extends State<Launcher>
                           constraints: const BoxConstraints(maxWidth: 490),
                           child: LayoutBuilder(
                             builder: (_, c) =>
-                                _grid(c, data, dock, tallInset, compact),
+                                _grid(c, dock, tallInset, compact),
                           ),
                         ),
                       ),
@@ -253,6 +445,7 @@ class _LauncherState extends State<Launcher>
                         data: data,
                         resultKey: resultOrigin,
                         open: openApp,
+                        actions: actions,
                         close: () => search(false),
                       ),
                     );
@@ -266,24 +459,16 @@ class _LauncherState extends State<Launcher>
     );
   }
 
-  Widget _grid(
-    BoxConstraints c,
-    Scenario data,
-    double dock,
-    bool tallInset,
-    bool compact,
-  ) {
-    final apps = compact ? compactApps : homeApps;
+  Widget _grid(BoxConstraints c, double dock, bool tallInset, bool compact) {
     final scaler = MediaQuery.textScalerOf(context);
     final labelSize = (c.maxWidth * .0315).clamp(10.0, 13.0);
     final strip = compact
         ? 30.5
         : math.max(tallInset ? 64.0 : 49.0, 26 + scaler.scale(12) * 1.38);
     final space = c.maxHeight - dock - strip;
-    // Fit six rows between the real status bar and search.
-    // In the tall-inset photo the first icon begins at 10.3% of the screen.
-    // Preserve the compact video spacing when there isn't that much room.
-    final topGap = compact
+    final topGap = editing
+        ? 49.0
+        : compact
         ? 8.5
         : tallInset
         ? (MediaQuery.sizeOf(context).height * .103 -
@@ -295,7 +480,6 @@ class _LauncherState extends State<Launcher>
       (space - topGap) / 6,
       c.maxWidth * (tallInset ? .25 : .254),
     );
-    final gap = math.max(0.0, space - topGap - 6 * row);
     final size = math.min(
       (c.maxWidth *
               (compact
@@ -306,88 +490,120 @@ class _LauncherState extends State<Launcher>
           .clamp(42.0, 70.0),
       math.max(30.0, row - 8 - scaler.scale(labelSize) * 1.38),
     );
-    final grid = Column(
-      children: [
-        SizedBox(height: topGap),
-        Expanded(
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: c.maxWidth * (compact ? .04 : .035),
-            ),
-            child: Column(
-              children: [
-                for (int i = 0; i < 6; i++)
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (int j = 0; j < 4; j++)
-                          Expanded(
-                            child: i * 4 + j < apps.length
-                                ? _icon(
-                                    data,
-                                    apps[i * 4 + j],
-                                    size,
-                                    labelSize,
-                                    cloud:
-                                        compact &&
-                                        (i < 4 &&
-                                                apps[i * 4 + j] !=
-                                                    LauncherApp.utilities ||
-                                            i == 4 && j == 0),
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(height: gap),
-        if (compact) SizedBox(height: strip) else _searchButton(strip),
-        _dock(dock, size, tallInset, compact),
-      ],
-    );
-    if (!compact) return grid;
-
-    // The indicator can overlap empty space at the sides of the last row.
-    // Keep the entire 44pt touch target even on a 320pt-wide screen.
     return Stack(
       fit: StackFit.expand,
       children: [
-        grid,
-        Positioned(
-          bottom: dock + (strip - 44) / 2,
-          left: (c.maxWidth - 64) / 2,
-          child: Semantics(
-            label: context.tr('search'),
-            button: true,
-            child: GestureDetector(
-              key: const Key('open-search'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => search(true),
-              child: const SizedBox(
-                width: 64,
-                height: 44,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      CupertinoIcons.circle_fill,
-                      size: 8,
-                      color: Colors.white54,
-                    ),
-                    SizedBox(width: 10),
-                    Icon(
-                      CupertinoIcons.circle_fill,
-                      size: 8,
-                      color: Colors.white,
-                    ),
-                  ],
+        NotificationListener<ScrollNotification>(
+          onNotification: pageMotion,
+          child: PageView.builder(
+            controller: pages,
+            physics: const BouncingScrollPhysics(),
+            itemCount: 4,
+            onPageChanged: (value) {
+              FocusManager.instance.primaryFocus?.unfocus();
+              setState(() => page = value);
+              if (editing && !onHome) edit(false);
+            },
+            itemBuilder: (ctx, index) {
+              if (index == 0) return const TodayView();
+              if (index == 3) {
+                return AppLibrary(
+                  back: () {
+                    if (page == 3) go(2);
+                  },
+                  data: data,
+                  layout: layout,
+                  open: openApp,
+                  actions: actions,
+                );
+              }
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onLongPress: () => edit(true),
+                onTap: editing ? () => edit(false) : null,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: c.maxWidth * (compact ? .04 : .035),
+                  ),
+                  child: Column(
+                    children: [
+                      SizedBox(height: topGap),
+                      for (var i = 0; i < 6; i++)
+                        SizedBox(
+                          height: row,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (var j = 0; j < 4; j++)
+                                Expanded(
+                                  child: _slot(
+                                    (index - 1) * HomeLayout.pageSize +
+                                        i * 4 +
+                                        j,
+                                    size,
+                                    labelSize,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
+              );
+            },
+          ),
+        ),
+        if (editing)
+          Positioned(
+            top: 0,
+            left: 16,
+            right: 16,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _editButton(
+                  'add-app',
+                  const Icon(
+                    CupertinoIcons.plus,
+                    color: Colors.white,
+                    size: 21,
+                  ),
+                  () async {
+                    final app = await addPicker(context, layout, data);
+                    if (mounted && app != null) await add(app);
+                  },
+                ),
+                _editButton(
+                  'finish-edit',
+                  Text(
+                    context.tr('home.done'),
+                    style: jp(15, color: Colors.white, weight: 650),
+                  ),
+                  () => edit(false),
+                ),
+              ],
+            ),
+          ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: AnimatedBuilder(
+            animation: pages,
+            builder: (_, child) {
+              final index = pages.hasClients ? pages.page ?? 1.0 : 1.0;
+              return Transform.translate(
+                offset: Offset((index.clamp(1.0, 2.0) - index) * c.maxWidth, 0),
+                child: child,
+              );
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _searchButton(math.max(strip, 44), compact),
+                _dock(dock, size, tallInset, compact),
+              ],
             ),
           ),
         ),
@@ -395,39 +611,83 @@ class _LauncherState extends State<Launcher>
     );
   }
 
-  Widget _searchButton(double strip) => SizedBox(
+  Widget _editButton(String key, Widget child, VoidCallback tap) =>
+      GestureDetector(
+        key: Key(key),
+        behavior: HitTestBehavior.opaque,
+        onTap: tap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.black38,
+              borderRadius: BorderRadius.circular(30),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: child,
+          ),
+        ),
+      );
+
+  Widget _searchButton(double strip, bool compact) => SizedBox(
     height: strip,
     child: Center(
       child: GestureDetector(
         key: const Key('open-search'),
         behavior: HitTestBehavior.opaque,
-        onTap: () => search(true),
+        onTap: editing ? () => go(3 - page) : () => search(true),
+        onHorizontalDragEnd: (d) => go(
+          (page + ((d.primaryVelocity ?? 0) > 0 ? -1 : 1)).clamp(
+            editing ? 1 : 0,
+            editing ? 2 : 3,
+          ),
+        ),
         child: Semantics(
           button: true,
+          label: context.tr('search'),
           child: Align(
             widthFactor: 1,
             alignment: const Alignment(0, -.2),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .17),
+                color: Colors.black.withValues(alpha: .17),
                 borderRadius: BorderRadius.circular(32),
                 border: Border.all(color: Colors.white38, width: .65),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    CupertinoIcons.search,
-                    color: Colors.white,
-                    size: 14,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    context.tr('search'),
-                    style: jp(12, color: Colors.white, weight: 600),
-                  ),
-                ],
+              child: AnimatedSize(
+                duration: motion(context, 180),
+                curve: Curves.easeOutCubic,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (scrolling || editing || compact) ...[
+                      for (var i = 1; i <= 2; i++)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 5,
+                          ),
+                          child: Icon(
+                            CupertinoIcons.circle_fill,
+                            size: 7,
+                            color: page == i ? Colors.white : Colors.white54,
+                          ),
+                        ),
+                    ] else ...[
+                      const Icon(
+                        CupertinoIcons.search,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        context.tr('search'),
+                        style: jp(12, color: Colors.white, weight: 600),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -435,6 +695,7 @@ class _LauncherState extends State<Launcher>
       ),
     ),
   );
+
   Widget _dock(double dock, double size, bool tallInset, bool compact) =>
       Padding(
         padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 11),
@@ -470,13 +731,10 @@ class _LauncherState extends State<Launcher>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  for (final app in dockApps)
-                    Semantics(
-                      button: true,
-                      label: app.label,
-                      child: GestureDetector(
-                        onTap: () => outside(context),
-                        child: TileArt(app, size: size),
+                  for (var i = 0; i < 4; i++)
+                    Expanded(
+                      child: Center(
+                        child: _slot(HomeLayout.dockStart + i, size, 0),
                       ),
                     ),
                 ],
@@ -485,47 +743,31 @@ class _LauncherState extends State<Launcher>
           ),
         ),
       );
-  Widget _icon(
-    Scenario data,
-    LauncherApp app,
-    double size,
-    double labelSize, {
-    required bool cloud,
-  }) {
-    final primary = app == LauncherApp.exercise;
-    final name = primary ? data.launcher['displayName'] as String : app.label;
-    return Builder(
-      builder: (ctx) => PressScale(
-        key: primary ? const Key('launch-icon') : null,
-        onTap: () => primary ? openApp(ctx) : outside(ctx),
-        onLongPress: primary ? () => EditorPage.open(ctx) : null,
-        child: Semantics(
-          button: true,
-          label: name,
-          excludeSemantics: true,
-          child: Column(
-            children: [
-              const SizedBox(height: 1),
-              TileArt(app, key: primary ? homeOrigin : null, size: size),
-              const SizedBox(height: 4),
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (cloud) ...[
-                        Icon(
-                          CupertinoIcons.cloud_download,
-                          color: Colors.white,
-                          size: labelSize * 1.28,
-                          shadows: const [
-                            Shadow(blurRadius: 4, color: Color(0x62001f3e)),
-                          ],
-                        ),
-                        const SizedBox(width: 2),
-                      ],
-                      Flexible(
+
+  Widget _slot(int index, double size, double labelSize) {
+    final app = layout.slots[index];
+    final isDock = index >= HomeLayout.dockStart;
+    Widget icon = const SizedBox.expand();
+    if (app != null) {
+      final primary = app == LauncherApp.exercise;
+      final name = app.title(context, data);
+      final art = TileArt(app, key: primary ? homeOrigin : null, size: size);
+      final contents = Semantics(
+        button: true,
+        label: name,
+        excludeSemantics: true,
+        child: isDock
+            ? Center(child: art)
+            : Column(
+                children: [
+                  const SizedBox(height: 1),
+                  art,
+                  const SizedBox(height: 4),
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
                         child: Text(
                           name,
                           maxLines: 1,
@@ -547,12 +789,126 @@ class _LauncherState extends State<Launcher>
                               ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+      );
+      if (!editing) {
+        icon = Builder(
+          builder: (ctx) => PressScale(
+            key: primary ? const Key('launch-icon') : Key('tile-${app.name}'),
+            onTap: () => openApp(ctx, app),
+            onLongPress: () => actions(ctx, app),
+            child: contents,
           ),
+        );
+      } else {
+        icon = Draggable<int>(
+          data: index,
+          maxSimultaneousDrags: 1,
+          dragAnchorStrategy: pointerDragAnchorStrategy,
+          feedback: Transform.translate(
+            offset: Offset(-size * .56, -size * .56),
+            child: TileArt(app, size: size * 1.12),
+          ),
+          onDragUpdate: moveAtEdge,
+          onDragEnd: (_) {
+            edgeTimer?.cancel();
+            dragLayout.value = null;
+          },
+          childWhenDragging: Opacity(
+            opacity: .20,
+            child: TileArt(app, size: size),
+          ),
+          child: AnimatedBuilder(
+            animation: wiggle,
+            child: contents,
+            builder: (_, child) => Transform.rotate(
+              angle: wiggle.isAnimating
+                  ? (wiggle.value - .5) * .053 * (index.isEven ? 1 : -1)
+                  : 0,
+              child: Stack(
+                fit: StackFit.expand,
+                clipBehavior: Clip.none,
+                children: [
+                  child!,
+                  Positioned(
+                    top: isDock ? 4 : -5,
+                    left: 2,
+                    child: GestureDetector(
+                      key: Key('minus-${app.name}'),
+                      onTap: () => remove(app),
+                      behavior: HitTestBehavior.opaque,
+                      child: const SizedBox.square(
+                        dimension: 28,
+                        child: Center(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Color(0xffeeeeef),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              CupertinoIcons.minus,
+                              size: 20,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
+    }
+    return DragTarget<int>(
+      key: Key('slot-$index'),
+      onWillAcceptWithDetails: (details) {
+        if (!editing || details.data == index) return false;
+        dragLayout.value = layout.move(details.data, index);
+        return true;
+      },
+      onLeave: (_) => dragLayout.value = null,
+      onAcceptWithDetails: (details) {
+        dragLayout.value = null;
+        persist(layout.move(details.data, index));
+      },
+      builder: (_, candidates, _) => SizedBox.expand(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: candidates.isEmpty ? null : Colors.white30,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: !editing || app == null
+              ? icon
+              : ValueListenableBuilder<HomeLayout?>(
+                  valueListenable: dragLayout,
+                  child: icon,
+                  builder: (_, preview, child) {
+                    final to = preview?.slots.indexOf(app) ?? index;
+                    // Animate neighbouring slots within one grid. A cross-page
+                    // swap waits for the drop so the source remains draggable.
+                    final samePage =
+                        to ~/ HomeLayout.pageSize ==
+                        index ~/ HomeLayout.pageSize;
+                    return AnimatedSlide(
+                      key: ValueKey(app),
+                      duration: motion(context, 165),
+                      curve: Curves.easeOutCubic,
+                      offset: samePage
+                          ? Offset(
+                              (to % 4 - index % 4).toDouble(),
+                              (to ~/ 4 - index ~/ 4).toDouble(),
+                            )
+                          : Offset.zero,
+                      child: child,
+                    );
+                  },
+                ),
         ),
       ),
     );

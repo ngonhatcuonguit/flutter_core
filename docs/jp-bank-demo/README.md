@@ -4,7 +4,9 @@
 
 Nhân viên chọn một bộ dữ liệu mẫu trên điện thoại, tìm biểu tượng ứng dụng, hướng dẫn khách xem tài khoản, tra cứu giao dịch và nhập lệnh chuyển khoản. Khi hệ thống mô phỏng báo hạn chế giao dịch, nhân viên giải thích kết quả rồi có thể diễn tập lại. Toàn bộ buổi hướng dẫn thực hiện được khi bật chế độ máy bay sau khi thiết bị đã cài và kích hoạt bản phát hành.
 
-**Đã có bản thử trên nhánh `feature/jp-bank-demo`** từ `core_branch@a4fe3d7`. Xem [hướng dẫn chạy, chỉnh cấu hình và ký trên hai máy Mac](../../README.md), [38 ảnh giao diện](previews/README.md) và [trang so sánh trực tiếp với video](doi-chieu.html). Nhấn giữ icon ngân hàng trên Home mô phỏng hoặc tab **アカウント** để chỉnh dữ liệu.
+**Đã có bản thử trên nhánh `feature/jp-bank-demo`** từ `core_branch@a4fe3d7`. Xem [hướng dẫn chạy, chỉnh cấu hình và ký trên hai máy Mac](../../README.md), [Ảnh giao diện](previews/README.md) và [trang so sánh trực tiếp với video](doi-chieu.html). Nhấn giữ icon ngân hàng trên Home mô phỏng rồi chọn **デモ設定** hoặc nhấn giữ tab **アカウント** để chỉnh dữ liệu.
+
+[Hướng dẫn hai trang Home và App Store](07-home-search.md) · [Đối chiếu nội dung ảnh mẫu](09-doi-chieu.md)
 
 ## Cài cá nhân trên iPhone
 

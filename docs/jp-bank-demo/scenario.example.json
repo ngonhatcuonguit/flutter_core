@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "launcher": {"displayName": "振込デモ", "aliases": ["bank", "demo", "jp", "jp bank", "ぎんこう", "銀行", "ふりこみ"]},
+  "launcher": {"displayName": "PayPay銀行 デモ", "aliases": ["bank", "demo", "jp", "jp bank", "ぎんこう", "銀行", "ふりこみ", "paypay bank", "ペイペイ銀行", "ぺいぺいぎんこう"]},
   "owner": {
     "displayName": "研修 太郎",
     "senderKana": "ケンシュウ　タロウ",
@@ -51,65 +51,65 @@
   "banks": [
     {
       "id": "b1",
-      "name": "あさひデモ銀行",
+      "name": "PayPay銀行",
       "code": "9901",
-      "aliases": ["asahi"],
+      "aliases": ["paypay", "ぺいぺい"],
       "branches": [{"code": "001", "name": "ひかり支店"}]
     },
     {
       "id": "b2",
-      "name": "もりデモ銀行",
+      "name": "三井住友銀行",
       "code": "9902",
-      "aliases": ["mori"],
+      "aliases": ["smbc", "みついすみとも"],
       "branches": [{"code": "002", "name": "もみじ支店"}]
     },
     {
       "id": "b3",
-      "name": "しおデモ銀行",
+      "name": "三菱UFJ銀行",
       "code": "9903",
-      "aliases": ["shio"],
+      "aliases": ["mufg", "みつびし"],
       "branches": [{"code": "003", "name": "みなみ支店"}]
     },
     {
       "id": "b4",
-      "name": "みどりデモ銀行",
+      "name": "ゆうちょ銀行",
       "code": "9904",
-      "aliases": ["midori"],
+      "aliases": ["jp bank", "yucho"],
       "branches": [{"code": "004", "name": "はな支店"}]
     },
     {
       "id": "b5",
-      "name": "さくらデモ銀行",
+      "name": "みずほ銀行",
       "code": "9905",
-      "aliases": ["sakura"],
+      "aliases": ["mizuho"],
       "branches": [{"code": "012", "name": "あおば支店"}]
     },
     {
       "id": "b6",
-      "name": "ほしデモ銀行",
+      "name": "楽天銀行",
       "code": "9906",
-      "aliases": ["hoshi"],
+      "aliases": ["rakuten", "らくてん"],
       "branches": [{"code": "006", "name": "こもれび支店"}]
     },
     {
       "id": "b7",
-      "name": "ゆきデモ銀行",
+      "name": "GMOあおぞらネット銀行",
       "code": "9907",
-      "aliases": ["yuki"],
+      "aliases": ["gmo", "あおぞら"],
       "branches": [{"code": "007", "name": "まち支店"}]
     },
     {
       "id": "b8",
-      "name": "そらデモ銀行",
+      "name": "ドコモSMTBネット銀行",
       "code": "9908",
-      "aliases": ["sora"],
+      "aliases": ["docomo", "どこも"],
       "branches": [{"code": "008", "name": "くも支店"}]
     },
     {
       "id": "b9",
-      "name": "つきデモ銀行",
+      "name": "りそな銀行",
       "code": "9909",
-      "aliases": ["tsuki"],
+      "aliases": ["resona"],
       "branches": [{"code": "009", "name": "よる支店"}]
     }
   ],

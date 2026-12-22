@@ -1,15 +1,22 @@
-# 07 · Màn hình chính và tìm kiếm
+# 07 · Màn hình chính, Thư viện ứng dụng và App Store
 
-[Hướng dẫn chạy](../../README.md) · [Home](previews/iphone/932-launcher.png) · [Phần phía trên bàn phím](previews/iphone/932-search-ime.png) · [Kết quả](previews/02-search.png)
+[Xem ảnh Flutter](previews/README.md) · [Cấu hình mẫu](02-du-lieu-local.md) · [Đối chiếu ảnh ngân hàng](09-doi-chieu.md)
 
-## Thao tác
+## Thao tác trên điện thoại mô phỏng
 
-Màn hình chính có một trang. Máy thấp hơn 750 điểm, không có vùng đệm dưới, dùng bố cục tiện ích trong video. Trên máy 375 × 667 điểm, biểu tượng bài tập rộng 60 điểm, góc trên trái gần (201, 373,5). Chạm cụm hai chấm trên dock, nút **検索** trên màn hình cao hoặc vuốt xuống để mở bảng tìm kiếm. Hai cách mở theo [hướng dẫn Spotlight của Apple](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27). Bảng tìm kiếm trong app chỉ dùng dữ liệu trên máy.
+- Vuốt sang trái từ trang đầu để đến trang thứ hai, rồi vuốt tiếp để mở **アプリライブラリ**. Vuốt phải từ trang đầu để xem bảng tiện ích. Hai trang chính đều dùng biểu tượng cỡ thường, bốn cột, sáu hàng. Dock có bốn ô và đứng yên khi chuyển giữa hai trang này. Nhãn tìm kiếm tạm chuyển thành hai chấm khi cuộn.
+- Nhấn giữ biểu tượng, chọn **ホーム画面を編集** hoặc nhấn giữ khoảng trống. Kéo đến ô khác để sắp xếp. Giữ ở mép màn hình khoảng 0,4 giây để sang trang. Có thể đổi chỗ với biểu tượng trong dock. Chạm **＋** để thêm ứng dụng còn trong danh mục hoặc khôi phục ứng dụng đã xoá. Chạm **完了** để kết thúc.
+- Chọn **アプリを削除** rồi **ホーム画面から取り除く** để ẩn. Ứng dụng vẫn có trong thư viện và Spotlight. Trong thư viện, chạm cụm biểu tượng nhỏ để xem cả nhóm hoặc nhập tên ở ô phía trên. Nhấn giữ một ứng dụng đã ẩn và chọn **ホーム画面に追加**. Chọn **アプリを削除** và xác nhận **削除** để loại khỏi danh sách đã cài trong bản demo. Tham khảo [thư viện](https://support.apple.com/ja-jp/guide/iphone/iph87abad19a/27/ios/27) và [cách gỡ ứng dụng của Apple](https://support.apple.com/ja-jp/guide/iphone/iph248b543ca/27/ios/27).
+- **アプリを共有** mở bảng chia sẻ của hệ điều hành với tên công khai kèm nhãn DEMO. Không đưa tên tuỳ chỉnh, số tài khoản hay kịch bản vào bảng này. Chỉ người dùng chọn đích và gửi.
+- Vuốt xuống từ lưới, chạm **検索** hoặc cụm hai chấm trên máy nhỏ để mở Spotlight. **さらに表示** mở rộng từ bốn lên tám gợi ý. Vuốt lên hoặc chạm nền để đóng. Tham khảo [Spotlight](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27). Các kết quả chỉ dùng danh mục trong bản demo. Không đọc danh bạ, bộ nhớ tạm hay danh sách ứng dụng trên máy.
+- Mở **App Store → 検索**, nhập `PayPay銀行`, `PayPay Bank`, `ﾍﾟｲﾍﾟｲ` hoặc từ khoá đã đặt. Chạm tên để xem chi tiết hoặc **開く** để vào bài tập. Ẩn khỏi Home vẫn giữ nút mở. Nếu đã xoá, dùng **＋** trong chế độ chỉnh sửa để khôi phục. Các tab và đề xuất trong cửa hàng dùng dữ liệu minh hoạ cục bộ. Tham khảo [các tab của App Store](https://support.apple.com/ja-jp/guide/iphone/iphc90580097/27/ios/27) và [trạng thái mở ứng dụng](https://support.apple.com/ja-jp/102590).
+- Nhấn giữ **PayPay銀行 デモ** và chọn **デモ設定** để sửa kịch bản. Cũng có thể nhấn giữ tab **アカウント** trong bài tập. Chỉ dùng dữ liệu hư cấu. Nhãn hệ điều hành vẫn là **振込デモ**.
 
-- **Siriからの提案** hiển thị bốn gợi ý minh họa theo ảnh đầu. Chạm **さらに表示** để xem thêm bốn icon. Chạm **表示を減らす** để thu lại. App không gọi Siri hay đọc danh sách ứng dụng trên máy.
-- Gõ `銀行`, `ぎんこう`, `bank` hoặc bí danh trong cài đặt để xem một kết quả. Nhấn icon hoặc phím tìm kiếm để mở bài tập. Khi xóa hết nội dung, thẻ gợi ý xuất hiện lại.
-- Chạm khoảng trống hoặc vuốt lên để đóng và xóa truy vấn. Vuốt xuống một đoạn ngắn rồi hủy sẽ trả về Home. App dùng bàn phím hệ điều hành với giao diện tối. Bộ gõ Nhật, gợi ý và độ cao bàn phím do máy quyết định.
-- Lịch và kim đồng hồ dùng thời gian địa phương trên thiết bị. Các ngày, số tiền và dữ liệu ngân hàng vẫn theo kịch bản đã lưu.
+## Ngôn ngữ và lưu trữ
+
+Home, Spotlight, thư viện và cửa hàng theo ngôn ngữ ưu tiên được máy hỗ trợ trong ba ngôn ngữ Nhật, Việt và Anh. Nếu không có ngôn ngữ phù hợp, dùng tiếng Nhật. Bài tập ngân hàng dùng tiếng Nhật. Cấu hình có nút chuyển Nhật và Việt. Lịch và đồng hồ lấy giờ thiết bị. Các tiện ích thời tiết, nhạc và sự kiện chỉ minh hoạ.
+
+Bố cục lưu vào `launcher.layout` sau mỗi thao tác. Mảng `slots` có 52 vị trí gồm hai trang 24 ô và bốn ô dock. Mỗi phần tử là ID ổn định hoặc `null`. Mảng `removed` chứa các ID đã xoá. Ứng dụng không nằm trong cả hai mảng vẫn xuất hiện trong thư viện. Cấu hình cũ chưa có bố cục sẽ dùng lưới mặc định. Việc gỡ một biểu tượng trong bản demo không động đến ứng dụng trên máy hay dữ liệu bài tập.
 
 ## Cách đối chiếu ảnh
 
@@ -29,9 +36,9 @@ Khi chữ lớn, thẻ gợi ý có thể giảm còn hai cột và cuộn độ
 
 ## Tài nguyên và nguồn
 
-[Danh sách icon và vị trí](../../lib/features/launcher/artwork.dart) dùng 45 hình cho hai bố cục Home, dock và gợi ý. 27 hình dùng [SVG](../../assets/icons). Tệp `app_training.svg` dùng chung cho màn hình mô phỏng, kết quả tìm kiếm và công cụ tạo icon cài đặt. 18 hình còn lại dùng PNG 384 × 384. Bộ SVG được biên dịch sang `.vec` theo [quy trình cập nhật](04-thiet-ke.md#bộ-hình-trong-bản-060).
+[Danh sách icon và vị trí](../../lib/features/launcher/artwork.dart) dùng 70 hình dùng chung cho hai trang, dock, thư viện, Spotlight và cửa hàng. 27 hình dùng [SVG](../../assets/icons). Tệp `app_training.svg` dùng chung cho màn hình mô phỏng, kết quả tìm kiếm và công cụ tạo icon cài đặt. 43 hình còn lại dùng PNG 384 × 384. Bộ SVG được biên dịch sang `.vec` theo [quy trình cập nhật](04-thiet-ke.md#bộ-hình-trong-bản-060).
 
-Đã đối chiếu hình dạng với ảnh người dùng, [danh mục Apple](https://www.apple.com/apps/) và [bộ hình tham khảo iOS 26](https://github.com/kkkik/iOS26/tree/700c228ce630c3bca53edbdc3faa7d31fdfaf640). [18 PNG 384 × 384](../../assets/launcher) được lấy từ ảnh ứng dụng trên App Store ngày 17/12/2026 và đóng gói cục bộ. Bản mô phỏng hiển thị TV ở dạng đơn sắc. Nhãn hiệu và hình của từng ứng dụng thuộc chủ sở hữu tương ứng. Các liên kết dưới đây ghi nguồn để đối chiếu khi thay bộ icon. Quyền sử dụng lại cho phân phối chưa được xác minh.
+Đã đối chiếu hình dạng với ảnh người dùng, [danh mục Apple](https://www.apple.com/apps/) và [bộ hình tham khảo iOS 26](https://github.com/kkkik/iOS26/tree/700c228ce630c3bca53edbdc3faa7d31fdfaf640). [18 PNG 384 × 384](../../assets/launcher) được lấy từ ảnh ứng dụng trên App Store ngày 17/12/2026 và đóng gói cục bộ. Ngày 22/12/2026 đã bổ sung 25 ảnh PNG gốc từ danh mục App Store Nhật Bản. Các ảnh này giữ định dạng raster để bảo toàn chi tiết. Bản mô phỏng hiển thị TV ở dạng đơn sắc. Nhãn hiệu và hình của từng ứng dụng thuộc chủ sở hữu tương ứng. Các liên kết dưới đây ghi nguồn để đối chiếu khi thay bộ icon. Quyền sử dụng lại cho phân phối chưa được xác minh.
 
 | Tệp | Trang nguồn |
 |---|---|
@@ -53,3 +60,28 @@ Khi chữ lớn, thẻ gợi ý có thể giảm còn hai cột và cuộn độ
 | `workvivo.png` | [Workvivo](https://apps.apple.com/us/app/workvivo/id1322500684) |
 | `tiktok.png` | [TikTok - Videos, Shop & LIVE](https://apps.apple.com/us/app/tiktok-videos-shop-live/id835599320) |
 | `facebook.png` | [Facebook](https://apps.apple.com/us/app/facebook/id284882215) |
+| `line.png` | [LINE](https://apps.apple.com/jp/app/id443904275) |
+| `youtube.png` | [YouTube](https://apps.apple.com/jp/app/id544007664) |
+| `chrome.png` | [Chrome](https://apps.apple.com/jp/app/id535886823) |
+| `instagram.png` | [Instagram](https://apps.apple.com/jp/app/id389801252) |
+| `x_social.png` | [X](https://apps.apple.com/jp/app/id333903271) |
+| `spotify.png` | [Spotify](https://apps.apple.com/jp/app/id324684580) |
+| `netflix.png` | [Netflix](https://apps.apple.com/jp/app/id363590051) |
+| `google_maps.png` | [Google マップ](https://apps.apple.com/jp/app/id585027354) |
+| `google.png` | [Google](https://apps.apple.com/jp/app/id284815942) |
+| `google_photos.png` | [Google フォト](https://apps.apple.com/jp/app/id962194608) |
+| `amazon.png` | [Amazon](https://apps.apple.com/jp/app/id374254473) |
+| `zoom.png` | [Zoom](https://apps.apple.com/jp/app/id546505307) |
+| `whatsapp.png` | [WhatsApp](https://apps.apple.com/jp/app/id310633997) |
+| `yahoo.png` | [Yahoo! JAPAN](https://apps.apple.com/jp/app/id299147843) |
+| `mercari.png` | [メルカリ](https://apps.apple.com/jp/app/id667861049) |
+| `drive.png` | [ドライブ](https://apps.apple.com/jp/app/id507874739) |
+| `calculator.png` | [計算機](https://apps.apple.com/jp/app/id1069511488) |
+| `shortcuts.png` | [ショートカット](https://apps.apple.com/jp/app/id915249334) |
+| `voice_memos.png` | [ボイスメモ](https://apps.apple.com/jp/app/id1069512134) |
+| `measure.png` | [計測](https://apps.apple.com/jp/app/id1383426740) |
+| `messenger.png` | [Messenger](https://apps.apple.com/jp/app/id454638411) |
+| `zalo.png` | [Zalo](https://apps.apple.com/jp/app/id579523206) |
+| `magnifier.png` | [拡大鏡](https://apps.apple.com/jp/app/id1563316278) |
+| `support.png` | [Apple サポート](https://apps.apple.com/jp/app/id1130498044) |
+| `garage_band.png` | [GarageBand](https://apps.apple.com/jp/app/id408709785) |

@@ -12,6 +12,31 @@ import UIKit
       name: "training/scenario",
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
+    let share = FlutterMethodChannel(
+      name: "training/share",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    share.setMethodCallHandler { call, reply in
+      guard call.method == "present", let name = call.arguments as? String else {
+        reply(FlutterMethodNotImplemented)
+        return
+      }
+      let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        .first { $0.activationState == .foregroundActive }
+      guard var presenter = scene?.windows.first(where: { $0.isKeyWindow })?.rootViewController else {
+        reply(FlutterError(code: "unavailable", message: nil, details: nil))
+        return
+      }
+      while let presented = presenter.presentedViewController { presenter = presented }
+      let sheet = UIActivityViewController(activityItems: [name], applicationActivities: nil)
+      if let popover = sheet.popoverPresentationController {
+        popover.sourceView = presenter.view
+        popover.sourceRect = CGRect(x: presenter.view.bounds.midX, y: presenter.view.bounds.midY,
+                                    width: 1, height: 1)
+        popover.permittedArrowDirections = []
+      }
+      presenter.present(sheet, animated: true) { reply(nil) }
+    }
     let queue = storeQueue
     channel.setMethodCallHandler { call, reply in
       queue.async {

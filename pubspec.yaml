@@ -30,6 +30,7 @@ flutter:
     - assets/demo/scenario.v1.json
     - assets/compiled_icons/
     - assets/launcher/
+    - assets/store/
     - assets/benefits/
     - assets/fonts/OFL.txt
     - assets/l10n/

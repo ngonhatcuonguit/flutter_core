@@ -4,7 +4,7 @@
 
 ## Chỉnh dữ liệu trong bản 0.7.1
 
-1. Nhấn giữ icon ngân hàng ở hàng 5, cột 3 của Home mô phỏng hoặc tab **アカウント** ở thanh điều hướng của ứng dụng. Ứng dụng kết thúc lượt hiện tại và mở **デモ設定** bằng tiếng Nhật. Khi bàn phím đã đóng, có thể chuyển sang **Tiếng Việt** mà vẫn giữ nội dung đang soạn.
+1. Nhấn giữ icon ngân hàng trên Home mô phỏng rồi chọn **デモ設定** hoặc nhấn giữ tab **アカウント** ở thanh điều hướng của ứng dụng. Ứng dụng kết thúc lượt hiện tại và mở **デモ設定** bằng tiếng Nhật. Khi bàn phím đã đóng, có thể chuyển sang **Tiếng Việt** mà vẫn giữ nội dung đang soạn.
 2. Chạm tên nhóm để mở. Với dòng sao kê, người nhận hoặc ngân hàng, chạm từng dòng để sửa. Chọn **反映** để đưa thay đổi vào bản nháp chung. Khi quay lại mà chưa áp dụng, có thể bỏ thay đổi riêng của dòng đó.
 3. Chọn **プレビュー** để kiểm tra tài khoản, số dư từng dòng, người nhận, số tiền gợi ý và thông báo cuối. Đóng bảng để sửa tiếp. Bước này chưa ghi dữ liệu.
 4. Chọn **保存して開始** để lưu và bắt đầu lại. Nếu một ô nhập sai, nhóm có ô đó sẽ mở. Nếu việc ghi thất bại, hãy giữ màn hình đang mở và thử lưu lại. **初期データに戻す** yêu cầu xác nhận và thay dữ liệu đã lưu bằng bản mẫu.
@@ -32,11 +32,12 @@
 
 | Nhóm | Đường dẫn dữ liệu | Đối tượng sử dụng và hành vi |
 |---|---|---|
-| Biểu tượng và từ khóa | `launcher.displayName`, `aliases` | Tên dưới icon và chỉ mục H1. Icon thật cài trên thiết bị giữ nhận diện đào tạo cố định |
+| Biểu tượng và từ khóa | `launcher.displayName`, `aliases` | Tên dưới icon, Spotlight, thư viện và App Store mô phỏng. Icon thật cài trên thiết bị giữ nhận diện đào tạo cố định |
 | Tài khoản nguồn | `owner.displayName`, `senderKana`, `accountLabel`, `bankId`, `branchCode`, `accountNumber`, `lastLogin` | B0, B1, T5. Cho chỉnh tên hiển thị Kanji và tên chuyển kana độc lập. Chọn ngân hàng và chi nhánh từ danh mục |
 | Thẻ Home | `home.banner`, `domesticRateBps`, `foreignRateBps`, `points`, `versionLabel` | Nội dung quảng bá, điểm và lãi suất minh họa. Nhãn phiên bản tại B1 độc lập với số build thật trong C0 |
 | Số dư và sao kê | `statement.openingYen`, `from`, `to`, `entries[]` | Cho nhập số dư đầu hoặc tính ngược từ số dư muốn trình bày. Thêm, sửa, xóa, đổi thứ tự các dòng cùng thời điểm. Cùng số dư cuối cho B0, S1 và T5 |
 | Chi tiết giao dịch | `entries[].at`, `kind`, `amountYen`, `label`, `ref`, `memo`, `recipientId` (tùy chọn cho dòng tiền ra) | Thời điểm, chiều tiền, số tiền, diễn giải, mã và ghi chú. Memo trống hiện liên kết, có chữ hiện nội dung minh họa. Cho phép phí và lệnh dùng chung mã |
+| Lưới ứng dụng | `launcher.layout.slots`, `launcher.layout.removed` | Hai trang, dock, các ô trống và app đã xoá. Tự lưu khi thay đổi. |
 | Danh mục | `banks[].id/name/code/aliases/branches[]` | Chín ô theo thứ tự mảng. Mỗi chi nhánh có tên và mã. Đổi tên một lần, toàn bộ thẻ liên quan cùng đổi |
 | Người nhận | `recipients[]`, `recentIds[]` | Mỗi dòng có ngân hàng, chi nhánh, loại, số tài khoản, tên kana. Đánh dấu và sắp xếp người có trong lịch sử T0. Có thể có người để tra tên nhưng chưa từng nhận |
 | Bài tập | `exercise.recipientId`, `suggestedYen`, `dateLabel` | Chọn người để hướng dẫn, số tiền gợi ý ở C0 và ngày trình diễn. T5 luôn bắt đầu rỗng với gợi ý 0円 để nhân viên tự gõ |
@@ -67,7 +68,7 @@ Phần chữ tĩnh như tên tab, câu hướng dẫn, nút, nhãn đơn vị v�
 | Phí của lệnh cũ | −145円 | **371円** |
 | Thử chuyển 100円 gặp lỗi | 0円 | **371円** |
 
-S1 hiện phí trước, sau đó lệnh đã chuyển và cuối cùng tiền vào. Phí trong bảng thuộc lịch sử. Không áp phí đó cho lệnh thử. Tại H1 nhập `bank`, vào app, mở chuyển mới, chọn ô giữa **さくらデモ銀行**, gõ `012`, chọn **あおば支店**, nhập `0000123` loại 普通, tra tên và đồng ý. Bấm 次へ, nhập 100, bấm 確認へ進む, đóng lỗi. T0 chỉ còn người cũ. Không sử dụng số tài khoản hoặc tên người trong clip.
+S1 hiện phí trước, sau đó lệnh đã chuyển và cuối cùng tiền vào. Phí trong bảng thuộc lịch sử. Không áp phí đó cho lệnh thử. Tại H1 nhập `bank`, vào app, mở chuyển mới, chọn ô giữa **みずほ銀行**, gõ `012`, chọn **あおば支店**, nhập `0000123` loại 普通, tra tên và đồng ý. Bấm 次へ, nhập 100, bấm 確認へ進む, đóng lỗi. T0 chỉ còn người cũ. Không sử dụng số tài khoản hoặc tên người trong clip.
 
 ## Lưu trữ, lỗi và nâng cấp
 

@@ -179,6 +179,10 @@ class Scenario {
     return q.isNotEmpty &&
         <String>[
           launcher['displayName'],
+          'PayPay銀行',
+          'PayPay Bank',
+          'ペイペイ銀行',
+          '振込デモ',
           ...List<String>.from(launcher['aliases']),
         ].any((name) => normalize(name).contains(q));
   }
@@ -230,6 +234,9 @@ class Scenario {
 
     requiredStrings(s.launcher, ['displayName']);
     checkAliases(s.launcher);
+    if (s.launcher['displayName'] == '振込デモ') {
+      s.launcher['displayName'] = 'PayPay銀行 デモ';
+    }
     requiredStrings(s.owner, [
       'displayName',
       'senderKana',

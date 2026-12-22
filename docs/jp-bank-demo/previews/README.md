@@ -1,10 +1,30 @@
-# Ảnh thực tế từ các widget của bản 0.6.0
+# Ảnh kết xuất từ Flutter
+
+[Thao tác trên màn hình chính](../07-home-search.md) · [Đối chiếu 27 ảnh ngân hàng](../09-doi-chieu.md)
+
+## Hai trang ứng dụng và thư viện
+
+| Trang thứ nhất | Trang thứ hai | Thư viện ứng dụng |
+|---|---|---|
+| ![Trang đầu](sim/home.png) | ![Trang thứ hai](sim/page2.png) | ![Thư viện](sim/library.png) |
+| **Nhấn giữ** | **Ẩn hoặc xoá** | **Sắp xếp** |
+| ![Menu nhanh](sim/menu.png) | ![Hai lựa chọn](sim/remove.png) | ![Chỉnh lưới](sim/edit.png) |
+
+[Trang tiện ích khi vuốt sang phải](sim/today.png) · [Logo khi mở ứng dụng](sim/logo.png) · [Chọn ngân hàng sau khi cuộn](ref/26-banks-scroll.png)
+
+## App Store mô phỏng
+
+| Today | Kết quả tìm kiếm | Chi tiết và nút mở |
+|---|---|---|
+| ![Today](sim/store.png) | ![Tìm PayPay銀行](sim/store-search.png) | ![Mở bản thực hành](sim/store-detail.png) |
+
+## Video đối chiếu
 
 [Mở trang đối chiếu](../doi-chieu.html) trong trình duyệt rồi chọn `jp_bank.mp4` trên Desktop. Chọn mốc hoặc phát liên tục để xem ảnh Flutter bên cạnh video. Bấm **Chồng ảnh** để kiểm tra vị trí và khoảng cách, dùng thanh trượt để điều chỉnh độ đậm ảnh Flutter. Trình duyệt đọc tệp cục bộ. Có 26 mốc đối chiếu, gồm ba trạng thái sau khi cuộn và khung chờ mở sao kê.
 
 ## Home và Search ở 430 × 932 điểm
 
-| Home một trang | Gợi ý trước khi nhập | Vùng trên bàn phím |
+| Trang đầu | Gợi ý trước khi nhập | Vùng trên bàn phím |
 |---|---|---|
 | ![Lưới, nhãn 検索 và dock](iphone/932-launcher.png) | ![Gợi ý ở trạng thái chưa hiện bàn phím](iphone/932-search.png) | ![Vùng Flutter trên bàn phím 320 điểm](iphone/932-search-ime.png) |
 
@@ -12,7 +32,7 @@
 
 ## Luồng thực hành
 
-Ảnh dưới đây được kết xuất ở kích thước logic 390 × 844, độ phân giải PNG 585 × 1.266. Vùng trống trên cùng dành cho hệ điều hành. Đã bật hiệu ứng bóng khi kết xuất. Widget test không hiển thị đồng hồ, Dynamic Island, bàn phím hay thanh Home thật. Chưa có kết quả đo độ giống 95% trên iPhone.
+Ảnh dưới đây được kết xuất ở kích thước logic 390 × 844, độ phân giải PNG 585 × 1.266. Vùng trống trên cùng dành cho hệ điều hành. Đã bật hiệu ứng bóng khi kết xuất. Widget test không hiển thị đồng hồ, Dynamic Island, bàn phím hay thanh Home thật. Các ảnh này chưa được xác minh trên iPhone thật.
 
 | Điện thoại · H0 | Tìm kiếm · H1 | Khởi động · L0 |
 |---|---|---|
@@ -48,7 +68,7 @@ Mỗi cột hiển thị một bố cục Flutter. Cột cuối dùng vùng an t
 
 ## Đối chiếu giao diện trên máy thật
 
-Không cần thêm ảnh Home hoặc Search của iPhone. Dùng [thao tác tìm kiếm của iOS 27](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27) làm tham chiếu cho phần mô phỏng. Bản cài trên Android sử dụng thanh trạng thái và bộ gõ của Android.
+Dùng [thao tác tìm kiếm của iOS 27](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27) làm tham chiếu cho phần mô phỏng. Bản cài trên Android sử dụng thanh trạng thái và bộ gõ của Android.
 
 Khi có iPhone, thử cỡ chữ và Display Zoom mặc định trước. Đối chiếu B0, B1, S1, T2, T3, T5 và T7, sau đó thử lại với chữ lớn và chế độ Giảm chuyển động. Nếu cần căn sát hơn, ảnh PNG nguyên kích thước của **phần ngân hàng** khi bàn phím Nhật mở và đóng sẽ hữu ích. Che tên, số tài khoản và thông tin cá nhân. Không chia sẻ mật khẩu, mẫu mở khóa hoặc OTP.
 

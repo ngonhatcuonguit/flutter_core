@@ -22,7 +22,15 @@
       "required": ["displayName", "aliases"],
       "properties": {
         "displayName": {"type": "string", "minLength": 1, "maxLength": 18},
-        "aliases": {"$ref": "#/definitions/aliases"}
+        "aliases": {"$ref": "#/definitions/aliases"},
+        "layout": {
+          "type": "object", "additionalProperties": false,
+          "required": ["slots", "removed"],
+          "properties": {
+            "slots": {"type": "array", "minItems": 52, "maxItems": 52, "items": {"type": ["string", "null"]}},
+            "removed": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+          }
+        }
       }
     },
     "owner": {

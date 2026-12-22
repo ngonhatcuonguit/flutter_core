@@ -232,7 +232,7 @@ class ProceduresPage extends StatelessWidget {
                     _ => 'この画面は手続きの場所を確認するための練習です。個人情報や暗証番号は入力しないでください。',
                   });
                 },
-                subtitle: label == '再発行' ? 'キャッシュカード・トークン' : null,
+                subtitle: label == '再発行' ? 'キャッシュカードトークン' : null,
                 external: label == '口座解約',
               ),
           ]),

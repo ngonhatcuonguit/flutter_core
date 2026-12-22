@@ -48,8 +48,7 @@ class TrainingApp extends StatelessWidget {
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       title: '振込デモ',
-      locale: const Locale('ja', 'JP'),
-      supportedLocales: const [Locale('ja', 'JP'), Locale('vi')],
+      supportedLocales: const [Locale('ja', 'JP'), Locale('vi'), Locale('en')],
       localizationsDelegates: const [
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
@@ -81,7 +80,46 @@ class TrainingApp extends StatelessWidget {
           statusBarColor: Colors.transparent,
           systemNavigationBarColor: Colors.transparent,
         ),
-        child: child!,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            child!,
+            IgnorePointer(
+              child: SafeArea(
+                bottom: false,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: DecoratedBox(
+                    key: const Key('demo-badge'),
+                    decoration: BoxDecoration(
+                      color: const Color(0xe52e4057),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 1,
+                      ),
+                      child: Text(
+                        'DEMO',
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(
+                          inherit: false,
+                          fontFamily: uiFamily,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 9,
+                          height: 1.1,
+                          letterSpacing: .8,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
       home: Launcher(needsRecovery: needsRecovery),
     ),

@@ -1,5 +1,6 @@
 package vn.training.jpbankdemo
 
+import android.content.Intent
 import android.util.AtomicFile
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -10,6 +11,23 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "training/share").setMethodCallHandler { call, result ->
+            val name = call.arguments as? String
+            if (call.method != "present" || name == null) {
+                result.notImplemented()
+            } else {
+                val share = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, name)
+                }
+                try {
+                    startActivity(Intent.createChooser(share, null))
+                    result.success(null)
+                } catch (_: android.content.ActivityNotFoundException) {
+                    result.error("unavailable", null, null)
+                }
+            }
+        }
         val file = AtomicFile(File(noBackupFilesDir, "training-v1.json"))
         MethodChannel(messenger, "training/scenario", io.flutter.plugin.common.StandardMethodCodec.INSTANCE,
             messenger.makeBackgroundTaskQueue()).setMethodCallHandler { call, result ->

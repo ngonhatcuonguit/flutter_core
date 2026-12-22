@@ -8,6 +8,15 @@ import '../../core/ui.dart';
 import '../../core/art.dart';
 import '../overview/overview.dart';
 
+Widget practiceScreen(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'ja'
+    ? const PracticePage()
+    : Localizations.override(
+        context: context,
+        locale: const Locale('ja', 'JP'),
+        child: const PracticePage(),
+      );
+
 class PracticePage extends StatefulWidget {
   const PracticePage({super.key});
   @override
@@ -22,7 +31,7 @@ class _PracticePageState extends State<PracticePage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     timer ??= Timer(
-      motion(context, 1150),
+      motion(context, 1500),
       () => setState(() => launching = false),
     );
   }
@@ -87,26 +96,39 @@ class _PracticePageState extends State<PracticePage> {
     if (launching) {
       return Scaffold(
         body: TweenAnimationBuilder<double>(
-          duration: motion(context, 585),
+          duration: motion(context, 930),
           tween: Tween(begin: 0, end: 1),
-          curve: Curves.easeOutCubic,
-          builder: (context, t, child) => Opacity(opacity: t, child: child),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              if (MediaQuery.sizeOf(context).height >= 740)
-                const Padding(
-                  padding: EdgeInsets.only(top: 4),
-                  child: Center(
-                    child: Opacity(opacity: .2, child: Art('training', 145)),
+          builder: (context, t, _) {
+            final fade = const Interval(
+              .7,
+              1,
+              curve: Curves.easeInOut,
+            ).transform(t);
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                if (fade < 1)
+                  Center(
+                    child: Opacity(
+                      opacity: 1 - fade,
+                      child: const Art(
+                        'training',
+                        130,
+                        key: Key('splash-logo'),
+                      ),
+                    ),
                   ),
-                ),
-              const Padding(
-                padding: EdgeInsets.only(top: 18),
-                child: Center(child: Dots()),
-              ),
-            ],
-          ),
+                if (fade > 0)
+                  Opacity(
+                    opacity: fade,
+                    child: const Padding(
+                      padding: EdgeInsets.only(top: 18),
+                      child: Center(child: Dots()),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       );
     }

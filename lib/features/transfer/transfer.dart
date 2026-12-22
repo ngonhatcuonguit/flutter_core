@@ -312,10 +312,11 @@ class _TransferPageState extends State<TransferPage> {
                                 color: panel,
                                 alignment: Alignment.center,
                                 constraints: BoxConstraints(
-                                  minHeight:
-                                      step == _Step.amount ||
-                                          MediaQuery.sizeOf(context).height <
-                                              740
+                                  minHeight: step == _Step.banks
+                                      ? 67
+                                      : step == _Step.amount ||
+                                            MediaQuery.sizeOf(context).height <
+                                                740
                                       ? 65
                                       : 69,
                                 ),
@@ -415,7 +416,11 @@ class _TransferPageState extends State<TransferPage> {
             : step == _Step.history
             ? 17
             : 24,
-        vertical: compact && step.index > _Step.branches.index ? 12 : 23,
+        vertical: step == _Step.banks || step == _Step.branches
+            ? 22
+            : compact && step.index > _Step.branches.index
+            ? 12
+            : 23,
       ),
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -585,13 +590,13 @@ class _TransferPageState extends State<TransferPage> {
   Widget search(String hint) => CupertinoSearchTextField(
     key: const Key('directory'),
     controller: lookup,
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8.5),
     backgroundColor: panel,
     autocorrect: false,
     style: jp(15),
     placeholder: hint,
-    prefixIcon: const Icon(CupertinoIcons.search, size: 21),
-    placeholderStyle: jp(15.5, color: const Color(0xff868686), weight: 500),
+    prefixIcon: const Icon(CupertinoIcons.search, size: 20, color: muted),
+    placeholderStyle: jp(15, color: const Color(0xff909090), weight: 425),
     onChanged: (_) => setState(() {}),
   );
   Widget bankPicker() {
@@ -606,13 +611,13 @@ class _TransferPageState extends State<TransferPage> {
         )
         .toList();
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           search('金融機関名で検索'),
-          const SizedBox(height: 27),
-          Text('主な金融機関', style: jp(16, weight: 700)),
+          const SizedBox(height: 24),
+          Text('主な金融機関', style: jp(16, weight: 600)),
           const SizedBox(height: 18),
           if (filtered.isEmpty) const Text('該当なし'),
           LayoutBuilder(
@@ -621,46 +626,73 @@ class _TransferPageState extends State<TransferPage> {
               final columns = ((c.maxWidth + 8) / (label * 6 + 16))
                   .floor()
                   .clamp(1, 3);
-              return Wrap(
-                spacing: 8,
-                runSpacing: 16,
+              return Column(
                 children: [
-                  for (final b in filtered)
-                    PressScale(
-                      onTap: () {
-                        bank = b;
-                        go(_Step.branches);
-                      },
-                      child: Container(
-                        width: (c.maxWidth + 8) / columns - 8,
-                        constraints: const BoxConstraints(minHeight: 108),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: const Color(0xffdfdfdf),
-                            width: 1,
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.fromLTRB(4, 21, 4, 10),
-                        child: Column(
-                          children: [
-                            BankMark.named[b['name']] ??
-                                BankMark(scenario.banks.indexOf(b)),
-                            const SizedBox(height: 11),
-                            Text(
-                              b['name'],
-                              textAlign: TextAlign.center,
-                              style: jp(10.25, weight: 700),
+                  for (
+                    var first = 0;
+                    first < filtered.length;
+                    first += columns
+                  ) ...[
+                    if (first > 0) const SizedBox(height: 16),
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var col = 0; col < columns; col++) ...[
+                            if (col > 0) const SizedBox(width: 8),
+                            Expanded(
+                              child: first + col < filtered.length
+                                  ? bankTile(filtered[first + col])
+                                  : const SizedBox.shrink(),
                             ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
+                  ],
                 ],
               );
             },
           ),
         ],
+      ),
+    );
+  }
+
+  Widget bankTile(Json b) {
+    final name = b['name'] as String;
+    // The directory uses two lines for the two long wordmarks. Keep the
+    // unbroken name in the selected bank, search index and accessibility label.
+    final label = switch (name) {
+      'GMOあおぞらネット銀行' => 'GMOあおぞら\nネット銀行',
+      'ドコモSMTBネット銀行' => 'ドコモSMTB\nネット銀行',
+      _ => name,
+    };
+    return PressScale(
+      key: Key('bank-tile-${b["id"]}'),
+      onTap: () {
+        bank = b;
+        go(_Step.branches);
+      },
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 109),
+        decoration: BoxDecoration(
+          border: Border.all(color: const Color(0xffdfdfdf)),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        padding: const EdgeInsets.fromLTRB(4, 22, 4, 15),
+        child: Column(
+          children: [
+            BankMark.named[name] ?? BankMark(scenario.banks.indexOf(b)),
+            const SizedBox(height: 11),
+            Text(
+              label,
+              semanticsLabel: name,
+              textAlign: TextAlign.center,
+              style: jp(10.25, weight: 650).copyWith(height: 1.46),
+            ),
+          ],
+        ),
       ),
     );
   }

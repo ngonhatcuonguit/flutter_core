@@ -2,20 +2,26 @@
 
 Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7.1+10** chạy một kịch bản huấn luyện trên máy. Dữ liệu tài khoản và giao dịch đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
 
-[38 ảnh giao diện Flutter](docs/jp-bank-demo/previews/README.md) · [Đặc tả và kế hoạch](docs/jp-bank-demo/README.md) · [Đối chiếu video cục bộ](docs/jp-bank-demo/doi-chieu.html) · [Phân phối cho nhân viên](docs/jp-bank-demo/05-phan-phoi.md)
+[Ảnh giao diện Flutter](docs/jp-bank-demo/previews/README.md) · [Đặc tả và kế hoạch](docs/jp-bank-demo/README.md) · [Đối chiếu video cục bộ](docs/jp-bank-demo/doi-chieu.html) · [Phân phối cho nhân viên](docs/jp-bank-demo/05-phan-phoi.md)
 
 ## Thử nhanh với bộ dữ liệu mặc định
 
-1. Mở app. Trên màn hình điện thoại mô phỏng, chạm **振込デモ** ở hàng 5 cột 3. Có thể vuốt xuống hoặc bấm **検索**, gõ `bank`, `jp`, `銀行` hoặc `振込` rồi chạm kết quả duy nhất. Các biểu tượng còn lại minh họa bố cục.
+1. Chạm **PayPay銀行 デモ** ở hàng 5 cột 3 trên trang đầu hoặc mở **App Store → 検索 → PayPay銀行 → 開く**. Có thể vuốt xuống và gõ `bank`, `jp`, `銀行` hoặc `振込`. Hai ứng dụng này mở được trong bản mô phỏng.
 2. Nối ít nhất bốn điểm khác nhau trong lưới luyện tập hoặc chọn **パターン再登録** để bỏ qua. Nút này mở Home trong bản demo. Chỉ dùng mẫu giả. Ứng dụng không lưu nét vẽ.
 3. Kiểm tra số dư **371円**, biểu tượng con mắt, tab **アカウント**, **すべて**, **ホーム** và sao kê **取引明細**.
-4. Từ **ホーム** mở **振り込み** → **新しい振込先** → **さくらデモ銀行** (ô giữa). Gõ `012`, chọn **あおば支店 (012)**, giữ loại **普通**, nhập `0000123`. Chọn **受取人名確認**, bấm **次へ** qua hai bước kiểm tra người nhận.
+4. Từ **ホーム** mở **振り込み** → **新しい振込先** → **みずほ銀行** (ô giữa). Gõ `012`, chọn **あおば支店 (012)**, giữ loại **普通**, nhập `0000123`. Chọn **受取人名確認**, bấm **次へ** qua hai bước kiểm tra người nhận.
 5. Nhập `100`, đóng bàn phím bằng **完了** nếu hiện, bấm **確認へ進む**. Ứng dụng hiện thông báo hạn chế giao dịch như cuối video. Bấm **閉じる** để xem lại lịch sử, số dư và sao kê không đổi.
+
+## Màn hình chính và cửa hàng mô phỏng
+
+- Hai lưới dùng biểu tượng cỡ thường. Vuốt qua trang thứ hai để vào thư viện. Nhấn giữ một app để sửa, ẩn, xoá hoặc chia sẻ tên. Trong chế độ sửa, chạm **＋** để thêm lại hoặc kéo app vào dock, giữ ở mép để chuyển trang. Bố cục tự lưu trên máy.
+- Home, tìm kiếm và cửa hàng theo ngôn ngữ thiết bị trong ba ngôn ngữ Nhật, Việt và Anh. Bài tập ngân hàng bằng tiếng Nhật, có nhãn DEMO. Cửa hàng không kết nối Apple ID và không cài hay gỡ ứng dụng trên thiết bị.
+- Xem [thao tác và nguồn biểu tượng](docs/jp-bank-demo/07-home-search.md), [ảnh mới](docs/jp-bank-demo/previews/README.md) và [đối chiếu nội dung ngân hàng](docs/jp-bank-demo/09-doi-chieu.md).
 
 ## Điểm mới trong bản 0.7.1
 
 - Biểu tượng cài trên iPhone và Android được dựng từ [cùng tệp SVG với Home mô phỏng](assets/icons/app_training.svg). Đã chỉnh nét vẽ, màu sắc, chữ tiếng Nhật và khoảng cách của thanh tab, danh mục, tài khoản, tiền gửi và chuyển khoản.
-- Trên máy nhỏ có nút Home, bố cục theo trang tiện ích trong video. Chạm hai chấm phía trên dock hoặc vuốt xuống để tìm kiếm. Trên máy có vùng an toàn phía dưới, dùng nút **検索**.
+- Trên máy nhỏ có nút Home, các biểu tượng dùng cùng lưới. Chạm hai chấm phía trên dock hoặc vuốt xuống để tìm kiếm. Trên máy có vùng an toàn phía dưới, dùng nút **検索**.
 
 - Chạm **各種残高** để chuyển giữa hai tab đầu tư và khoản vay. Mở **預金革命** để xem các bậc lãi suất, tính thử số tiền lãi, xem ưu đãi và lịch nhận lãi. Dòng **PayPayポイント → 設定する** trên Home cũng mở trang này. Chọn **獲得履歴** để xem số điểm đã cấu hình.
 - Cuộn Home để xem lượt miễn phí, các giao dịch gần đây, thẻ ưu đãi và tin tức. **キャンペーン情報** cuộn đến các thẻ. Chạm **もっと見る** ở mục thông báo để chọn năm và đọc từng tin.
@@ -23,16 +29,10 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7
 - Mở cấu hình, chọn **Tiếng Việt** rồi cuộn đến **Dùng mẫu tài khoản trống như ảnh** để thử giao diện 0円. Xem kỹ những mục sẽ thay đổi trước khi lưu. Muốn giữ sao kê và chỉ đổi tên chín ngân hàng, dùng **Dùng tên và logo ngân hàng trong ảnh** ở nhóm ngân hàng và chi nhánh.
 - Bộ [tài nguyên giao diện](assets/benefits) gồm biểu tượng và hình khuyến mãi từ tư liệu đã được cho phép. Ảnh toàn màn hình và video gốc nằm ngoài mã nguồn và gói ứng dụng.
 
-## Điểm mới trong bản 0.6.0
-
-- Home của màn hình cao có một trang, nhãn **検索** trên dock, 15 icon theo ảnh tham chiếu, lịch và đồng hồ theo giờ máy. [Xem Home ở kích thước 14 Pro Max](docs/jp-bank-demo/previews/iphone/932-launcher.png).
-- Chạm nhãn hoặc vuốt xuống để xem bốn gợi ý. Chọn **さらに表示** để mở rộng. Khi nhập, kết quả chỉ gồm ứng dụng luyện tập nếu tên hoặc bí danh khớp. Chạm nền hay vuốt lên để đóng.
-- [Xem phần trên bàn phím](docs/jp-bank-demo/previews/iphone/932-search-ime.png) và [nguồn hình cùng các mốc kiểm thử](docs/jp-bank-demo/07-home-search.md). Bàn phím thật do thiết bị hiển thị.
-
 ## Giao diện và tài nguyên
 
 - [113 biểu tượng SVG](assets/icons) dùng cho lưới ứng dụng, dock, tiện ích, ngân hàng mẫu và các nút nghiệp vụ. Máy thứ hai nhận sẵn [bản vector đã biên dịch](assets/compiled_icons) qua Git. Chỉ cần chạy [quy trình cập nhật icon](docs/jp-bank-demo/04-thiet-ke.md#bộ-hình-trong-bản-060) khi sửa SVG.
-- Cả hai bố cục Home, dock và bảng gợi ý dùng chung bộ 27 SVG và [18 PNG 384 × 384](assets/launcher). Giữ cả thư mục này khi đồng bộ sang máy build.
+- Cả hai bố cục Home, dock và bảng gợi ý dùng chung bộ 27 SVG và [43 PNG 384 × 384](assets/launcher). Giữ cả thư mục này khi đồng bộ sang máy build.
 - Căn lại lề thẻ, thanh trên, kích thước chữ, số tiền và khoảng cách từng hàng theo video. Lưới dịch vụ tự chuyển sang ba cột khi chữ lớn trên màn hẹp. Ảnh đối chiếu đã bật đổ bóng thật trong Flutter.
 - Mở từ vị trí biểu tượng được chạm. Hiệu ứng nhấn tự hủy khi cuộn. Khung chờ, nhịp năm chấm và bảng lỗi có thời lượng riêng, tuân theo chế độ Giảm chuyển động.
 
@@ -45,14 +45,14 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7
 
 ## Lưu ý khi sử dụng
 
-- **Home và tìm kiếm.** Vuốt xuống từ giữa màn hình hoặc chạm 検索 hay cụm hai chấm trên máy nhỏ. Kết quả thay đổi khi nhập, hỗ trợ hiragana, katakana và chữ số toàn chiều rộng. Ô tìm kiếm chỉ lọc ứng dụng luyện tập. Chạm biểu tượng sẽ mở trang từ vị trí đã chạm. [Thao tác tham khảo trên iOS 27](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27).
+- **Home và tìm kiếm.** Vuốt xuống từ giữa màn hình hoặc chạm 検索 hay cụm hai chấm trên máy nhỏ. Kết quả thay đổi khi nhập, hỗ trợ hiragana, katakana và chữ số toàn chiều rộng. Ô tìm kiếm lọc các ứng dụng trong thư viện mô phỏng. Chạm biểu tượng sẽ mở trang từ vị trí đã chạm. [Thao tác tham khảo trên iOS 27](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27).
 - **Trên điện thoại.** Thanh trạng thái và bàn phím do hệ điều hành hiển thị. Trên iPhone, dùng bộ gõ Nhật đã chọn trên máy. Không vẽ thêm đồng hồ, trạng thái sóng, bàn phím hoặc nút AssistiveTouch. iOS chọn font hệ thống qua Cupertino. Bố cục tính theo vùng an toàn và cỡ chữ mà thiết bị cung cấp. [Cách đổi bàn phím](https://support.apple.com/ja-jp/guide/iphone/iph73b71eb/27/ios/27) và [cài đặt hiển thị](https://support.apple.com/ja-jp/guide/iphone/iphd6804774e/27/ios/27).
 - **Ngân hàng.** Thay đổi bố cục số dư, tiện ích, sao kê và chọn chi nhánh. Bảng hạn chế trượt từ đáy và phần tối dừng dưới thanh điều hướng. **アカウント → プライバシー設定** ẩn nét vẽ khi mở lại bài tập trong cùng phiên. Không lưu đường vẽ ở bất kỳ chế độ nào.
 - **Nâng cấp.** Giữ dữ liệu đã lưu của bản cũ. Kỳ sao kê mặc định mới là 14/09–14/12/2026, số dư 371円, phí 145円 và bài tập 100円. Nếu cần dùng đúng bộ mẫu mới, chọn **初期データに戻す** rồi xác nhận. Thao tác này thay toàn bộ dữ liệu đang lưu trên máy.
 
 ## Mở cấu hình và thử lưu
 
-**Nhấn giữ icon ngân hàng trong Home mô phỏng** (hàng 5, cột 3) hoặc **nhấn giữ tab アカウント** để vào **デモ設定**. Chọn **Tiếng Việt** ở góc trên nếu muốn chỉnh bằng tiếng Việt. Chuyển ngôn ngữ sẽ giữ nội dung đang soạn. Lượt thao tác đang dở sẽ kết thúc. Đây là lối tắt ẩn cho người trình bày, ai biết thao tác đều mở được. Chỉ nhập dữ liệu giả.
+**Nhấn giữ icon ngân hàng trong Home mô phỏng** rồi chọn **デモ設定** hoặc **nhấn giữ tab アカウント** để vào **デモ設定**. Chọn **Tiếng Việt** ở góc trên nếu muốn chỉnh bằng tiếng Việt. Chuyển ngôn ngữ sẽ giữ nội dung đang soạn. Lượt thao tác đang dở sẽ kết thúc. Đây là lối tắt ẩn cho người trình bày, ai biết thao tác đều mở được. Chỉ nhập dữ liệu giả.
 
 - Đổi tên, tài khoản mẫu, chi nhánh, ngày giờ Nhật, số dư cuối kỳ, banner, điểm, lãi suất, tên dưới icon mô phỏng, từ khóa, các dòng sao kê, ngân hàng, người nhận, gợi ý số tiền và cảnh báo. Tên ứng dụng cài ở hệ điều hành vẫn là **振込デモ**.
 - Ví dụ, đổi số dư từ `371` sang `871`, chọn **保存して開始** (Lưu và bắt đầu), mở lại app. Số dư đầu kỳ tự đổi từ 16 thành 516 để khớp ba dòng tiền. Nếu số dư đầu kỳ bị âm, chỉnh lại tiền vào, tiền ra hoặc phí. Đóng hẳn app và mở lại để thử độ bền trên máy thật.
