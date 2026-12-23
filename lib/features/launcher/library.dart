@@ -7,6 +7,7 @@ import '../../core/art.dart';
 import '../../core/localization.dart';
 import '../../core/ui.dart';
 import '../../data/scenario.dart';
+import 'appearance.dart';
 import 'artwork.dart';
 import 'layout.dart';
 
@@ -113,12 +114,12 @@ class _AppLibraryState extends State<AppLibrary> {
                     autocorrect: false,
                     textInputAction: TextInputAction.search,
                     placeholder: context.tr('home.${group ?? "library"}'),
-                    placeholderStyle: jp(
+                    placeholderStyle: systemText(
                       16,
                       color: Colors.white70,
-                      weight: 550,
+                      weight: FontWeight.w500,
                     ),
-                    style: jp(16, color: Colors.white),
+                    style: systemText(16, color: Colors.white),
                     padding: const EdgeInsets.symmetric(
                       vertical: 12,
                       horizontal: 8,
@@ -166,7 +167,7 @@ class _AppLibraryState extends State<AppLibrary> {
                     onPressed: closeList,
                     child: Text(
                       context.tr('cancel'),
-                      style: jp(15, color: Colors.white),
+                      style: systemText(15, color: Colors.white),
                     ),
                   ),
               ],
@@ -184,7 +185,7 @@ class _AppLibraryState extends State<AppLibrary> {
                             return Center(
                               child: Text(
                                 context.tr('empty'),
-                                style: jp(15, color: Colors.white),
+                                style: systemText(15, color: Colors.white),
                               ),
                             );
                           }
@@ -199,7 +200,11 @@ class _AppLibraryState extends State<AppLibrary> {
                               leading: TileArt(app, key: key, size: 46),
                               title: Text(
                                 app.title(context, widget.data),
-                                style: jp(17, color: Colors.white, weight: 500),
+                                style: systemText(
+                                  17,
+                                  color: Colors.white,
+                                  weight: FontWeight.w500,
+                                ),
                               ),
                               onTap: () => widget.open(bounds(), app),
                               onLongPress: () => widget.actions(bounds(), app),
@@ -301,7 +306,11 @@ class _AppLibraryState extends State<AppLibrary> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: jp(13, color: Colors.white, weight: 550),
+                style: systemText(
+                  13,
+                  color: Colors.white,
+                  weight: FontWeight.w500,
+                ),
               ),
             ),
           ),
@@ -345,22 +354,25 @@ class TodayView extends StatelessWidget {
         card(Colors.white.withValues(alpha: .92), [
           Text(
             context.tr('weekdays').split('|')[time.weekday - 1],
-            style: jp(15, color: Colors.red, weight: 600),
+            style: systemText(15, color: Colors.red, weight: FontWeight.w600),
           ),
-          Text('${time.day}', style: jp(42, weight: 500)),
+          Text('${time.day}', style: systemText(42, weight: FontWeight.w500)),
           const SizedBox(height: 24),
-          Text(context.tr('home.events'), style: jp(15, color: Colors.black54)),
+          Text(
+            context.tr('home.events'),
+            style: systemText(15, color: Colors.black54),
+          ),
         ]),
         const SizedBox(height: 18),
         card(const Color(0xe83078c6), [
           Text(
             context.tr('home.weather'),
-            style: jp(20, color: Colors.white, weight: 600),
+            style: systemText(20, color: Colors.white, weight: FontWeight.w600),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('18°', style: jp(48, color: Colors.white)),
+              Text('18°', style: systemText(48, color: Colors.white)),
               const Icon(
                 CupertinoIcons.sun_max_fill,
                 size: 44,
@@ -368,7 +380,10 @@ class TodayView extends StatelessWidget {
               ),
             ],
           ),
-          Text(context.tr('home.sunny'), style: jp(16, color: Colors.white)),
+          Text(
+            context.tr('home.sunny'),
+            style: systemText(16, color: Colors.white),
+          ),
         ]),
         const SizedBox(height: 18),
         card(const Color(0xdc282938), [
@@ -380,7 +395,7 @@ class TodayView extends StatelessWidget {
           const SizedBox(height: 22),
           Text(
             context.tr('home.music'),
-            style: jp(20, color: Colors.white, weight: 650),
+            style: systemText(20, color: Colors.white, weight: FontWeight.w600),
           ),
         ]),
       ],

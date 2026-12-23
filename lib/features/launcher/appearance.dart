@@ -2,40 +2,69 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/ui.dart';
-
-/// Keep the launcher independent of the heavier typography of the exercise.
-/// Flutter resolves Cupertino's text/display aliases to the local iOS fonts.
+/// Cupertino uses the system's text and display faces on Apple platforms.
+/// On other platforms a null family asks the engine for its system default.
+/// Never inherit the exercise's font or override the OS glyph fallback chain.
 TextStyle systemText(
   double size, {
   Color color = CupertinoColors.black,
   FontWeight weight = FontWeight.w400,
 }) {
-  final ios = defaultTargetPlatform == TargetPlatform.iOS;
+  final apple =
+      defaultTargetPlatform == TargetPlatform.iOS ||
+      defaultTargetPlatform == TargetPlatform.macOS;
   return TextStyle(
     inherit: false,
-    fontFamily: ios && size >= 20 ? 'CupertinoSystemDisplay' : uiFamily,
+    fontFamily: apple
+        ? (size >= 20 ? 'CupertinoSystemDisplay' : 'CupertinoSystemText')
+        : null,
     fontSize: size,
     fontWeight: weight,
-    fontVariations: ios
-        ? null
-        : [
-            FontVariation(
-              'wght',
-              (FontWeight.values.indexOf(weight) + 1) * 100.0,
-            ),
-          ],
     color: color,
-    height: size >= 20 ? 1.2 : 1.29,
+    // Use the line boxes of the corresponding iOS text styles. In particular,
+    // letter spacing for a caption is different from a 17 pt body label.
+    height: switch (size) {
+      34 => 41 / 34,
+      28 => 34 / 28,
+      22 => 28 / 22,
+      20 => 25 / 20,
+      17 => 22 / 17,
+      16 => 21 / 16,
+      15 => 20 / 15,
+      13 => 18 / 13,
+      12 => 16 / 12,
+      11 => 13 / 11,
+      _ => size >= 20 ? 1.2 : 1.29,
+    },
     letterSpacing: switch (size) {
       >= 28 => .38,
       >= 20 => .35,
       >= 17 => -.41,
+      >= 16 => -.32,
       >= 15 => -.23,
-      >= 12 => -.08,
-      _ => -.15,
+      >= 14 => -.15,
+      >= 13 => -.08,
+      >= 12 => 0,
+      _ => .06,
     },
     decoration: TextDecoration.none,
+  );
+}
+
+/// Skip the render object's layout animation completely when Reduce Motion
+/// is enabled. A zero-duration AnimatedSize can invalidate its own layout.
+Widget resizeTransition(
+  BuildContext context, {
+  required int milliseconds,
+  required Widget child,
+  Alignment alignment = Alignment.center,
+}) {
+  if (MediaQuery.disableAnimationsOf(context)) return child;
+  return AnimatedSize(
+    duration: Duration(milliseconds: milliseconds),
+    alignment: alignment,
+    curve: Curves.easeOutCubic,
+    child: child,
   );
 }
 
@@ -49,9 +78,7 @@ enum SystemSymbol {
   settings('gearshape', CupertinoIcons.gear_alt),
   search('magnifyingglass', CupertinoIcons.search),
   games('rocket.fill', CupertinoIcons.rocket_fill),
-  apps('square.stack.3d.up.fill', CupertinoIcons.square_stack_3d_up_fill),
-  today('newspaper', CupertinoIcons.news),
-  arcade('arcade.stick', CupertinoIcons.gamecontroller_fill);
+  apps('square.stack.3d.up.fill', CupertinoIcons.square_stack_3d_up_fill);
 
   const SystemSymbol(this.symbol, this.fallback);
   final String symbol;

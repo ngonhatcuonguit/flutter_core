@@ -15,7 +15,11 @@
 
 ## Ngôn ngữ và lưu trữ
 
-Thanh dưới cùng của cửa hàng gồm năm tab theo ảnh của Apple bằng [tiếng Việt](https://support.apple.com/vi-vn/102590) và [tiếng Nhật](https://support.apple.com/ja-jp/102590). Flutter dùng kiểu chữ Cupertino trên iPhone. Một số biểu tượng lấy từ SF Symbols của phiên bản iOS đang chạy. Chuyển động mở ứng dụng và bảng tùy chọn do Flutter mô phỏng.
+Home, Spotlight, thư viện, menu và App Store dùng font hệ thống cho mọi ngôn ngữ. Trên iPhone, Flutter chọn `CupertinoSystemText` cho chữ nhỏ và `CupertinoSystemDisplay` từ 20 điểm. Hệ điều hành chọn font bổ sung cho ký tự còn thiếu. Android dùng font mặc định của máy ở các màn hình này. Phần bài tập ngân hàng có kiểu chữ riêng. [Kiểm thử font và trang chi tiết](../../test/launcher_ui_test.dart).
+
+Thanh dưới cùng của cửa hàng gồm năm tab theo ảnh của Apple bằng [tiếng Việt](https://support.apple.com/vi-vn/102590) và [tiếng Nhật](https://support.apple.com/ja-jp/102590). Một số biểu tượng lấy từ SF Symbols của phiên bản iOS đang chạy. Chuyển động mở ứng dụng và bảng tùy chọn do Flutter mô phỏng.
+
+Ở [trang chi tiết](https://support.apple.com/ja-jp/guide/iphone/iphc90580097/27/ios/27), nút mở nằm dưới tên và mô tả. Vuốt ngang để xem thông tin ứng dụng hoặc ảnh minh họa. Chạm ảnh để xem toàn màn hình và vuốt giữa ba ảnh. Chọn **Xong** để quay lại, chạm mũi tên để về kết quả tìm kiếm hoặc **×** để về Home. Nút chia sẻ chỉ gửi tên công khai kèm nhãn DEMO tới bảng chia sẻ của hệ điều hành.
 
 Home, Spotlight, thư viện và cửa hàng theo ngôn ngữ ưu tiên được máy hỗ trợ trong ba ngôn ngữ Nhật, Việt và Anh. Nếu không có ngôn ngữ phù hợp, dùng tiếng Nhật. Bài tập ngân hàng dùng tiếng Nhật. Cấu hình có nút chuyển Nhật và Việt. Lịch và đồng hồ lấy giờ thiết bị. Các tiện ích thời tiết, nhạc và sự kiện chỉ minh hoạ.
 
@@ -23,14 +27,15 @@ Bố cục lưu vào `launcher.layout` sau mỗi thao tác. Mảng `slots` có 5
 
 ## Cách đối chiếu ảnh
 
-Ảnh Home có viền máy, Dynamic Island và kính lúp minh họa. Chỉ lấy phần màn hình trong viền để ước lượng. Giữ thứ tự 15 ứng dụng từ ảnh thứ hai ở bốn hàng đầu. Bổ sung Files vào ô cuối hàng 4, giữ bài tập ở hàng 5 cột 3 theo video. Dock có bốn icon. Chỉ hiển thị nhãn tìm kiếm ở phía trên dock. Hệ điều hành hiển thị thanh trạng thái.
+Các mốc Home bên dưới được đo trên màn hình chính mặc định của iPhone 14 Pro Max trong Simulator iOS 26.0 ở tỷ lệ 3×. Giữ thứ tự 15 ứng dụng từ ảnh mẫu ở bốn hàng đầu. Bổ sung Files vào ô cuối hàng 4, giữ bài tập ở hàng 5 cột 3 theo video. Dock có bốn icon. Hệ điều hành hiển thị thanh trạng thái.
 
 Ảnh Search rộng 944 px, cao 2.046 px. [Bộ kiểm thử](../../test/training_test.dart) quy đổi sang 430 × 932 điểm, tỷ lệ điểm ảnh 3×, vùng an toàn trên 59 điểm, bàn phím giả lập chiếm 320 điểm. Các số trong bảng tính từ góc trên trái.
 
 | Thành phần | Mốc kiểm tra trên 430 × 932 | Dung sai |
 |---|---|---|
-| Home, tâm hàng 1 và 4 | y ≈ 130 và 452 | 2 điểm |
-| Home, nhãn 検索 và mép trên dock | y ≈ 771 và 806 | 3 và 2 điểm |
+| Home, tâm hàng 1, 3 và 4 | y ≈ 118,5 / 331,5 / 438 | 1 điểm |
+| Home và dock, tâm bốn cột | x ≈ 67 / 165,5 / 264 / 362,5 | 1 điểm |
+| Home, nhãn 検索 và mép trên dock | y ≈ 771 và 812 | 3 và 1 điểm |
 | Search, khung gợi ý | x ≈ 20, y ≈ 97, cao 126 | 1–2 điểm |
 | Search, icon đầu | x ≈ 40, y ≈ 117, rộng 68 | 1–2 điểm |
 | Search, ô nhập | x ≈ 8, y ≈ 556, cao 48, cách bàn phím 8 | 1–2 điểm |

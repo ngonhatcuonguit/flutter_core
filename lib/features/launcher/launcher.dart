@@ -68,13 +68,13 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
       recoverySample = context.read<ScenarioCubit>().state;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        showDialog<void>(
+        showCupertinoDialog<void>(
           context: context,
-          builder: (context) => AlertDialog(
+          builder: (context) => CupertinoAlertDialog(
             title: const Text('設定を読み込めませんでした'),
             content: const Text('一時的にサンプルを表示しています。設定を保存するまで端末内のデータは保持されます。'),
             actions: [
-              TextButton(
+              CupertinoDialogAction(
                 onPressed: () => Navigator.pop(context),
                 child: const Text('閉じる'),
               ),
@@ -144,7 +144,7 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
 
   Future<void> openApp(Rect start, LauncherApp app, {int storeTab = 0}) async {
     if (app != LauncherApp.exercise && app != LauncherApp.store) {
-      outside(context);
+      launcherMessage(context);
       return;
     }
     if (opening) return;
@@ -155,18 +155,22 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
     try {
       await Navigator.of(context).push(
         PageRouteBuilder<void>(
-          transitionDuration: motion(context, 405),
-          reverseTransitionDuration: motion(context, 285),
+          transitionDuration: motion(context, 440),
+          reverseTransitionDuration: motion(context, 340),
           pageBuilder: (ctx, _, _) => app == LauncherApp.store
               ? StorePage(initialTab: storeTab)
               : practiceScreen(ctx),
           transitionsBuilder: (ctx, animation, _, child) {
             final screen = MediaQuery.sizeOf(ctx);
-            final t = const Cubic(.25, .8, .2, 1).transform(animation.value);
+            final t =
+                (animation.status == AnimationStatus.reverse
+                        ? const Cubic(.55, 0, .82, .45)
+                        : const Cubic(.24, .71, .16, 1))
+                    .transform(animation.value);
             final frame = Rect.lerp(start, Offset.zero & screen, t)!;
             final reveal = const Interval(
-              .08,
-              .55,
+              .06,
+              .44,
               curve: Curves.easeOut,
             ).transform(t);
             final corner =
@@ -177,8 +181,12 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
             return Stack(
               children: [
                 Positioned.fill(
-                  child: ColoredBox(
-                    color: Colors.black.withValues(alpha: .16 * t),
+                  child: BackdropFilter(
+                    enabled: t > 0 && t < 1,
+                    filter: ImageFilter.blur(sigmaX: 8 * t, sigmaY: 8 * t),
+                    child: ColoredBox(
+                      color: Colors.black.withValues(alpha: .12 * t),
+                    ),
                   ),
                 ),
                 Positioned.fromRect(
@@ -235,15 +243,9 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
     }
   }
 
-  void message(String key) {
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(context.tr(key))));
-  }
-
   Future<bool> persist(HomeLayout? next) async {
     if (next == null || identical(data, recoverySample)) {
-      message(next == null ? 'home.full' : 'home.failed');
+      launcherMessage(context, next == null ? 'home.full' : 'home.failed');
       return false;
     }
     if (saving || identical(layout, next)) return false;
@@ -254,7 +256,7 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
       await context.read<ScenarioCubit>().save(draft);
       return true;
     } catch (_) {
-      if (mounted) message('home.failed');
+      if (mounted) launcherMessage(context, 'home.failed');
       return false;
     } finally {
       saving = false;
@@ -357,9 +359,12 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
     final screen = MediaQuery.sizeOf(context);
     final compact =
         screen.height < 750 && MediaQuery.viewPaddingOf(context).bottom == 0;
-    final dock = (screen.width * (compact ? .2453 : .25)).clamp(74.0, 107.0);
     final tallInset =
         MediaQuery.viewPaddingOf(context).top >= 54 && screen.height >= 780;
+    final dock = (screen.width * (compact || tallInset ? .245 : .25)).clamp(
+      74.0,
+      107.0,
+    );
     final pull = !editing && (onHome || searching);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
@@ -425,7 +430,7 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
                           compact
                               ? 0
                               : tallInset
-                              ? 18.0
+                              ? 15.0
                               : 9.0,
                           MediaQuery.viewPaddingOf(context).bottom +
                               22 -
@@ -474,31 +479,29 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
 
   Widget _grid(BoxConstraints c, double dock, bool tallInset, bool compact) {
     final scaler = MediaQuery.textScalerOf(context);
-    final labelSize = (c.maxWidth * .0315).clamp(10.0, 13.0);
+    // SpringBoard keeps the same caption size across regular display widths.
+    final labelSize = c.maxWidth < 350 ? 11.0 : 12.0;
     final strip = compact
         ? 30.5
-        : math.max(tallInset ? 64.0 : 49.0, 26 + scaler.scale(12) * 1.38);
+        : math.max(tallInset ? 74.0 : 49.0, 26 + scaler.scale(12) * 1.38);
     final space = c.maxHeight - dock - strip;
     final topGap = editing
         ? 49.0
         : compact
         ? 8.5
         : tallInset
-        ? (MediaQuery.sizeOf(context).height * .103 -
-                  MediaQuery.paddingOf(context).top -
-                  1)
-              .clamp(6.0, 38.0)
+        ? (c.maxWidth * .057).clamp(18.0, 26.0)
         : (space - c.maxWidth * 1.42).clamp(6.0, 20.0);
     final row = math.min(
       (space - topGap) / 6,
-      c.maxWidth * (tallInset ? .25 : .254),
+      c.maxWidth * (tallInset ? .2475 : .254),
     );
     final size = math.min(
       (c.maxWidth *
               (compact
                   ? .16
                   : tallInset
-                  ? .159
+                  ? .158
                   : .17))
           .clamp(42.0, 70.0),
       math.max(30.0, row - 8 - scaler.scale(labelSize) * 1.38),
@@ -536,7 +539,8 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
                 onTap: editing ? () => edit(false) : null,
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: c.maxWidth * (compact ? .04 : .035),
+                    horizontal:
+                        c.maxWidth * (compact || tallInset ? .042 : .035),
                   ),
                   child: Column(
                     children: [
@@ -665,49 +669,63 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
           child: Align(
             widthFactor: 1,
             alignment: const Alignment(0, -.2),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: .17),
-                borderRadius: BorderRadius.circular(32),
-                border: Border.all(color: Colors.white38, width: .65),
-              ),
-              child: AnimatedSize(
-                duration: motion(context, 180),
-                curve: Curves.easeOutCubic,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (scrolling || editing || compact) ...[
-                      for (var i = 1; i <= 2; i++)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 5,
-                            vertical: 5,
-                          ),
-                          child: Icon(
-                            CupertinoIcons.circle_fill,
-                            size: 7,
-                            color: page == i ? Colors.white : Colors.white54,
-                          ),
-                        ),
-                    ] else ...[
-                      const Icon(
-                        CupertinoIcons.search,
-                        color: Colors.white,
-                        size: 14,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        context.tr('search'),
-                        style: systemText(
-                          12,
-                          color: Colors.white,
-                          weight: FontWeight.w600,
-                        ),
-                      ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(32),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .15),
+                    borderRadius: BorderRadius.circular(32),
+                    border: Border.all(color: Colors.white38, width: .8),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x25002341), blurRadius: 8),
                     ],
-                  ],
+                  ),
+                  child: resizeTransition(
+                    context,
+                    milliseconds: 180,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (scrolling || editing || compact) ...[
+                          for (var i = 1; i <= 2; i++)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 5,
+                              ),
+                              child: Icon(
+                                CupertinoIcons.circle_fill,
+                                size: 7,
+                                color: page == i
+                                    ? Colors.white
+                                    : Colors.white54,
+                              ),
+                            ),
+                        ] else ...[
+                          const Icon(
+                            CupertinoIcons.search,
+                            color: Colors.white,
+                            size: 12,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            context.tr('search'),
+                            style: systemText(
+                              12,
+                              color: Colors.white,
+                              weight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -719,11 +737,17 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
 
   Widget _dock(double dock, double size, bool tallInset, bool compact) =>
       Padding(
-        padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 11),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact
+              ? 0
+              : tallInset
+              ? 14.5
+              : 11,
+        ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(compact ? 0 : dock * .405),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 19, sigmaY: 19),
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
             child: Container(
               key: const Key('home-dock'),
               height: dock,
@@ -731,7 +755,7 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
                 horizontal: compact
                     ? dock * .163
                     : tallInset
-                    ? dock * .10
+                    ? dock * .026
                     : 0,
               ),
               decoration: BoxDecoration(
@@ -739,14 +763,14 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color(0x486ab7cd),
-                    Color(0x352976bd),
-                    Color(0x4bb1f2ff),
+                    Color(0x36ffffff),
+                    Color(0x20daedff),
+                    Color(0x40b1f2ff),
                   ],
                 ),
                 border: compact
                     ? null
-                    : Border.all(width: 1.1, color: Colors.white30),
+                    : Border.all(width: .9, color: Colors.white30),
                 borderRadius: BorderRadius.circular(compact ? 0 : dock * .405),
               ),
               child: Row(
@@ -784,35 +808,40 @@ class _LauncherState extends State<Launcher> with TickerProviderStateMixin {
                   children: [
                     const SizedBox(height: 1),
                     art,
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3.5),
                     Flexible(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 3),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style:
-                                systemText(
-                                  labelSize,
-                                  color: Colors.white,
-                                  weight: FontWeight.w500,
-                                ).copyWith(
-                                  shadows: const [
-                                    Shadow(
-                                      blurRadius: 3.4,
-                                      offset: Offset(0, 1.35),
-                                      color: Color(0x80001f3e),
-                                    ),
-                                    Shadow(
-                                      blurRadius: 7,
-                                      color: Color(0x58053251),
-                                    ),
-                                  ],
-                                ),
+                          child: ConstrainedBox(
+                            // Keep short names (including the demo suffix)
+                            // intact, but truncate long custom names.
+                            constraints: BoxConstraints(maxWidth: size * 1.65),
+                            child: Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style:
+                                  systemText(
+                                    labelSize,
+                                    color: Colors.white,
+                                    weight: FontWeight.w500,
+                                  ).copyWith(
+                                    shadows: const [
+                                      Shadow(
+                                        blurRadius: 6,
+                                        offset: Offset(0, 1),
+                                        color: Color(0x96001830),
+                                      ),
+                                      Shadow(
+                                        blurRadius: 12,
+                                        color: Color(0x6600213c),
+                                      ),
+                                    ],
+                                  ),
+                            ),
                           ),
                         ),
                       ),

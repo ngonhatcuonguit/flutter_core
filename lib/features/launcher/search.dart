@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/art.dart';
 import '../../core/localization.dart';
-import '../../core/ui.dart';
 import '../../data/scenario.dart';
+import 'appearance.dart';
 import 'artwork.dart';
 import 'layout.dart';
 import 'library.dart' show AppAction;
@@ -133,7 +133,10 @@ class _SearchOverlayState extends State<SearchOverlay> {
                                           ),
                                           child: Text(
                                             context.tr('empty'),
-                                            style: jp(16, color: Colors.white),
+                                            style: systemText(
+                                              16,
+                                              color: Colors.white,
+                                            ),
                                           ),
                                         );
                                       }
@@ -169,11 +172,12 @@ class _SearchOverlayState extends State<SearchOverlay> {
 
   Widget _section(double width, bool suggestions, List<LauncherApp> apps) {
     final title = context.tr(suggestions ? 'home.suggest' : 'home.apps');
-    final textStyle = jp(15.5, color: Colors.white, weight: 485);
-    final large = MediaQuery.textScalerOf(context).scale(15.5) * 16 > width;
-    final alignment = suggestions
-        ? MainAxisAlignment.spaceBetween
-        : MainAxisAlignment.start;
+    final textStyle = systemText(
+      16,
+      color: Colors.white,
+      weight: FontWeight.w500,
+    );
+    final large = MediaQuery.textScalerOf(context).scale(16) * 16 > width;
     final controls = [
       Text(title, style: textStyle),
       if (suggestions)
@@ -184,13 +188,15 @@ class _SearchOverlayState extends State<SearchOverlay> {
           child: Semantics(
             button: true,
             expanded: expanded,
-            child: Container(
-              alignment: Alignment.centerRight,
+            child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 44),
-              padding: const EdgeInsets.only(left: 6),
-              child: Text(
-                context.tr(expanded ? 'home.less' : 'home.more'),
-                style: textStyle,
+              child: Align(
+                widthFactor: 1,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  context.tr(expanded ? 'home.less' : 'home.more'),
+                  style: textStyle,
+                ),
               ),
             ),
           ),
@@ -201,23 +207,18 @@ class _SearchOverlayState extends State<SearchOverlay> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: EdgeInsets.only(top: large ? 10 : 0),
-          child: large
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: controls,
-                )
-              : Transform.translate(
-                  offset: const Offset(0, 4),
-                  child: SizedBox(
-                    height: 44,
-                    child: Row(
-                      mainAxisAlignment: alignment,
-                      children: controls,
-                    ),
-                  ),
-                ),
+        Transform.translate(
+          offset: const Offset(0, 4),
+          child: Container(
+            alignment: Alignment.centerLeft,
+            constraints: const BoxConstraints(minHeight: 44),
+            width: double.infinity,
+            child: OverflowBar(
+              spacing: 6,
+              alignment: MainAxisAlignment.spaceBetween,
+              children: controls,
+            ),
+          ),
         ),
         Container(
           key: Key(suggestions ? 'suggestion-panel' : 'result-panel'),
@@ -234,9 +235,9 @@ class _SearchOverlayState extends State<SearchOverlay> {
               borderRadius: BorderRadius.circular(width * .09),
             ),
           ),
-          child: AnimatedSize(
-            duration: motion(context, 240),
-            curve: Curves.easeOutCubic,
+          child: resizeTransition(
+            context,
+            milliseconds: 240,
             alignment: Alignment.topCenter,
             child: Column(
               children: [
@@ -293,17 +294,20 @@ class _SearchOverlayState extends State<SearchOverlay> {
                   maxLines: primary ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: jp(12, color: Colors.white, weight: 405).copyWith(
-                    height: 1.25,
-                    letterSpacing: -.15,
-                    shadows: const [
-                      Shadow(
-                        color: Color(0x47000000),
-                        blurRadius: 4,
-                        offset: Offset(0, 1),
+                  style:
+                      systemText(
+                        12,
+                        color: Colors.white,
+                        weight: FontWeight.w500,
+                      ).copyWith(
+                        shadows: const [
+                          Shadow(
+                            color: Color(0x47000000),
+                            blurRadius: 4,
+                            offset: Offset(0, 1),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
                 ),
               ),
             ],
@@ -346,7 +350,7 @@ class _SearchOverlayState extends State<SearchOverlay> {
         focusNode: widget.focus,
         cursorColor: const Color(0xff258dff),
         placeholder: context.tr('search'),
-        placeholderStyle: jp(17.5, color: const Color(0x74ffffff)),
+        placeholderStyle: systemText(17, color: const Color(0x74ffffff)),
         decoration: BoxDecoration(
           color: const Color(0x431a1820),
           borderRadius: BorderRadius.circular(64),
@@ -357,7 +361,7 @@ class _SearchOverlayState extends State<SearchOverlay> {
           child: Icon(CupertinoIcons.search, color: Colors.white, size: 20),
         ),
         clearButtonMode: OverlayVisibilityMode.editing,
-        style: jp(17.5, color: Colors.white),
+        style: systemText(17, color: Colors.white),
         keyboardType: TextInputType.text,
         keyboardAppearance: Brightness.dark,
         textInputAction: TextInputAction.search,

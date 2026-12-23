@@ -5,13 +5,14 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import '../../core/art.dart';
 import '../../core/localization.dart';
+import 'appearance.dart';
 
 /// Layered curved surfaces, drawn at device resolution.
 class Wallpaper extends CustomPainter {
   const Wallpaper();
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 384, size.height / 848);
+    canvas.scale(size.width / 430, size.height / 932);
     void fill(
       Path path,
       Rect bounds,
@@ -30,128 +31,130 @@ class Wallpaper extends CustomPainter {
       canvas.drawPath(path, paint);
     }
 
-    final screen = const Rect.fromLTWH(0, 0, 384, 848);
+    const screen = Rect.fromLTWH(0, 0, 430, 932);
     fill(
       Path()..addRect(screen),
       screen,
-      [0xffaed8e1, 0xffd5e9e9, 0xffd2e4f6, 0xff40ade4],
-      Alignment.topCenter,
-      Alignment.bottomCenter,
-    );
-    final top = Path()
-      ..moveTo(215, -55)
-      ..cubicTo(81, 132, 119, 355, 339, 425)
-      ..quadraticBezierTo(382, 436, 448, 436)
-      ..lineTo(448, -55)
-      ..close();
-    fill(
-      top,
-      const Rect.fromLTRB(126, 0, 403, 435),
-      [0xff010926, 0xff08205c, 0xff2452c3, 0xff81afff, 0xffd5f6ff],
-      Alignment.topRight,
-      Alignment.bottomLeft,
-    );
-    // Separate the blue glass edge from the sky and the pale fold beneath it.
-    canvas.save();
-    canvas.clipPath(top);
-    canvas.drawPaint(
-      Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0xa1ccffff), Color(0x7c779cff), Color(0x003c67f0)],
-        ).createShader(const Rect.fromLTRB(17, 12, 357, 352)),
-    );
-    final edge = Path()
-      ..moveTo(255, -38)
-      ..cubicTo(349, 83, 394, 267, 342, 426)
-      ..lineTo(435, 447)
-      ..lineTo(435, -38)
-      ..close();
-    fill(
-      edge,
-      const Rect.fromLTRB(255, 0, 400, 430),
-      [0xff010929, 0xff091248, 0xff142e99, 0xff3687ff],
-      Alignment.topCenter,
-      Alignment.bottomCenter,
-    );
-    canvas.drawPath(
-      edge,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.15
-        ..color = const Color(0x887ac4ff),
-    );
-    canvas.drawPath(
-      top,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4
-        ..color = const Color(0x4c052896),
-    );
-    canvas.restore();
-    canvas.drawOval(
-      const Rect.fromLTWH(183, 425, 182, 142),
-      Paint()
-        ..color = const Color(0xd6fff7ec)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 21),
-    );
-    final aqua = Path()
-      ..moveTo(-40, 293)
-      ..cubicTo(219, 322, 344, 558, 311, 889)
-      ..lineTo(-30, 889)
-      ..close();
-    fill(
-      aqua.shift(const Offset(12, 0)),
-      screen,
-      [0x00008bbd, 0xc0009095],
-      Alignment.topCenter,
-      Alignment.bottomCenter,
-      blur: 15,
-    );
-    fill(
-      aqua,
-      Rect.fromLTRB(-10, 300, 363, 847),
-      [0xffa3e9ee, 0xffa8e7e1, 0xff46c7d3, 0xff0772cf],
+      [0xffa9d4dd, 0xffd2e5e9, 0xffe9eae0, 0xffc3def6, 0xff54b7ef],
       Alignment.topLeft,
       Alignment.bottomRight,
     );
-    final fold = Path()
-      ..moveTo(-45, 258)
-      ..cubicTo(111, 290, 242, 415, 286, 556)
-      ..cubicTo(248, 659, 123, 773, -70, 815)
+    void glow(Rect bounds, Color color) {
+      canvas.drawRect(
+        screen,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [color, color.withValues(alpha: 0)],
+          ).createShader(bounds),
+      );
+    }
+
+    final blue = Path()
+      ..moveTo(227, -54)
+      ..cubicTo(79, 141, 140, 435, 437, 479)
+      ..lineTo(470, -54)
       ..close();
     fill(
-      fold.shift(const Offset(-6, -10)),
-      Rect.fromLTRB(0, 285, 309, 830),
-      [0x22f6fdff, 0xaa62edd2, 0xad73ece8],
+      blue,
+      const Rect.fromLTRB(140, 0, 430, 480),
+      [0xff020b2b, 0xff0b2362, 0xff3b67ce, 0xff93baff, 0xffd4edfe],
       Alignment.topRight,
       Alignment.bottomLeft,
-      blur: 16,
     );
+    canvas.save();
+    canvas.clipPath(blue);
+    glow(const Rect.fromLTRB(30, 73, 380, 423), const Color(0x97dcfaff));
+    final arc = Path()
+      ..moveTo(295, -20)
+      ..cubicTo(368, 98, 432, 270, 389, 487)
+      ..lineTo(454, 512)
+      ..lineTo(454, -20)
+      ..close();
     fill(
-      fold,
-      Rect.fromLTRB(0, 280, 298, 790),
-      [0xa4d2f7f4, 0x9eaff4ee, 0xd398e2dc, 0xd15ad5d0, 0xc41da5b8],
+      arc,
+      const Rect.fromLTRB(295, 0, 430, 487),
+      [0xff020925, 0xff0b205b, 0xff1745af, 0xff385dcd],
       Alignment.topCenter,
       Alignment.bottomCenter,
     );
     canvas.drawPath(
-      fold,
+      arc,
       Paint()
-        ..color = const Color(0x79c4ffff)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2,
+        ..strokeWidth = 1.6
+        ..color = const Color(0x655c97ee),
+    );
+    canvas.drawPath(
+      blue,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 8
+        ..color = const Color(0x4fdbefff),
+    );
+    canvas.restore();
+
+    // The aqua sheet overlaps the blue arc and bends under the frosted dock.
+    final aqua = Path()
+      ..moveTo(-40, 320)
+      ..cubicTo(211, 383, 409, 614, 322, 984)
+      ..lineTo(-40, 984)
+      ..close();
+    fill(
+      aqua.shift(const Offset(7, 0)),
+      screen,
+      [0x000592ac, 0x992785bc],
+      Alignment.topCenter,
+      Alignment.bottomCenter,
+      blur: 9,
     );
     fill(
-      Path()
-        ..moveTo(-42, 800)
-        ..cubicTo(78, 723, 175, 812, 454, 885)
-        ..lineTo(444, 880)
-        ..close(),
-      Rect.fromLTRB(40, 745, 440, 851),
-      [0xff102780, 0xff0c358d, 0xff168cb7],
-      Alignment.centerLeft,
-      Alignment.centerRight,
-      blur: 16,
+      aqua,
+      const Rect.fromLTRB(0, 302, 331, 924),
+      [0xffb8e8df, 0xff90e1dc, 0xff64c6da, 0xff1598c2, 0xff12308c],
+      Alignment.topCenter,
+      Alignment.bottomCenter,
+    );
+    glow(const Rect.fromLTRB(235, 341, 521, 627), const Color(0x77d8e8f0));
+    final fold = Path()
+      ..moveTo(-20, 321)
+      ..cubicTo(129, 361, 267, 482, 322, 623)
+      ..cubicTo(247, 752, 127, 842, -20, 886)
+      ..close();
+    fill(
+      fold,
+      screen,
+      [0xffc7f2e8, 0xff83dfd3, 0xff86e3dc, 0xff209bb8],
+      Alignment.topLeft,
+      Alignment.bottomRight,
+    );
+    canvas.save();
+    canvas.clipPath(fold);
+    glow(const Rect.fromLTRB(-196, 324, 375, 895), const Color(0xb7e1faf3));
+    glow(const Rect.fromLTRB(-120, 380, 288, 788), const Color(0x9964dcc7));
+    canvas.drawPath(
+      fold,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..color = const Color(0x60d0f9f1),
+    );
+    canvas.restore();
+    final rim = Path()
+      ..moveTo(-10, 883)
+      ..cubicTo(156, 830, 334, 684, 392, 453);
+    canvas.drawPath(
+      rim,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8
+        ..shader = const LinearGradient(
+          colors: [
+            Color(0xff1744a8),
+            Color(0xff1f8cef),
+            Color(0xaaedffff),
+            Color(0x00ffffff),
+          ],
+        ).createShader(const Rect.fromLTRB(50, 450, 401, 881)),
     );
   }
 
@@ -308,7 +311,13 @@ const suggestedApps = [
 ];
 
 class TileArt extends StatelessWidget {
-  const TileArt(this.app, {super.key, required this.size});
+  const TileArt(
+    this.app, {
+    super.key,
+    required this.size,
+    this.inStore = false,
+  });
+  final bool inStore;
   final LauncherApp app;
   final double size;
 
@@ -331,18 +340,20 @@ class TileArt extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           borderRadius: radius,
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x17041433),
-              blurRadius: 4,
-              offset: Offset(0, 1.6),
-            ),
-            BoxShadow(
-              color: Color(0x10000000),
-              blurRadius: 1,
-              offset: Offset(0, .5),
-            ),
-          ],
+          boxShadow: inStore
+              ? null
+              : const [
+                  BoxShadow(
+                    color: Color(0x17041433),
+                    blurRadius: 4,
+                    offset: Offset(0, 1.6),
+                  ),
+                  BoxShadow(
+                    color: Color(0x10000000),
+                    blurRadius: 1,
+                    offset: Offset(0, .5),
+                  ),
+                ],
         ),
         child: ClipRSuperellipse(
           borderRadius: radius,
@@ -361,7 +372,19 @@ class TileArt extends StatelessWidget {
                 graphic,
               if (app == LauncherApp.calendar || app == LauncherApp.clock)
                 _LiveFace(calendar: app == LauncherApp.calendar),
-              if (app.vector)
+              if (inStore)
+                DecoratedBox(
+                  decoration: ShapeDecoration(
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: radius,
+                      side: const BorderSide(
+                        width: .6,
+                        color: Color(0x26000000),
+                      ),
+                    ),
+                  ),
+                )
+              else if (app.vector)
                 DecoratedBox(
                   decoration: ShapeDecoration(
                     shape: RoundedSuperellipseBorder(
@@ -462,12 +485,11 @@ class _LiveFaceState extends State<_LiveFace> {
                   child: Text(
                     context.tr('weekdays').split('|')[time.weekday - 1],
                     textScaler: TextScaler.noScaling,
-                    style: const TextStyle(
-                      fontSize: 10.7,
-                      height: 1.16,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xffff2424),
-                    ),
+                    style: systemText(
+                      12.5,
+                      weight: FontWeight.w500,
+                      color: const Color(0xffff2424),
+                    ).copyWith(height: 1.16),
                   ),
                 ),
                 Positioned(
@@ -475,13 +497,10 @@ class _LiveFaceState extends State<_LiveFace> {
                   child: Text(
                     '${time.day}',
                     textScaler: TextScaler.noScaling,
-                    style: const TextStyle(
-                      fontSize: 37.5,
-                      height: 1.05,
-                      letterSpacing: -1.1,
-                      fontWeight: FontWeight.w300,
-                      color: Color(0xff1c1c1e),
-                    ),
+                    style: systemText(
+                      38,
+                      color: const Color(0xff1c1c1e),
+                    ).copyWith(height: 1.05, letterSpacing: -1.1),
                   ),
                 ),
               ],

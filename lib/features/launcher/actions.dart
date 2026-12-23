@@ -11,6 +11,21 @@ import 'appearance.dart';
 import 'artwork.dart';
 import 'layout.dart';
 
+void launcherMessage(BuildContext context, [String key = 'outside']) {
+  ScaffoldMessenger.of(context)
+    ..clearSnackBars()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(
+          context.tr(key),
+          style: systemText(15, color: Colors.white),
+        ),
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+}
+
 enum QuickAction {
   search('search', SystemSymbol.search),
   games('store.games', SystemSymbol.games),
@@ -315,9 +330,15 @@ Future<LauncherApp?> addPicker(
                 return ListTile(
                   key: Key('add-${app.name}'),
                   leading: TileArt(app, size: 42),
-                  title: Text(app.title(ctx, data)),
+                  title: Text(app.title(ctx, data), style: systemText(17)),
                   subtitle: layout.removed.contains(app)
-                      ? Text(ctx.tr('home.restore'))
+                      ? Text(
+                          ctx.tr('home.restore'),
+                          style: systemText(
+                            13,
+                            color: CupertinoColors.systemGrey,
+                          ),
+                        )
                       : null,
                   trailing: const Icon(
                     CupertinoIcons.plus_circle_fill,

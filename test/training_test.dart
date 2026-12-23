@@ -309,14 +309,19 @@ void main() {
     (tester) async {
       await mount(tester, TestStore(), const Size(430, 932), dpr: 3);
       expect(find.text('検索'), findsOneWidget);
-      // Normalize the visible display in the supplied Home image, excluding
-      // the silver frame and the enlarged paging illustration.
+      // iPhone 14 Pro Max SpringBoard, iOS 26, at 3x. The first two rows
+      // on the default Home screen are occupied by two square widgets.
       final home = find.byType(TileArt);
-      expect(tester.getCenter(home.first).dy, closeTo(130, 2));
-      expect(tester.getCenter(home.at(12)).dy, closeTo(452, 2));
+      expect(tester.getCenter(home.first).dy, closeTo(118.5, 1));
+      expect(tester.getCenter(home.at(8)).dy, closeTo(331.5, 1));
+      expect(tester.getCenter(home.at(12)).dy, closeTo(438, 1));
       expect(tester.getSize(home.first).width, closeTo(68, 1));
-      expect(tester.getTopLeft(byKey('home-dock')).dy, closeTo(806, 2));
-      expect(tester.getCenter(home.at(22)).dx, closeTo(72, 2));
+      expect(tester.getTopLeft(byKey('home-dock')).dy, closeTo(812, 1));
+      for (var column = 0; column < 4; column++) {
+        final x = 67 + 98.5 * column;
+        expect(tester.getCenter(home.at(column)).dx, closeTo(x, 1));
+        expect(tester.getCenter(home.at(22 + column)).dx, closeTo(x, 1));
+      }
       expect(tester.getCenter(find.text('検索')).dy, closeTo(771, 3));
       expect(find.text('FaceTime'), findsOneWidget);
       expect(find.text('カレンダー'), findsOneWidget);

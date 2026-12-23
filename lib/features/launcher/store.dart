@@ -1,21 +1,20 @@
-import 'dart:ui';
-
+import 'package:clock/clock.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
-import '../../core/art.dart';
 import '../../core/localization.dart';
 import '../../core/ui.dart';
 import '../../data/scenario.dart';
 import '../practice/practice.dart';
+import 'actions.dart';
 import 'appearance.dart';
 import 'artwork.dart';
 import 'layout.dart';
-
-const _accent = Color(0xff007aff);
-const _secondary = Color(0xff85858b);
-const _separator = Color(0x1a3c3c43);
+import 'store_gallery.dart';
+import 'store_tabs.dart';
 
 class StorePage extends StatefulWidget {
   const StorePage({super.key, this.initialTab = 0}) : detail = false;
@@ -29,13 +28,15 @@ class StorePage extends StatefulWidget {
 }
 
 class _StorePageState extends State<StorePage> {
-  static const icons = [
-    SystemSymbol.today,
-    SystemSymbol.games,
-    SystemSymbol.apps,
-    SystemSymbol.arcade,
-    SystemSymbol.search,
-  ];
+  bool get dark => MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+  Color get primary => dark ? Colors.white : Colors.black;
+  Color get background => dark ? Colors.black : Colors.white;
+  Color get accent => dark ? const Color(0xff0a84ff) : const Color(0xff0088ff);
+  Color get secondary =>
+      dark ? const Color(0xffababaf) : const Color(0xff85858b);
+  Color get fill => dark ? const Color(0xff2c2c2e) : const Color(0xffefeff0);
+  Color get separator => dark ? Colors.white24 : const Color(0x203c3c43);
+
   final query = TextEditingController();
   final field = FocusNode();
   late int tab = widget.initialTab;
@@ -78,11 +79,33 @@ class _StorePageState extends State<StorePage> {
   }
 
   void open() {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
     field.unfocus();
-    Navigator.push(context, CupertinoPageRoute<void>(builder: practiceScreen));
+    Navigator.push(
+      context,
+      PageRouteBuilder<void>(
+        transitionDuration: motion(context, 360),
+        reverseTransitionDuration: motion(context, 260),
+        pageBuilder: (ctx, _, _) => practiceScreen(ctx),
+        transitionsBuilder: (_, animation, _, child) {
+          final t = Curves.easeOutCubic.transform(animation.value);
+          return Opacity(
+            opacity: t,
+            child: Transform.scale(
+              scale: .88 + .12 * t,
+              child: ClipRSuperellipse(
+                borderRadius: BorderRadius.circular(42 * (1 - t)),
+                child: child,
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Future<void> showDetails() async {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
     field.unfocus();
     final page = StorePage._details(tab);
     final selected = await Navigator.push<int>(
@@ -116,151 +139,288 @@ class _StorePageState extends State<StorePage> {
     ];
     final typing = field.hasFocus && searching;
     final inset = MediaQuery.viewPaddingOf(context).bottom;
-    return PopScope<Object?>(
-      canPop: !typing,
-      onPopInvokedWithResult: (popped, _) {
-        if (!popped) field.unfocus();
-      },
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        body: SafeArea(
-          bottom: false,
-          child: Stack(
-            children: [
-              Column(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: CupertinoTheme(
+        data: CupertinoThemeData(
+          brightness: dark ? Brightness.dark : Brightness.light,
+          primaryColor: accent,
+        ),
+        child: PopScope<Object?>(
+          canPop: !typing,
+          onPopInvokedWithResult: (popped, _) {
+            if (!popped) field.unfocus();
+          },
+          child: Scaffold(
+            backgroundColor: background,
+            body: SafeArea(
+              bottom: false,
+              child: Stack(
                 children: [
-                  AnimatedSize(
-                    alignment: Alignment.topCenter,
-                    curve: Curves.easeOutCubic,
-                    duration: motion(context, 235),
-                    child: typing
-                        ? const SizedBox(width: double.infinity)
-                        : header(labels[tab]),
-                  ),
-                  if (searching) searchBar(typing),
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: motion(context, 220),
-                      reverseDuration: motion(context, 115),
-                      switchInCurve: Curves.easeOutCubic,
-                      transitionBuilder: (child, animation) => FadeTransition(
-                        opacity: animation,
-                        child: SlideTransition(
-                          position: Tween(
-                            begin: const Offset(0, .024),
-                            end: Offset.zero,
-                          ).animate(animation),
-                          child: child,
+                  Column(
+                    children: [
+                      resizeTransition(
+                        context,
+                        milliseconds: 235,
+                        alignment: Alignment.topCenter,
+                        child: typing
+                            ? const SizedBox(width: double.infinity)
+                            : header(labels[tab]),
+                      ),
+                      if (searching) searchBar(typing),
+                      Expanded(
+                        child: AnimatedSwitcher(
+                          duration: motion(context, 220),
+                          reverseDuration: motion(context, 115),
+                          switchInCurve: Curves.easeOutCubic,
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween(
+                                    begin: const Offset(0, .024),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
+                              ),
+                          child: ListView(
+                            key: PageStorageKey(
+                              detail
+                                  ? 'store-detail'
+                                  : 'store-page-$tab-${searching && query.text.isNotEmpty}',
+                            ),
+                            physics: const BouncingScrollPhysics(
+                              parent: AlwaysScrollableScrollPhysics(),
+                            ),
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            padding: EdgeInsets.fromLTRB(
+                              detail ? 0 : 20,
+                              detail ? 10 : 6,
+                              detail ? 0 : 20,
+                              typing ? 28 : 100 + inset,
+                            ),
+                            children: [
+                              if (detail)
+                                ...details()
+                              else if (searching)
+                                ...searchContent()
+                              else
+                                ...browse(),
+                              const SizedBox(height: 18),
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: detail ? 20 : 0,
+                                ),
+                                child: Text(
+                                  context.tr('store.offline'),
+                                  textAlign: TextAlign.center,
+                                  style: systemText(13, color: secondary),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      child: ListView(
-                        key: PageStorageKey(
-                          detail
-                              ? 'store-detail'
-                              : 'store-page-$tab-${searching && query.text.isNotEmpty}',
-                        ),
-                        physics: const BouncingScrollPhysics(
-                          parent: AlwaysScrollableScrollPhysics(),
-                        ),
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: EdgeInsets.fromLTRB(
-                          20,
-                          6,
-                          20,
-                          typing ? 28 : 94 + inset,
-                        ),
-                        children: [
-                          if (detail)
-                            ...details()
-                          else if (searching)
-                            ...searchContent()
-                          else
-                            ...browse(),
-                          const SizedBox(height: 18),
-                          Text(
-                            context.tr('store.offline'),
-                            textAlign: TextAlign.center,
-                            style: systemText(12, color: muted),
+                    ],
+                  ),
+                  if (!typing)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: IgnorePointer(
+                        child: Container(
+                          height: 96 + inset,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                background.withValues(alpha: 0),
+                                background.withValues(alpha: .76),
+                              ],
+                            ),
                           ),
-                        ],
+                        ),
+                      ),
+                    ),
+                  Positioned(
+                    bottom: (inset - 14).clamp(8.0, 32.0),
+                    left: 20,
+                    right: 20,
+                    child: IgnorePointer(
+                      ignoring: typing,
+                      child: AnimatedSlide(
+                        offset: typing ? const Offset(0, 1.8) : Offset.zero,
+                        duration: motion(context, 220),
+                        curve: Curves.easeOutCubic,
+                        child: StoreTabs(
+                          labels: labels,
+                          selected: tab,
+                          onSelect: select,
+                          accent: accent,
+                          dark: dark,
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
-              Positioned(
-                bottom: (inset - 12).clamp(8.0, 32.0),
-                left: 20,
-                right: 20,
-                child: IgnorePointer(
-                  ignoring: typing,
-                  child: AnimatedSlide(
-                    offset: typing ? const Offset(0, 1.8) : Offset.zero,
-                    duration: motion(context, 220),
-                    curve: Curves.easeOutCubic,
-                    child: nav(labels),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget header(String title) => Padding(
-    padding: EdgeInsets.fromLTRB(detail ? 8 : 20, detail ? 2 : 10, 10, 10),
-    child: Row(
-      children: [
-        if (detail)
-          CupertinoButton(
-            padding: EdgeInsets.zero,
-            onPressed: () => Navigator.pop(context),
-            child: Icon(
-              CupertinoIcons.chevron_back,
-              color: Colors.black,
-              semanticLabel: context.tr('store.back'),
+  Widget header(String title) {
+    final close = CupertinoButton(
+      key: const Key('store-close'),
+      padding: EdgeInsets.zero,
+      onPressed: () =>
+          detail ? Navigator.pop(context, -1) : Navigator.pop(context),
+      child: Icon(
+        CupertinoIcons.xmark_circle_fill,
+        color: secondary,
+        semanticLabel: context.tr('store.close'),
+      ),
+    );
+    if (detail) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 3, 16, 6),
+        child: Row(
+          children: [
+            toolbarButton(
+              'store-back',
+              context.tr('store.back'),
+              Icon(CupertinoIcons.chevron_back, color: primary, size: 23),
+              () => Navigator.pop(context),
             ),
-          ),
-        Expanded(
-          child: AnimatedSwitcher(
-            duration: motion(context, 150),
-            layoutBuilder: (current, others) => Stack(
-              alignment: detail ? Alignment.center : Alignment.centerLeft,
-              children: [...others, ?current],
+            const Spacer(),
+            close,
+            const SizedBox(width: 4),
+            toolbarButton(
+              'store-share',
+              context.tr('home.share'),
+              SystemSymbol.share.icon(size: 24, color: primary),
+              () => shareDemo(context, LauncherApp.exercise, data),
             ),
-            child: Text(
-              detail ? 'App Store' : title,
-              key: ValueKey(title),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: systemText(
-                detail ? 17 : 34,
-                weight: detail ? FontWeight.w600 : FontWeight.w700,
+          ],
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 10, 9),
+      child: Row(
+        children: [
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: motion(context, 150),
+              layoutBuilder: (current, others) => Stack(
+                alignment: Alignment.centerLeft,
+                children: [...others, ?current],
+              ),
+              child: Row(
+                key: ValueKey(title),
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Flexible(
+                    flex: 2,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: systemText(
+                        34,
+                        weight: FontWeight.w700,
+                        color: primary,
+                      ),
+                    ),
+                  ),
+                  if (tab == 0 &&
+                      MediaQuery.sizeOf(context).width >= 375 &&
+                      MediaQuery.textScalerOf(context).scale(17) < 20) ...[
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        DateFormat.MMMd(
+                          Localizations.localeOf(context).languageCode,
+                        ).format(clock.now()),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: systemText(
+                          17,
+                          color: secondary,
+                          weight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),
-        ),
-        if (!detail)
-          const CircleAvatar(
-            radius: 16,
-            backgroundColor: Color(0xffeff1f5),
-            child: Icon(CupertinoIcons.person_fill, color: _accent, size: 21),
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: () => showCupertinoDialog<void>(
+              context: context,
+              builder: (ctx) => CupertinoAlertDialog(
+                title: Text('App Store · ${ctx.tr('home.demo')}'),
+                content: Text(ctx.tr('store.offline')),
+                actions: [
+                  CupertinoDialogAction(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(ctx.tr('home.done')),
+                  ),
+                ],
+              ),
+            ),
+            child: CircleAvatar(
+              radius: 17,
+              backgroundColor: fill,
+              child: Icon(
+                CupertinoIcons.person_fill,
+                color: accent,
+                size: 22,
+                semanticLabel: context.tr('home.demo'),
+              ),
+            ),
           ),
-        CupertinoButton(
-          key: const Key('store-close'),
-          padding: EdgeInsets.zero,
-          onPressed: () =>
-              detail ? Navigator.pop(context, -1) : Navigator.pop(context),
-          child: Icon(
-            CupertinoIcons.xmark_circle_fill,
-            color: Colors.black38,
-            semanticLabel: context.tr('store.close'),
-          ),
+          close,
+        ],
+      ),
+    );
+  }
+
+  Widget toolbarButton(
+    String key,
+    String label,
+    Widget icon,
+    VoidCallback onTap,
+  ) => Semantics(
+    label: label,
+    button: true,
+    child: CupertinoButton(
+      key: Key(key),
+      padding: EdgeInsets.zero,
+      onPressed: onTap,
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: dark ? fill : const Color(0xfffafafa),
+          border: Border.all(color: separator, width: .6),
+          boxShadow: const [
+            BoxShadow(color: Color(0x0e000000), blurRadius: 10),
+          ],
         ),
-      ],
+        alignment: Alignment.center,
+        child: icon,
+      ),
     ),
   );
 
@@ -277,23 +437,25 @@ class _StorePageState extends State<StorePage> {
             autocorrect: false,
             textInputAction: TextInputAction.search,
             placeholder: context.tr('store.hint'),
-            placeholderStyle: systemText(17, color: _secondary),
+            placeholderStyle: systemText(17, color: secondary),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            prefix: const Padding(
-              padding: EdgeInsets.only(left: 13),
-              child: Icon(CupertinoIcons.search, size: 19, color: muted),
+            prefix: Padding(
+              padding: const EdgeInsets.only(left: 13),
+              child: SystemSymbol.search.icon(size: 21, color: secondary),
             ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(28),
-              color: const Color(0xffefeff0),
+              color: fill,
             ),
-            style: systemText(17),
+            style: systemText(17, color: primary),
+            cursorColor: accent,
+            keyboardAppearance: dark ? Brightness.dark : Brightness.light,
             onSubmitted: (_) => field.unfocus(),
           ),
         ),
-        AnimatedSize(
-          curve: Curves.easeOutCubic,
-          duration: motion(context, 220),
+        resizeTransition(
+          context,
+          milliseconds: 220,
           child: typing
               ? CupertinoButton(
                   key: const Key('store-cancel'),
@@ -301,7 +463,7 @@ class _StorePageState extends State<StorePage> {
                   onPressed: field.unfocus,
                   child: Text(
                     context.tr('cancel'),
-                    style: systemText(17, color: _accent),
+                    style: systemText(17, color: accent),
                   ),
                 )
               : const SizedBox.shrink(),
@@ -310,136 +472,11 @@ class _StorePageState extends State<StorePage> {
     ),
   );
 
-  Widget nav(List<String> labels) {
-    Widget item(int i) {
-      final active = i == tab;
-      final color = active ? _accent : Colors.black;
-      return Semantics(
-        button: true,
-        selected: active,
-        label: labels[i],
-        excludeSemantics: true,
-        onTap: () => select(i),
-        child: PressScale(
-          key: Key('store-tab-$i'),
-          onTap: () => select(i),
-          child: SizedBox(
-            height: 54,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AnimatedScale(
-                  duration: motion(context, 270),
-                  curve: Curves.easeOutBack,
-                  scale: active ? 1.06 : 1,
-                  child: icons[i].icon(size: 24, color: color),
-                ),
-                const SizedBox(height: 2),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      labels[i],
-                      maxLines: 1,
-                      style: systemText(
-                        11,
-                        color: color,
-                        weight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    final radius = BorderRadius.circular(40);
-    final items = List.generate(icons.length, item);
-    // The active tab gains space as the highlight moves. Its neighbours
-    // yield the same amount, keeping the ends of the bar stationary.
-    const extra = .30;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1e000000),
-            blurRadius: 18,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-          child: Container(
-            key: const Key('store-tabs'),
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xf5ffffff), Color(0xdff9f9fb)],
-              ),
-              border: Border.all(color: const Color(0x19707076), width: .65),
-              borderRadius: radius,
-            ),
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(end: tab.toDouble()),
-              curve: const Cubic(.25, 1.05, .45, 1),
-              duration: motion(context, 295),
-              builder: (_, position, _) {
-                double proximity(int i) =>
-                    (1 - (i - position).abs()).clamp(0.0, 1.0);
-                return Stack(
-                  children: [
-                    Positioned.fill(
-                      child: Align(
-                        alignment: Alignment(
-                          position * 2 / (items.length - 1) - 1,
-                          0,
-                        ),
-                        child: FractionallySizedBox(
-                          widthFactor: (1 + extra) / (items.length + extra),
-                          heightFactor: 1,
-                          child: DecoratedBox(
-                            key: const Key('store-selection'),
-                            decoration: BoxDecoration(
-                              color: const Color(0x11000000),
-                              borderRadius: radius,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        for (int i = 0; i < items.length; i++)
-                          Expanded(
-                            flex: (1000 * (1 + extra * proximity(i))).round(),
-                            child: items[i],
-                          ),
-                      ],
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget heading(String key) => Padding(
     padding: const EdgeInsets.only(top: 14, bottom: 10),
     child: Text(
       context.tr('store.$key'),
-      style: systemText(22, weight: FontWeight.w700),
+      style: systemText(22, weight: FontWeight.w700, color: primary),
     ),
   );
 
@@ -463,78 +500,110 @@ class _StorePageState extends State<StorePage> {
       ],
       _ => [LauncherApp.games, LauncherApp.music, LauncherApp.tv],
     };
-    final featured = [picks.first, picks[2], picks[1]];
+    final featured = picks[1];
+    final recommended = picks.where((app) => app != featured);
     return [
       Container(
-        padding: const EdgeInsets.all(20),
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
+          color: dark ? fill : Colors.white,
           borderRadius: BorderRadius.circular(24),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: gaming
-                ? [const Color(0xff45228d), const Color(0xffec4878)]
-                : [
-                    const Color(0xff143872),
-                    const Color(0xff3974ca),
-                    const Color(0xff56c0cb),
-                  ],
-          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x21000000),
+              blurRadius: 23,
+              offset: Offset(0, 7),
+            ),
+          ],
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              context.tr('store.story'),
-              style: systemText(
-                14,
-                color: Colors.white70,
-                weight: FontWeight.w600,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(.6, 1.3),
+                  radius: 1.35,
+                  colors: gaming
+                      ? const [
+                          Color(0xffffad65),
+                          Color(0xffd54997),
+                          Color(0xff43207e),
+                        ]
+                      : const [
+                          Color(0xff79dfd0),
+                          Color(0xff387ce9),
+                          Color(0xff17286b),
+                        ],
+                ),
               ),
-            ),
-            Text(
-              context.tr(gaming ? 'store.arcade' : 'store.feature'),
-              style: systemText(
-                28,
-                color: Colors.white,
-                weight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 30),
-            Center(
-              child: SizedBox(
-                height: 172,
-                width: 270,
-                child: Stack(
-                  alignment: Alignment.center,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (var i = 0; i < 3; i++)
-                      Transform.translate(
-                        offset: Offset((i - 1) * 73.0, i == 1 ? -16 : 12),
-                        child: Transform.rotate(
-                          angle: (i - 1) * .34,
-                          child: TileArt(featured[i], size: i == 2 ? 112 : 86),
+                    Text(
+                      context.tr('store.story'),
+                      style: systemText(
+                        14,
+                        color: Colors.white70,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      context.tr(gaming ? 'store.arcade' : 'store.feature'),
+                      style: systemText(
+                        28,
+                        color: Colors.white,
+                        weight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    AspectRatio(
+                      aspectRatio: 1.65,
+                      child: FittedBox(
+                        child: SizedBox(
+                          width: 334,
+                          height: 202,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              for (final index in [0, 2, 1])
+                                Transform.translate(
+                                  offset: Offset(
+                                    (index - 1) * 98,
+                                    index == 1 ? -7 : 12,
+                                  ),
+                                  child: Transform.rotate(
+                                    angle: (index - 1) * .31,
+                                    child: TileArt(
+                                      picks[index],
+                                      size: index == 1 ? 134 : 99,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
+                    ),
                   ],
                 ),
               ),
             ),
-            Text(
-              picks[1].title(context, data),
-              style: systemText(
-                18,
-                color: Colors.white,
-                weight: FontWeight.w600,
-              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: row(featured, featured: true),
             ),
           ],
         ),
       ),
+      const SizedBox(height: 16),
       heading('recommended'),
-      for (final app in picks) ...[
-        if (app != picks.first)
-          const Divider(height: 0, indent: 72, color: _separator),
+      for (final app in recommended) ...[
+        if (app != recommended.first)
+          Divider(height: 0, thickness: .5, indent: 72, color: separator),
         row(app),
       ],
     ];
@@ -566,18 +635,18 @@ class _StorePageState extends State<StorePage> {
             },
             child: Row(
               children: [
-                const Icon(CupertinoIcons.search, color: _secondary, size: 19),
+                SystemSymbol.search.icon(size: 20, color: secondary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     app.title(context, data),
-                    style: systemText(17, color: _accent),
+                    style: systemText(17, color: accent),
                   ),
                 ),
               ],
             ),
           ),
-        const Divider(color: _separator),
+        Divider(color: separator),
         heading('recommended'),
         for (final app in [
           LauncherApp.googleMaps,
@@ -588,200 +657,220 @@ class _StorePageState extends State<StorePage> {
       ];
     }
     return [
-      heading('results'),
+      if (matches.isEmpty) heading('results'),
       if (matches.isEmpty)
         Padding(
           padding: const EdgeInsets.all(28),
           child: Center(
             child: Text(
               context.tr('empty'),
-              style: systemText(17, color: muted),
+              style: systemText(17, color: secondary),
             ),
           ),
         ),
       for (final app in matches) ...[
         row(app),
-        if (app == LauncherApp.exercise) previews(),
+        if (app == LauncherApp.exercise)
+          StoreGallery(detail: false, dark: dark),
       ],
     ];
   }
 
-  Widget row(LauncherApp app) {
+  Widget icon(LauncherApp app, double size) {
+    final art = TileArt(app, size: size, inStore: true);
+    return app == LauncherApp.exercise
+        ? Hero(
+            tag: 'store-exercise',
+            transitionOnUserGestures: true,
+            child: art,
+          )
+        : art;
+  }
+
+  Widget action(LauncherApp app) {
     final bank = app == LauncherApp.exercise;
     final installed = !layout.removed.contains(app);
-    final size = detail ? 84.0 : 62.0;
+    return CupertinoButton(
+      key: bank ? const Key('store-open') : null,
+      padding: EdgeInsets.zero,
+      onPressed: bank && installed ? open : () => launcherMessage(context),
+      child: Container(
+        key: bank ? const Key('store-action-label') : null,
+        constraints: const BoxConstraints(minWidth: 74, minHeight: 32),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+        decoration: BoxDecoration(
+          color: detail ? accent : fill,
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: Text(
+          context.tr(installed ? 'store.open' : 'store.get'),
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: systemText(
+            16,
+            color: detail ? Colors.white : accent,
+            weight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget row(LauncherApp app, {bool featured = false}) {
+    final bank = app == LauncherApp.exercise;
+    final group = bank
+        ? null
+        : libraryGroups.entries
+              .firstWhere((group) => group.value.contains(app))
+              .key;
+    final label = Row(
+      children: [
+        icon(app, featured ? 50 : 62),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                app.title(context, data),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: systemText(17, color: primary),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                context.tr(bank ? 'store.subtitle' : 'home.$group'),
+                style: systemText(13, color: secondary),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           Expanded(
-            child: CupertinoButton(
-              key: Key('store-row-${app.name}'),
-              padding: EdgeInsets.zero,
-              onPressed: bank && !detail ? showDetails : null,
-              child: Row(
-                children: [
-                  if (bank)
-                    Hero(
-                      tag: 'store-exercise',
-                      transitionOnUserGestures: true,
-                      child: TileArt(app, size: size),
-                    )
-                  else
-                    TileArt(app, size: size),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          app.title(context, data),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: systemText(
-                            detail ? 21 : 17,
-                            weight: detail ? FontWeight.w700 : FontWeight.w400,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          bank
-                              ? context.tr('store.subtitle')
-                              : context.tr(
-                                  'home.${libraryGroups.entries.firstWhere((group) => group.value.contains(app)).key}',
-                                ),
-                          style: systemText(13, color: _secondary),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            child: bank
+                ? CupertinoButton(
+                    key: Key('store-row-${app.name}'),
+                    padding: EdgeInsets.zero,
+                    onPressed: showDetails,
+                    child: label,
+                  )
+                : label,
           ),
-          const SizedBox(width: 5),
-          CupertinoButton(
-            key: bank ? const Key('store-open') : null,
-            padding: EdgeInsets.zero,
-            onPressed: bank && installed ? open : () => outside(context),
-            child: Container(
-              constraints: const BoxConstraints(minWidth: 74, minHeight: 32),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-              decoration: BoxDecoration(
-                color: detail ? _accent : const Color(0xfff0f1f4),
-                borderRadius: BorderRadius.circular(30),
-              ),
-              child: Text(
-                context.tr(installed ? 'store.open' : 'store.get'),
-                textAlign: TextAlign.center,
-                style: systemText(
-                  16,
-                  color: detail ? Colors.white : _accent,
-                  weight: FontWeight.w600,
-                ),
-              ),
+          const SizedBox(width: 8),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * .33,
             ),
+            child: action(app),
           ),
         ],
       ),
     );
   }
 
-  List<Widget> details() => [
-    row(LauncherApp.exercise),
-    const Divider(),
-    Row(
-      children: [
-        for (final pair in [('category', 'finance'), ('language', 'japanese')])
-          Expanded(
-            child: Column(
-              children: [
-                Text(
-                  context.tr('store.${pair.$1}'),
-                  style: systemText(12, color: muted),
-                ),
-                Text(
-                  context.tr('store.${pair.$2}'),
-                  style: systemText(15, weight: FontWeight.w600),
-                ),
-              ],
-            ),
-          ),
-      ],
-    ),
-    const Divider(),
-    heading('details'),
-    previews(),
-  ];
-
-  Widget previews() => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 10),
-    child: Row(
-      children: [
-        for (final entry in [
-          ('check', '04-overview'),
-          ('practice', '08-transfer'),
-          ('history', '07-statement'),
-        ])
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: AspectRatio(
-                aspectRatio: .53,
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0xff15396c), Color(0xff2377cc)],
+  List<Widget> details() {
+    const app = LauncherApp.exercise;
+    final size = (MediaQuery.sizeOf(context).width * .295).clamp(92.0, 134.0);
+    final facts = [
+      ('category', context.tr('store.finance'), CupertinoIcons.chart_pie_fill),
+      ('language', context.tr('store.japanese'), CupertinoIcons.globe),
+      ('compatibility', 'iPhone', CupertinoIcons.device_phone_portrait),
+      ('mode', context.tr('store.local'), CupertinoIcons.checkmark_circle_fill),
+    ];
+    return [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            icon(app, size),
+            const SizedBox(width: 16),
+            Expanded(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: size + 6),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          app.title(context, data),
+                          style: systemText(
+                            22,
+                            color: primary,
+                            weight: FontWeight.w600,
+                          ),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          context.tr('store.subtitle'),
+                          style: systemText(15, color: secondary),
+                        ),
+                      ],
                     ),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(6, 14, 6, 0),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        flex: 2,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            context.tr('store.${entry.$1}'),
-                            style: systemText(
-                              14,
-                              color: Colors.white,
-                              weight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 6,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(3, 8, 3, 0),
-                          child: ClipRRect(
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(12),
-                            ),
-                            child: Image.asset(
-                              'assets/store/${entry.$2}.png',
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                              alignment: Alignment.topCenter,
-                              excludeFromSemantics: true,
-                              filterQuality: FilterQuality.high,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    action(app),
+                  ],
                 ),
               ),
             ),
-          ),
-      ],
-    ),
-  );
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      Divider(height: 1, thickness: .5, indent: 20, color: separator),
+      SingleChildScrollView(
+        key: const Key('store-facts'),
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+        child: Row(
+          children: [
+            for (final (i, fact) in facts.indexed) ...[
+              if (i != 0) Container(height: 42, width: .5, color: separator),
+              Container(
+                constraints: const BoxConstraints(minWidth: 115),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Column(
+                  children: [
+                    Text(
+                      context.tr('store.${fact.$1}'),
+                      style: systemText(12, color: secondary),
+                    ),
+                    const SizedBox(height: 7),
+                    Icon(fact.$3, size: 24, color: secondary),
+                    const SizedBox(height: 5),
+                    Text(
+                      fact.$2,
+                      style: systemText(
+                        13,
+                        color: secondary,
+                        weight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      StoreGallery(detail: true, dark: dark),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: heading('details'),
+      ),
+    ];
+  }
 }
