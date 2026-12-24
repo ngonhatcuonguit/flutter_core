@@ -167,9 +167,9 @@ void main() {
       expect(
         tester.getBottomLeft(find.byType(AppBar)).dy,
         closeTo(switch (safe.top) {
-          44 => 97,
-          47 => 98,
-          _ => safe.top + 45,
+          44 => 96,
+          47 => 97,
+          _ => safe.top + 44,
         }, .1),
       );
       await press(tester, byKey('close-flow'));
@@ -1312,13 +1312,13 @@ void main() {
       expect(tester.getCenter(byKey('home-0')).dx, closeTo(59, 2));
       expect(tester.getCenter(byKey('home-3')).dx, closeTo(331, 2));
       await press(tester, byKey('home-2'));
-      expect(tester.getBottomLeft(find.byType(AppBar)).dy, closeTo(98, .1));
+      expect(tester.getBottomLeft(find.byType(AppBar)).dy, closeTo(97, .1));
       final rows = find.text('メモ');
       for (int i = 1; i < 3; i++) {
         final pitch =
             tester.getTopLeft(rows.at(i)).dy -
             tester.getTopLeft(rows.at(i - 1)).dy;
-        expect(pitch, closeTo(141, 3));
+        expect(pitch, closeTo(135, 1));
       }
       await press(tester, byKey('close-flow'));
       await press(tester, byKey('home-0'));

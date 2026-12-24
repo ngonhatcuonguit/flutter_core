@@ -74,7 +74,11 @@ class _OverviewState extends State<Overview> {
             ? _Dashboard(data, loading: true)
             : IndexedStack(
                 index: tab == 4 ? 2 : tab,
-                children: [_Dashboard(data), const _Catalog(), _Account(data)],
+                children: [
+                  _Dashboard(data),
+                  const _Catalog(),
+                  _Account(data, active: tab == 4),
+                ],
               ),
       ),
       bottomNavigationBar: DecoratedBox(
@@ -478,34 +482,21 @@ class _DashboardState extends State<_Dashboard> {
                           border: true,
                           Row(
                             children: [
-                              const SizedBox(width: 20),
-                              const SizedBox(
-                                width: 28,
-                                height: 33,
-                                child: OverflowBox(
-                                  minWidth: 33,
-                                  maxWidth: 33,
-                                  child: Art('store_atm', 33),
-                                ),
-                              ),
-                              const SizedBox(width: 7),
-                              Expanded(
-                                child: Text(
-                                  s.home['banner'],
-                                  style: jp(
-                                    11,
-                                    weight: 600,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ),
+                              const SizedBox(width: 15),
+                              const Art('os_update', 30),
+                              const SizedBox(width: 9),
+                              Expanded(child: _BannerText(s.home['banner'])),
                               IconButton(
+                                key: const Key('dismiss-banner'),
+                                tooltip: MaterialLocalizations.of(
+                                  context,
+                                ).closeButtonTooltip,
                                 onPressed: () => setState(() => banner = false),
-                                icon: const Art('close', 22, tint: muted),
+                                icon: const Art('close', 24, tint: muted),
                               ),
                             ],
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: 1.5),
+                          padding: const EdgeInsets.symmetric(vertical: 2),
                         ),
                       SectionLink(
                         '預金革命',
@@ -638,7 +629,7 @@ void _openFlow(BuildContext context, _Flow flow) {
               if (frame > 0)
                 FractionalTranslation(
                   translation: Offset(0, 1 - frame),
-                  child: const FlowScaffold(),
+                  child: FlowScaffold(showDivider: flow != _Flow.statement),
                 ),
               if (body > 0) Opacity(opacity: body, child: child),
               if (t > .005 && (closing || t < .95))
@@ -902,6 +893,31 @@ class _Catalog extends StatelessWidget {
   );
 }
 
+class _BannerText extends StatelessWidget {
+  const _BannerText(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context).width <= 375 ? 11.0 : 11.5;
+    final label = Text(
+      text,
+      style: jp(size, weight: 600).copyWith(height: 1.65),
+    );
+    if (text != updateNotice) return label;
+    // Keep ください together on wide iPhones while allowing larger text to wrap.
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.textScalerOf(context).scale(size) * 22,
+        ),
+        child: label,
+      ),
+    );
+  }
+}
+
 Widget _card(
   Widget child, {
   bool border = false,
@@ -939,7 +955,8 @@ Widget _pair(String name, String value) => Padding(
 );
 
 class _Account extends StatelessWidget {
-  const _Account(this.data);
+  const _Account(this.data, {required this.active});
+  final bool active;
   void openItem(BuildContext context, String label) {
     if (label == '限度額変更') {
       showService(context, const LimitsPage());
@@ -1028,121 +1045,7 @@ class _Account extends StatelessWidget {
                         _pair('支店名 (店番号)', data.bankAndBranch),
                         _pair('口座番号', owner['accountNumber']),
                         const SizedBox(height: 12),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (final item in const [
-                              ('promo', 'PayPay', 'PayPayマネーにチャージ可能'),
-                              ('svc_securities', 'PayPay証券', '銀行口座からシームレスに入金'),
-                            ])
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                  ),
-                                  child: PressScale(
-                                    onTap: () => showGuide(
-                                      context,
-                                      item.$2,
-                                      '${item.$3}。練習画面のためアカウントは連携されません。',
-                                    ),
-                                    child: Column(
-                                      children: [
-                                        DecoratedBox(
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xffffb900),
-                                            borderRadius: BorderRadius.circular(
-                                              16,
-                                            ),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 1,
-                                            ),
-                                            child: FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              child: Text(
-                                                item.$3,
-                                                style: jp(
-                                                  8.2,
-                                                  weight: 700,
-                                                  color: Colors.white,
-                                                ),
-                                                textAlign: TextAlign.center,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(
-                                          height: 6,
-                                          child: OverflowBox(
-                                            maxHeight: 20,
-                                            child: Transform.translate(
-                                              offset: Offset(0, -3),
-                                              child: Icon(
-                                                Icons.arrow_drop_down,
-                                                color: Color(0xffffb900),
-                                                size: 23,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        Container(
-                                          padding: const EdgeInsets.fromLTRB(
-                                            9,
-                                            7,
-                                            5,
-                                            7,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: panel,
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Art(
-                                                item.$1,
-                                                item.$1 == 'promo' ? 24 : 32,
-                                              ),
-                                              const SizedBox(width: 6),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      item.$2,
-                                                      style: jp(11),
-                                                    ),
-                                                    Text(
-                                                      '連携する',
-                                                      style: jp(
-                                                        10.5,
-                                                        color: blue,
-                                                        weight: 700,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              const Icon(
-                                                CupertinoIcons.chevron_right,
-                                                size: 14,
-                                                color: muted,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
+                        _AccountLinks(active: active),
                         const Divider(height: 38, thickness: .5, color: line),
                         Row(
                           children: [
@@ -1277,6 +1180,190 @@ class _Account extends StatelessWidget {
       ],
     );
   }
+}
+
+// The account stays mounted in the tab stack. Restart only when entering
+// the tab, keeping the actual card height throughout the transition.
+class _AccountLinks extends StatelessWidget {
+  const _AccountLinks({required this.active});
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final links = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final item in const [
+          ('promo', 'PayPay', 'PayPayマネーにチャージ可能'),
+          ('svc_securities', 'PayPay証券', '銀行口座からシームレスに入金'),
+        ])
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: PressScale(
+                onTap: () => showGuide(
+                  context,
+                  item.$2,
+                  '${item.$3}。練習画面のためアカウントは連携されません。',
+                ),
+                child: Column(
+                  children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: const Color(0xffffb900),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 1,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            item.$3,
+                            style: jp(8.2, weight: 700, color: Colors.white),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 6,
+                      child: OverflowBox(
+                        maxHeight: 20,
+                        child: Transform.translate(
+                          offset: Offset(0, -3),
+                          child: Icon(
+                            Icons.arrow_drop_down,
+                            color: Color(0xffffb900),
+                            size: 23,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(9, 7, 5, 7),
+                      decoration: BoxDecoration(
+                        color: panel,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          Art(item.$1, item.$1 == 'promo' ? 24 : 32),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(item.$2, style: jp(11)),
+                                Text(
+                                  '連携する',
+                                  style: jp(10.5, color: blue, weight: 700),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            CupertinoIcons.chevron_right,
+                            size: 14,
+                            color: muted,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+    if (!active || MediaQuery.disableAnimationsOf(context)) return links;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 650),
+      child: links,
+      builder: (context, progress, child) {
+        if (progress == 1) return child!;
+        return Stack(
+          children: [
+            IgnorePointer(child: Opacity(opacity: 0, child: child!)),
+            Positioned.fill(
+              child: ShaderMask(
+                key: const Key('links-shimmer'),
+                blendMode: BlendMode.srcATop,
+                shaderCallback: (rect) {
+                  final x = -1.6 + 3.2 * progress;
+                  return LinearGradient(
+                    begin: Alignment(x - .6, 0),
+                    end: Alignment(x + .6, 0),
+                    colors: const [
+                      Color(0xffe4e4e6),
+                      Color(0xfff5f5f6),
+                      Color(0xffe4e4e6),
+                    ],
+                  ).createShader(rect);
+                },
+                child: const Row(
+                  children: [
+                    Expanded(child: _LinkPlaceholder()),
+                    Expanded(child: _LinkPlaceholder()),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _LinkPlaceholder extends StatelessWidget {
+  const _LinkPlaceholder();
+
+  Widget bar(double width, double height, [double radius = 4]) => Container(
+    width: width,
+    height: height,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(radius),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: Column(
+      children: [
+        bar(84, 13),
+        const SizedBox(height: 6),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              children: [
+                bar(24, 24, 7),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      bar(86, 14),
+                      const SizedBox(height: 4),
+                      bar(58, 12),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _SavingsSummary extends StatelessWidget {

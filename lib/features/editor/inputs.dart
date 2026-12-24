@@ -79,12 +79,14 @@ class EditInput extends StatefulWidget {
     this.kind = InputKind.text,
     this.limit = 40,
     this.optional = false,
+    this.defaultName,
     this.multiline = false,
     this.onEdited,
     this.check,
     super.key,
   });
   final Json map;
+  final String? defaultName;
   final String property, caption, name;
   final InputKind kind;
   final int limit;
@@ -97,7 +99,10 @@ class EditInput extends StatefulWidget {
 
 class _EditInputState extends State<EditInput> {
   late final controller = TextEditingController(
-    text: _display(widget.map[widget.property], widget.kind),
+    text: _display(
+      widget.map[widget.property] ?? widget.defaultName,
+      widget.kind,
+    ),
   );
   @override
   void dispose() {
@@ -148,7 +153,13 @@ class _EditInputState extends State<EditInput> {
 
   void change(String text) {
     final value = parse(text);
-    if (value != null) widget.map[widget.property] = value;
+    if (value != null) {
+      if (value == widget.defaultName) {
+        widget.map.remove(widget.property);
+      } else {
+        widget.map[widget.property] = value;
+      }
+    }
     widget.onEdited?.call();
   }
 
@@ -250,13 +261,27 @@ Widget choice(
   String label,
   String initial,
   Map<String, String> options,
-  ValueChanged<String> onChanged,
-) => Padding(
+  ValueChanged<String> onChanged, {
+  Map<String, String>? selectedLabels,
+}) => Padding(
   padding: const EdgeInsets.only(top: 16),
   child: DropdownButtonFormField<String>(
     key: ValueKey('$name-$initial'),
     isExpanded: true,
     initialValue: initial,
+    selectedItemBuilder: selectedLabels == null
+        ? null
+        : (_) => [
+            for (final key in options.keys)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  selectedLabels[key]!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
     decoration: InputDecoration(
       labelText: label,
       border: const OutlineInputBorder(),
@@ -274,6 +299,44 @@ Widget choice(
     },
   ),
 );
+
+// Keep the directory code as the lookup key. A local display name only
+// overrides the selected branch for this account.
+List<Widget> branchFields({
+  required Json person,
+  required Json bank,
+  required String prefix,
+  required String Function(String) label,
+  required void Function(VoidCallback) modify,
+}) {
+  final branches = (bank['branches'] as List).cast<Json>();
+  final code = person['branchCode'];
+  final current = branches.firstWhere((b) => b['code'] == code);
+  return [
+    choice(
+      prefix == 'owner' ? 'owner-branch' : 'branch',
+      label('branchCode'),
+      code,
+      {for (final b in branches) b['code']: "${b['name']}  (${b['code']})"},
+      (v) {
+        if (v == code) return;
+        modify(() {
+          person['branchCode'] = v;
+          person.remove('branchName');
+        });
+      },
+      selectedLabels: {for (final b in branches) b['code']: b['code']},
+    ),
+    EditInput(
+      person,
+      'branchName',
+      label('branchName'),
+      name: '$prefix-branchName',
+      key: ValueKey((bank['id'], code, current['name'])),
+      defaultName: current['name'],
+    ),
+  ];
+}
 
 Future<bool> confirmChange(
   BuildContext context,
