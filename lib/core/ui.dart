@@ -144,7 +144,14 @@ class _DotsState extends State<Dots> with SingleTickerProviderStateMixin {
 }
 
 class Money extends StatelessWidget {
-  const Money(this.amount, {this.color = ink, this.size = 28, super.key});
+  const Money(
+    this.amount, {
+    this.color = ink,
+    this.size = 28,
+    this.numberFont,
+    super.key,
+  });
+  final String? numberFont;
   final String amount;
   final Color color;
   final double size;
@@ -155,8 +162,9 @@ class Money extends StatelessWidget {
     child: Text.rich(
       TextSpan(
         style: jp(size, color: color, weight: 750).copyWith(
+          fontFamily: numberFont,
           height: 1.15,
-          letterSpacing: -.28,
+          letterSpacing: numberFont == null ? -.28 : 0,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
         children: [

@@ -41,23 +41,24 @@ const homeAmounts = {
   'atmLimit': 200000,
 };
 const homeRates = {'pointRateBps': 10, 'campaignRateBps': 170};
+const updateNotice = '安全にご利用いただくため推奨のOSに更新してください';
 const homeOffers = {
   'depositOffer': '円定期預金キャンペーン',
   'pointOffer': 'ポイントくじ',
   'depositUntil': '3月1日（月）まで',
-  'pointUntil': '12月27日（日）まで',
+  'pointUntil': 'あと3日',
 };
 
 List<Json> initialNews(DateTime day) {
-  const items = [
+  final items = [
     (
       0,
-      '円普通預金金利 最大 年0.8％＋「PayPayポイント」年0.1％で最大 年0.9％相当！ 2月1日より',
-      '預金革命の画面で適用金利とポイントの条件をご確認いただけます。',
+      '【更新】【Android 版 PayPay銀行アプリ】最新版にアップデートをお願いします（${day.month}月${day.day}日）',
+      'アプリのバージョンと更新方法についてのご案内です。',
     ),
-    (3, '年末年始の営業時間のお知らせ', '年末年始は一部のサービスでご利用時間が変更になります。'),
-    (4, 'パーソナルローン規定の改定について（12月14日）', 'ローンのご利用条件と返済日のご案内を更新しました。'),
-    (4, '【再開】FX サービスの停止のお知らせ（12月12日）', 'メンテナンスが完了し、サービスを再開しました。'),
+    (2, 'アプリご利用の際のOSバージョンについて', updateNotice),
+    (3, '住宅ローン基準金利の変更について（1月1日）', '住宅ローンの基準金利に関するご案内です。'),
+    (3, '住宅ローン申込ナビ利用規約の改定について（1月21日）', '住宅ローン申込ナビ利用規約の変更についてのご案内です。'),
     (4, 'FX サービスの停止のお知らせ（12月19日）', '定期メンテナンス中は一部のメニューをご利用いただけません。'),
     (7, 'スマホATMのご利用方法', 'ホームの無料特典欄で今月の残り回数をご確認ください。'),
   ];
@@ -169,9 +170,22 @@ class Scenario {
   List<Json> get recipients => (_json['recipients'] as List).cast<Json>();
   List<String> get recent => (_json['recentIds'] as List).cast<String>();
   Json bank(String id) => banks.firstWhere((b) => b['id'] == id);
-  Json branch(Json person) => (bank(person['bankId'])['branches'] as List)
-      .cast<Json>()
-      .firstWhere((b) => b['code'] == person['branchCode']);
+  Json personBank(Json person) {
+    final item = bank(person['bankId']);
+    return person['bankName'] == null
+        ? item
+        : {...item, 'name': person['bankName']};
+  }
+
+  Json branch(Json person) {
+    final item = (bank(person['bankId'])['branches'] as List)
+        .cast<Json>()
+        .firstWhere((b) => b['code'] == person['branchCode']);
+    return person['branchName'] == null
+        ? item
+        : {...item, 'name': person['branchName']};
+  }
+
   Json recipient(String id) => recipients.firstWhere((r) => r['id'] == id);
   Json get target => recipient(exercise['recipientId']);
   String get bankAndBranch =>
@@ -249,6 +263,14 @@ class Scenario {
     for (final field in {...homeAmounts, ...homeRates, ...homeOffers}.entries) {
       s.home.putIfAbsent(field.key, () => field.value);
     }
+    // Only migrate the original bundled captions, never a custom notice.
+    if (s.home['banner'] == '振込の練習を始めましょう' ||
+        s.home['banner'] == 'コンビニなど入金方法を確認しましょう') {
+      s.home['banner'] = updateNotice;
+    }
+    if (s.home['pointUntil'] == '12月27日（日）まで') {
+      s.home['pointUntil'] = homeOffers['pointUntil'];
+    }
     requiredStrings(s.home, ['banner', 'versionLabel', ...homeOffers.keys]);
     for (final key in homeOffers.keys) {
       check(
@@ -309,6 +331,16 @@ class Scenario {
       'edit.tooManyRecent',
     );
     for (final person in [s.owner, ...s.recipients]) {
+      for (final key in ['branchName', 'bankName']) {
+        if (!person.containsKey(key)) continue;
+        final name = person[key];
+        check(
+          name is String &&
+              name.trim().isNotEmpty &&
+              name.characters.length <= 40,
+          'edit.invalidValue',
+        );
+      }
       check(
         s.banks.any(
           (b) =>

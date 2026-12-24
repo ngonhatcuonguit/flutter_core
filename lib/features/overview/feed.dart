@@ -21,15 +21,15 @@ class SectionLink extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: open,
     child: ConstrainedBox(
-      constraints: BoxConstraints(minHeight: compact ? 33 : 44),
+      constraints: BoxConstraints(minHeight: compact ? 33 : 38),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
-            child: Text(label, style: jp(13, color: muted, weight: 600)),
+            child: Text(label, style: jp(12.5, color: muted, weight: 600)),
           ),
           Flexible(
-            child: Text('もっと見る', style: jp(13, color: blue, weight: 600)),
+            child: Text('もっと見る', style: jp(12.5, color: blue, weight: 600)),
           ),
         ],
       ),
@@ -151,7 +151,7 @@ class _DashboardFeedState extends State<DashboardFeed> {
                                       ? '—'
                                       : yen(entry.fields['amountYen']),
                                   color: entry.credit
-                                      ? navy
+                                      ? const Color(0xff299f63)
                                       : const Color(0xffef5355),
                                   size: 17,
                                 ),
@@ -263,16 +263,16 @@ class _Offers extends StatelessWidget {
     final width = (MediaQuery.sizeOf(context).width * .425).clamp(144.0, 210.0);
     final items = [
       (
-        'deposit',
-        home['depositOffer'] as String,
-        home['depositUntil'] as String,
-        '1年もの　年${rate(home['campaignRateBps'])}%（税引前）',
-      ),
-      (
         'lottery',
         home['pointOffer'] as String,
         home['pointUntil'] as String,
         'PayPayポイント　${yen(home['points'])} pt',
+      ),
+      (
+        'deposit',
+        home['depositOffer'] as String,
+        home['depositUntil'] as String,
+        '1年もの　年${rate(home['campaignRateBps'])}%（税引前）',
       ),
       ('atm', 'スマホATM', 'ご利用ガイド', '入金方法を確認する'),
     ];
@@ -285,12 +285,11 @@ class _Offers extends StatelessWidget {
             onTap: () => showGuide(context, title, '$details\n$until'),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                border: Border.all(color: line),
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(10),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -320,7 +319,7 @@ class _Offers extends StatelessWidget {
                       child: Text(
                         until,
                         textAlign: TextAlign.center,
-                        style: jp(10.5, color: muted, weight: 600),
+                        style: jp(10, color: muted, weight: 600),
                       ),
                     ),
                   ],
@@ -443,14 +442,19 @@ class _NewsList extends StatelessWidget {
   final List<Json> items;
   @override
   Widget build(BuildContext context) => Surface(
-    padding: full ? 0 : 14,
+    padding: items.isEmpty ? 14 : 0,
     items.isEmpty
         ? Text('お知らせはありません', style: jp(13, color: muted))
         : Column(
             children: [
               for (final (i, item) in items.indexed) ...[
                 if (i > 0 && !full)
-                  const Divider(height: 1, color: Color(0xffc5c6c9)),
+                  const Divider(
+                    indent: 14,
+                    endIndent: 14,
+                    height: 1,
+                    color: Color(0xffc5c6c9),
+                  ),
                 InkWell(
                   onTap: () => showService(
                     context,
@@ -482,7 +486,10 @@ class _NewsList extends StatelessWidget {
                     ),
                   ),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: full ? 15 : 10),
+                    padding: EdgeInsets.symmetric(
+                      vertical: full ? 15 : 9,
+                      horizontal: full ? 0 : 14,
+                    ),
                     child: Row(
                       children: [
                         Expanded(
@@ -492,7 +499,7 @@ class _NewsList extends StatelessWidget {
                               Text(
                                 _date(item['day']),
                                 style: jp(
-                                  full ? 13.5 : 11.5,
+                                  full ? 13.5 : 11,
                                   color: full ? ink : muted,
                                 ),
                               ),
@@ -500,9 +507,9 @@ class _NewsList extends StatelessWidget {
                               Text(
                                 item['title'],
                                 style: jp(
-                                  13.3,
+                                  full ? 13.3 : 13.6,
                                   weight: 630,
-                                ).copyWith(height: 1.6),
+                                ).copyWith(height: full ? 1.6 : 1.7),
                               ),
                             ],
                           ),
@@ -592,7 +599,7 @@ class TransactionNotices extends StatelessWidget {
     final rows = ledger.reversed.where((r) => r.fields['kind'] == 'debit');
     Iterable<(String, String)> recipientDetails(String id) sync* {
       final person = data.recipient(id);
-      yield ('振込先金融機関名', data.bank(person['bankId'])['name'] as String);
+      yield ('振込先金融機関名', data.personBank(person)['name'] as String);
       yield ('振込先支店名', data.branch(person)['name'] as String);
       yield (
         '預金科目 口座番号',

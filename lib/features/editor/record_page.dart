@@ -171,25 +171,34 @@ class _RecordPageState extends State<_RecordPage> {
       input('nameKana', 'recipient'),
       choice(
         'bank',
-        t('bank'),
+        t('bankCode'),
         record['bankId'],
         {for (final b in banks) b['id']: '${b["name"]}  (${b["code"]})'},
         (v) => modify(() {
+          if (v == record['bankId']) return;
+          record.remove('bankName');
+          record.remove('branchName');
           record['bankId'] = v;
           record['branchCode'] = banks.firstWhere(
             (b) => b['id'] == v,
           )['branches'][0]['code'];
         }),
+        selectedLabels: {for (final b in banks) b['id']: b['code']},
       ),
-      choice(
-        'branch',
-        t('branch'),
-        record['branchCode'],
-        {
-          for (final b in bank['branches'])
-            b['code']: '${b["name"]}  (${b["code"]})',
-        },
-        (v) => modify(() => record['branchCode'] = v),
+      EditInput(
+        record,
+        'bankName',
+        t('bank'),
+        name: 'record-bankName',
+        key: ValueKey(bank['id']),
+        defaultName: bank['name'],
+      ),
+      ...branchFields(
+        person: record,
+        bank: bank,
+        prefix: 'record',
+        label: t,
+        modify: modify,
       ),
       choice(
         'account-type',

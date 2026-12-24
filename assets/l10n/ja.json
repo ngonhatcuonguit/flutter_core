@@ -91,6 +91,7 @@
   "edit.settings": "デモ設定",
   "edit.saving": "保存中…",
   "edit.save": "保存して開始",
+  "edit.saveHistory": "履歴を保存",
   "edit.notice": "架空の名前と数値のみを使用してください。設定はこの端末にのみ保存されます。",
   "edit.balanceGroup": "口座と残高",
   "edit.ownerName": "口座名義",

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/ui.dart';
 import '../../core/art.dart';
 import '../../data/scenario.dart';
+import '../editor/editor.dart';
 import '../overview/statement.dart';
 import '../overview/dates.dart';
 import '../overview/service_pages.dart';
@@ -20,7 +21,7 @@ class TransferPage extends StatefulWidget {
 
 /// A local, non-posting rehearsal. No transaction object is ever submitted.
 class _TransferPageState extends State<TransferPage> {
-  late final scenario = context.read<ScenarioCubit>().state;
+  late Scenario scenario;
   final lookup = TextEditingController();
   final number = TextEditingController();
   final amount = TextEditingController();
@@ -61,6 +62,7 @@ class _TransferPageState extends State<TransferPage> {
   }
 
   void go(_Step to) {
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       if (to.index <= _Step.branches.index) {
@@ -95,9 +97,11 @@ class _TransferPageState extends State<TransferPage> {
     }
   }
 
+  void editHistory() => EditorPage.open(context, historyOnly: true);
+
   void useRecent(Json item) {
     fromHistory = true;
-    bank = scenario.bank(item['bankId']);
+    bank = scenario.personBank(item);
     branch = scenario.branch(item);
     number.text = item['accountNumber'];
     type = item['accountType'];
@@ -116,7 +120,7 @@ class _TransferPageState extends State<TransferPage> {
     showGuide(
       context,
       '振り込みの練習',
-      "${scenario.bank(p['bankId'])['name']}\n${scenario.branch(p)['name']}（${p['branchCode']}）\n${accountKind(p['accountType'])}　${p['accountNumber']}\n${p['nameKana']} 様\n${yen(scenario.exercise['suggestedYen'])}円\n\n$instruction"
+      "${scenario.personBank(p)['name']}\n${scenario.branch(p)['name']}（${p['branchCode']}）\n${accountKind(p['accountType'])}　${p['accountNumber']}\n${p['nameKana']} 様\n${yen(scenario.exercise['suggestedYen'])}円\n\n$instruction"
           '実際の送金はありません。',
     );
   }
@@ -133,10 +137,11 @@ class _TransferPageState extends State<TransferPage> {
       showLimit(context, 'transferLimit');
       return;
     }
-    showGuide(context, title, switch (title) {
-      '予約取消' => '予約中の振り込みはありません。',
-      _ => 'デモ設定の「振込先と練習内容」で「履歴に表示」を解除して保存してください。',
-    });
+    if (title == '振込先の削除') {
+      editHistory();
+      return;
+    }
+    showGuide(context, title, '予約中の振り込みはありません。');
   }
 
   Future<void> chooseDay() async {
@@ -270,6 +275,7 @@ class _TransferPageState extends State<TransferPage> {
 
   @override
   Widget build(BuildContext context) {
+    scenario = context.watch<ScenarioCubit>().state;
     return PopScope(
       canPop: step == _Step.history && !waiting,
       onPopInvokedWithResult: (popped, _) {
@@ -541,18 +547,31 @@ class _TransferPageState extends State<TransferPage> {
           ],
         ),
       ),
-      if (scenario.recent.isNotEmpty)
-        FractionallySizedBox(
-          widthFactor: .5,
-          child: Container(
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: blue, width: 2)),
+      Row(
+        children: [
+          Expanded(
+            child: Container(
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: blue, width: 2)),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 13),
+              child: Text('履歴', style: jp(14, weight: 600, color: blue)),
             ),
-            padding: const EdgeInsets.symmetric(vertical: 13),
-            child: Text('履歴', style: jp(14, weight: 600, color: blue)),
           ),
-        ),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                key: const Key('edit-history'),
+                onPressed: editHistory,
+                child: Text('追加・編集', style: jp(14, color: linkBlue)),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+        ],
+      ),
       for (final id in scenario.recent) ...[
         recent(scenario.recipient(id)),
         const Divider(indent: 12, endIndent: 12, height: 1, color: line),
@@ -565,7 +584,7 @@ class _TransferPageState extends State<TransferPage> {
     contentPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 9),
     title: Text(item['nameKana'], style: jp(15, weight: 620)),
     subtitle: Text(
-      "${scenario.bank(item['bankId'])['name']}\n${scenario.branch(item)['name']}\n${accountKind(item['accountType'])}${item['accountNumber']}",
+      "${scenario.personBank(item)['name']}\n${scenario.branch(item)['name']}\n${accountKind(item['accountType'])}${item['accountNumber']}",
       style: jp(14.5).copyWith(height: 1.5),
     ),
     trailing: const Icon(CupertinoIcons.chevron_right, size: 14, color: muted),
@@ -860,8 +879,9 @@ class _TransferPageState extends State<TransferPage> {
       ),
       child: Column(
         children: [
-          pair('金融機関名', bank!['name']),
-          if (showBranch) pair('支店名', branch!['name']),
+          pair('金融機関名', recipient?['bankName'] ?? bank!['name']),
+          if (showBranch)
+            pair('支店名', recipient?['branchName'] ?? branch!['name']),
           if (full) ...[
             pair('預金科目・口座番号', '${accountKind(type)}　${number.text}'),
             pair(

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/ui.dart';
@@ -20,25 +21,32 @@ class FlowScaffold extends StatelessWidget {
     this.title,
     this.help,
     this.showHelp = true,
+    this.showDivider = true,
     this.background = Colors.white,
   });
   final Widget? body;
   final String? title;
   final VoidCallback? help;
-  final bool showHelp;
+  final bool showHelp, showDivider;
   final Color background;
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: background,
     appBar: PreferredSize(
       preferredSize: Size.fromHeight(
-        headerGap(context) + flowToolbarHeight + 1,
+        headerGap(context) + flowToolbarHeight + (showDivider ? 1 : 0),
       ),
       child: ColoredBox(
         color: Colors.white,
         child: Padding(
           padding: EdgeInsets.only(top: headerGap(context)),
-          child: flowBar(context, help: help, title: title, showHelp: showHelp),
+          child: flowBar(
+            context,
+            help: help,
+            title: title,
+            showHelp: showHelp,
+            showDivider: showDivider,
+          ),
         ),
       ),
     ),
@@ -77,6 +85,7 @@ AppBar flowBar(
   VoidCallback? help,
   String? title,
   bool showHelp = true,
+  bool showDivider = true,
 }) => AppBar(
   centerTitle: true,
   title: title == null
@@ -104,11 +113,17 @@ AppBar flowBar(
         icon: const Art('help', 24),
       ),
   ],
-  bottom: const PreferredSize(
-    preferredSize: Size.fromHeight(1),
-    child: Divider(height: 1, color: line),
-  ),
+  bottom: !showDivider
+      ? null
+      : const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: line),
+        ),
 );
+
+// Use the iOS system's tabular numerals for dates, amounts and references.
+String? get _numberFont =>
+    defaultTargetPlatform == TargetPlatform.iOS ? 'Helvetica Neue' : null;
 
 String _day(String raw) {
   final day = DateTime.parse(raw);
@@ -140,10 +155,21 @@ class _StatementPageState extends State<StatementPage> {
     setState(() => filter = range);
   }
 
+  Widget filterAction(Widget icon, String label, VoidCallback onPressed) =>
+      TextButton(
+        style: _filterStyle,
+        onPressed: onPressed,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [icon, const SizedBox(width: 4), Text(label)],
+        ),
+      );
+
   final _filterStyle = TextButton.styleFrom(
     foregroundColor: linkBlue,
     textStyle: jp(14),
-    minimumSize: const Size(72, 44),
+    minimumSize: const Size(72, 38),
+    alignment: Alignment.center,
     padding: const EdgeInsets.symmetric(horizontal: 7),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
   );
@@ -160,6 +186,7 @@ class _StatementPageState extends State<StatementPage> {
       return date.compareTo(from) >= 0 && date.compareTo(to) <= 0;
     }).toList();
     return FlowScaffold(
+      showDivider: false,
       body: SafeArea(
         top: false,
         child: CustomScrollView(
@@ -169,8 +196,8 @@ class _StatementPageState extends State<StatementPage> {
               child: Container(
                 color: panel,
                 alignment: Alignment.center,
-                constraints: const BoxConstraints(minHeight: 69),
-                child: Text('普通預金取引明細照会', style: jp(18.3, weight: 625)),
+                constraints: const BoxConstraints(minHeight: 66),
+                child: Text('普通預金取引明細照会', style: jp(18, weight: 625)),
               ),
             ),
             PinnedHeaderSliver(
@@ -178,30 +205,32 @@ class _StatementPageState extends State<StatementPage> {
                 color: Colors.white,
                 child: Column(
                   children: [
-                    const SizedBox(height: 9),
+                    const SizedBox(height: 10),
                     Transform.translate(
-                      offset: const Offset(0, 4),
-                      child: Text("${_day(from)}〜${_day(to)}", style: jp(14)),
+                      offset: const Offset(0, 3),
+                      child: Text(
+                        "${_day(from)}〜${_day(to)}",
+                        style: jp(
+                          14,
+                        ).copyWith(fontFamily: _numberFont, letterSpacing: 0),
+                      ),
                     ),
                     Wrap(
                       alignment: WrapAlignment.center,
                       children: [
-                        TextButton.icon(
-                          style: _filterStyle,
-                          onPressed: () =>
-                              setState(() => newestFirst = !newestFirst),
-                          icon: AnimatedRotation(
+                        filterAction(
+                          AnimatedRotation(
                             duration: motion(context, 180),
                             turns: newestFirst ? 0 : .5,
-                            child: const Art('sort', 16),
+                            child: const Art('sort', 17),
                           ),
-                          label: const Text('表示順'),
+                          '表示順',
+                          () => setState(() => newestFirst = !newestFirst),
                         ),
-                        TextButton.icon(
-                          style: _filterStyle,
-                          onPressed: () => selectPeriod(period),
-                          icon: const Art('calendar', 17),
-                          label: const Text('期間選択'),
+                        filterAction(
+                          const Art('calendar', 17),
+                          '期間選択',
+                          () => selectPeriod(period),
                         ),
                         if (filter != null)
                           TextButton(
@@ -211,7 +240,12 @@ class _StatementPageState extends State<StatementPage> {
                           ),
                       ],
                     ),
-                    const Divider(height: 1, color: Color(0xffc3c3c3)),
+                    const SizedBox(height: 2),
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: Color(0xffbababa),
+                    ),
                   ],
                 ),
               ),
@@ -250,8 +284,8 @@ class _Entry extends StatelessWidget {
   Widget build(BuildContext context) {
     final f = row.fields;
     final color = row.credit
-        ? const Color(0xff1f4c9f)
-        : const Color(0xfffc5153);
+        ? const Color(0xff2455aa)
+        : const Color(0xfffd5c5c);
     return Column(
       children: [
         const SizedBox(height: 18),
@@ -259,7 +293,7 @@ class _Entry extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CircleAvatar(
-              radius: 21,
+              radius: 20,
               backgroundColor: color,
               child: Padding(
                 padding: const EdgeInsets.all(4),
@@ -272,16 +306,22 @@ class _Entry extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 9),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    japanTime(f['at']),
-                    style: jp(13.6, color: muted).copyWith(letterSpacing: .18),
+                  Transform.translate(
+                    offset: const Offset(0, -1),
+                    child: Text(
+                      japanTime(f['at']),
+                      style: jp(
+                        14,
+                        color: muted,
+                      ).copyWith(fontFamily: _numberFont, letterSpacing: 0),
+                    ),
                   ),
-                  Text(f['label'], style: jp(14.2, weight: 590)),
+                  Text(f['label'], style: jp(14, weight: 600)),
                 ],
               ),
             ),
@@ -289,7 +329,7 @@ class _Entry extends StatelessWidget {
               style: TextButton.styleFrom(
                 alignment: Alignment.topRight,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                minimumSize: const Size(44, 42),
+                minimumSize: const Size(44, 40),
                 padding: EdgeInsets.zero,
               ),
               onPressed: () => showGuide(
@@ -311,21 +351,25 @@ class _Entry extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Align(
           alignment: Alignment.centerRight,
-          child: Money(yen(f['amountYen']), color: color),
+          child: Money(
+            yen(f['amountYen']),
+            color: color,
+            numberFont: _numberFont,
+          ),
         ),
-        const SizedBox(height: 15),
+        const SizedBox(height: 14),
         Align(
           alignment: Alignment.centerRight,
           child: Text(
             "取引番号：${f['ref']}　 残高：${yen(row.balance)}円",
-            style: jp(12, color: muted),
+            style: jp(12, color: muted).copyWith(fontFamily: _numberFont),
           ),
         ),
-        const SizedBox(height: 10),
-        const Divider(height: 1, color: Color(0xffc3c3c3)),
+        const SizedBox(height: 9),
+        const Divider(height: 1, thickness: 1, color: Color(0xffbababa)),
       ],
     );
   }

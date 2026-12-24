@@ -176,10 +176,10 @@ Future<void> _statement(WidgetTester tester) async {
   final amounts = tester.widgetList<Money>(find.byType(Money)).toList();
   expect(amounts.map((m) => m.amount), ['1,500', '145', '48,000', '50,000']);
   expect(
-    amounts.take(3).every((m) => m.color == const Color(0xfffc5153)),
+    amounts.take(3).every((m) => m.color == const Color(0xfffd5c5c)),
     isTrue,
   );
-  expect(amounts.last.color, const Color(0xff1f4c9f));
+  expect(amounts.last.color, const Color(0xff2455aa));
   expect(
     tester.getTopLeft(find.text('振込手数料')).dy,
     lessThan(tester.getTopLeft(find.text('振込　デモ商店')).dy),

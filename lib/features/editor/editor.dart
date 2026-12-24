@@ -9,18 +9,28 @@ import '../../core/ui.dart';
 import '../../core/localization.dart';
 
 class EditorPage extends StatefulWidget {
-  /// End the current exercise so that a changed scenario cannot leave an
-  /// open form pointing at a bank or recipient that no longer exists.
-  static void open(BuildContext context) {
+  // An iOS Home Screen shortcut must not discard an open editor's draft.
+  static final _editing = Expando<bool>();
+
+  static void open(BuildContext context, {bool historyOnly = false}) {
+    final navigator = Navigator.of(context);
+    if (_editing[navigator] == true) return;
+    _editing[navigator] = true;
     FocusManager.instance.primaryFocus?.unfocus();
     ScaffoldMessenger.of(context).clearSnackBars();
-    Navigator.of(context).pushAndRemoveUntil<void>(
-      MaterialPageRoute<void>(builder: (_) => const EditorPage()),
-      (route) => route.isFirst,
+    final route = MaterialPageRoute<void>(
+      builder: (_) => EditorPage(historyOnly: historyOnly),
     );
+    // Only the history editor can safely return to the list of recipients.
+    // Full settings can remove accounts referenced by the current exercise.
+    final closed = historyOnly
+        ? navigator.push(route)
+        : navigator.pushAndRemoveUntil(route, (route) => route.isFirst);
+    closed.whenComplete(() => _editing[navigator] = false);
   }
 
-  const EditorPage({super.key});
+  const EditorPage({super.key, this.historyOnly = false});
+  final bool historyOnly;
   @override
   State<EditorPage> createState() => _EditorPageState();
 }
@@ -32,13 +42,15 @@ class _EditorPageState extends State<EditorPage> {
     context: context,
     locale: vietnamese ? const Locale('vi') : const Locale('ja', 'JP'),
     child: _EditorForm(
+      historyOnly: widget.historyOnly,
       onSwitch: () => setState(() => vietnamese = !vietnamese),
     ),
   );
 }
 
 class _EditorForm extends StatefulWidget {
-  const _EditorForm({required this.onSwitch});
+  const _EditorForm({required this.onSwitch, required this.historyOnly});
+  final bool historyOnly;
   final VoidCallback onSwitch;
   @override
   State<_EditorForm> createState() => _EditorFormState();
@@ -89,7 +101,7 @@ class _EditorFormState extends State<_EditorForm> {
       warn(t('checkFields'));
       return null;
     }
-    statement['openingYen'] = opening;
+    if (!widget.historyOnly) statement['openingYen'] = opening;
     try {
       return Scenario.decode(jsonEncode(draft));
     } on FormatException catch (e) {
@@ -175,9 +187,7 @@ class _EditorFormState extends State<_EditorForm> {
             const Divider(height: 30),
             Text(t('target'), style: jp(15, weight: 650)),
             Text("${person['nameKana']}　${yen(s.exercise['suggestedYen'])} 円"),
-            Text(
-              "${s.bank(person['bankId'])['name']}　${s.branch(person)['name']}",
-            ),
+            Text("${s.personBank(person)['name']}　${s.branch(person)['name']}"),
             Text(
               "${accountKind(person['accountType'])}　${person['accountNumber']}",
             ),
@@ -258,6 +268,7 @@ class _EditorFormState extends State<_EditorForm> {
     modify(() {
       if (index == null) {
         recipients.add(value);
+        if (widget.historyOnly) recent.add(value['id']);
       } else {
         recipients[index] = value;
       }
@@ -320,7 +331,7 @@ class _EditorFormState extends State<_EditorForm> {
     child: ExpansionTile(
       key: Key('edit-$key'),
       maintainState: true,
-      initiallyExpanded: key == 'owner',
+      initiallyExpanded: key == 'owner' || widget.historyOnly,
       expansionAnimationStyle: AnimationStyle.noAnimation,
       leading: Icon(icon, color: navy, size: 22),
       title: Text(t(title), style: jp(16, weight: 650)),
@@ -405,19 +416,18 @@ class _EditorFormState extends State<_EditorForm> {
         owner['bankId'],
         {for (final b in banks) b['id']: b['name']},
         (id) => modify(() {
+          if (owner['bankId'] == id) return;
+          owner.remove('branchName');
           owner['bankId'] = id;
           owner['branchCode'] = bank(owner)['branches'][0]['code'];
         }),
       ),
-      choice(
-        'owner-branch',
-        t('branch'),
-        owner['branchCode'],
-        {
-          for (final b in bank(owner)['branches'])
-            b['code']: "${b['name']}  (${b['code']})",
-        },
-        (v) => modify(() => owner['branchCode'] = v),
+      ...branchFields(
+        person: owner,
+        bank: bank(owner),
+        prefix: 'owner',
+        label: t,
+        modify: modify,
       ),
       input(
         owner,
@@ -568,7 +578,7 @@ class _EditorFormState extends State<_EditorForm> {
           'points': 0,
           'domesticRateBps': 40,
           'foreignRateBps': 200,
-          'banner': 'コンビニなど入金方法を確認しましょう',
+          'banner': updateNotice,
         });
         draft['news'] = initialNews(DateTime(2026, 12, 18));
         warning = null;
@@ -627,96 +637,110 @@ class _EditorFormState extends State<_EditorForm> {
     ]);
   }
 
-  Widget
-  people() => group('recipients', 'recipientGroup', Icons.people_alt_outlined, [
-    choice(
-      'target',
-      t('target'),
-      exercise['recipientId'],
-      {
-        for (final p in recipients)
-          p['id']: "${p['nameKana']}  ${p['accountNumber']}",
-      },
-      (v) => modify(() => exercise['recipientId'] = v),
-    ),
-    for (final (i, p) in recipients.indexed) ...[
-      const Divider(height: 24),
-      ListTile(
-        key: Key('person-$i'),
-        contentPadding: EdgeInsets.zero,
-        title: Text(p['nameKana'], style: jp(15, weight: 600)),
-        subtitle: Text(
-          "${bank(p)['name']}  ${p['branchCode']}\n${accountKind(p['accountType'])}  ${p['accountNumber']}",
+  Widget people() => group(
+    'recipients',
+    widget.historyOnly ? 'recentGroup' : 'recipientGroup',
+    Icons.people_alt_outlined,
+    [
+      if (!widget.historyOnly)
+        choice(
+          'target',
+          t('target'),
+          exercise['recipientId'],
+          {
+            for (final p in recipients)
+              p['id']: "${p['nameKana']}  ${p['accountNumber']}",
+          },
+          (v) => modify(() => exercise['recipientId'] = v),
         ),
-        trailing: const Icon(Icons.edit_outlined, size: 20),
-        onTap: () => editPerson(i),
-      ),
-      Row(
-        children: [
-          Expanded(
-            child: CheckboxListTile(
-              key: Key('recent-$i'),
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(
-                recent.contains(p['id'])
-                    ? '${t("showRecent")}  (${recent.indexOf(p["id"]) + 1})'
-                    : t('showRecent'),
-              ),
-              value: recent.contains(p['id']),
-              onChanged: (v) {
-                if (v == true && recent.length >= 20) {
-                  warn(t('tooManyRecent'));
-                  return;
-                }
-                modify(() {
-                  if (v == true) {
-                    recent.add(p['id']);
-                  } else {
-                    recent.remove(p['id']);
-                  }
-                });
-              },
-            ),
+      for (final (i, p) in recipients.indexed) ...[
+        const Divider(height: 24),
+        ListTile(
+          key: Key('person-$i'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(p['nameKana'], style: jp(15, weight: 600)),
+          subtitle: Text(
+            "${p['bankName'] ?? bank(p)['name']}  ${p['branchName'] ?? ''} ${p['branchCode']}\n${accountKind(p['accountType'])}  ${p['accountNumber']}",
           ),
-          if (recent.indexOf(p['id']) > 0)
-            IconButton(
-              key: Key('recent-up-$i'),
-              tooltip: t('moveRecent'),
-              icon: const Icon(Icons.vertical_align_top),
-              onPressed: () => modify(() {
-                recent.remove(p['id']);
-                recent.insert(0, p['id']);
-              }),
+          trailing: const Icon(Icons.edit_outlined, size: 20),
+          onTap: () => editPerson(i),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: CheckboxListTile(
+                key: Key('recent-$i'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(
+                  recent.contains(p['id'])
+                      ? '${t("showRecent")}  (${recent.indexOf(p["id"]) + 1})'
+                      : t('showRecent'),
+                ),
+                value: recent.contains(p['id']),
+                onChanged: (v) {
+                  if (v == true && recent.length >= 20) {
+                    warn(t('tooManyRecent'));
+                    return;
+                  }
+                  modify(() {
+                    if (v == true) {
+                      recent.add(p['id']);
+                    } else {
+                      recent.remove(p['id']);
+                    }
+                  });
+                },
+              ),
             ),
-          if (p['id'] != exercise['recipientId'])
-            IconButton(
-              tooltip: t('delete'),
-              onPressed: () => remove(p, person: true),
-              icon: const Icon(Icons.delete_outline),
-            ),
-        ],
-      ),
+            if (recent.indexOf(p['id']) > 0)
+              IconButton(
+                key: Key('recent-up-$i'),
+                tooltip: t('moveRecent'),
+                icon: const Icon(Icons.vertical_align_top),
+                onPressed: () => modify(() {
+                  recent.remove(p['id']);
+                  recent.insert(0, p['id']);
+                }),
+              ),
+            if (!widget.historyOnly && p['id'] != exercise['recipientId'])
+              IconButton(
+                tooltip: t('delete'),
+                onPressed: () => remove(p, person: true),
+                icon: const Icon(Icons.delete_outline),
+              ),
+          ],
+        ),
+      ],
+      if (recipients.length < 100)
+        OutlinedButton.icon(
+          key: const Key('add-person'),
+          onPressed: () => widget.historyOnly && recent.length >= 20
+              ? warn(t('tooManyRecent'))
+              : editPerson(),
+          icon: const Icon(Icons.person_add_alt),
+          label: Text(t('addPerson')),
+        ),
+      if (!widget.historyOnly) ...[
+        input(
+          exercise,
+          'suggestedYen',
+          'suggestedAmount',
+          kind: InputKind.amount,
+        ),
+        input(exercise, 'dateLabel', 'transferDate', limit: 20),
+        input(exercise, 'errorTitle', 'errorTitle', limit: 50),
+        input(
+          exercise,
+          'errorMessage',
+          'errorMessage',
+          multiline: true,
+          limit: 180,
+        ),
+      ],
     ],
-    if (recipients.length < 100)
-      OutlinedButton.icon(
-        key: const Key('add-person'),
-        onPressed: editPerson,
-        icon: const Icon(Icons.person_add_alt),
-        label: Text(t('addPerson')),
-      ),
-    input(exercise, 'suggestedYen', 'suggestedAmount', kind: InputKind.amount),
-    input(exercise, 'dateLabel', 'transferDate', limit: 20),
-    input(exercise, 'errorTitle', 'errorTitle', limit: 50),
-    input(
-      exercise,
-      'errorMessage',
-      'errorMessage',
-      multiline: true,
-      limit: 180,
-    ),
-  ]);
+  );
 
   @override
   Widget build(BuildContext context) => PopScope(
@@ -778,47 +802,53 @@ class _EditorFormState extends State<_EditorForm> {
                           padding: const EdgeInsets.fromLTRB(5, 0, 5, 12),
                           child: Text(t('notice'), style: jp(13, color: muted)),
                         ),
-                        account(),
-                        home(),
-                        benefitsGroup(),
-                        balancesGroup(),
-                        newsGroup(),
-                        ledger(),
-                        people(),
-                        group(
-                          'banks',
-                          'directory',
-                          Icons.account_balance_outlined,
-                          [
-                            OutlinedButton.icon(
-                              key: const Key('bank-names'),
-                              onPressed: useBankNames,
-                              icon: const Icon(Icons.grid_view),
-                              label: Text(t('bankNames')),
-                            ),
-                            for (final (i, b) in banks.indexed)
-                              ListTile(
-                                key: Key('directory-$i'),
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(b['name']),
-                                subtitle: Text(
-                                  "${b['code']}　·　${t('branchCount').replaceFirst('{n}', b['branches'].length.toString())}",
-                                ),
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () => editBank(i),
+                        if (widget.historyOnly)
+                          people()
+                        else ...[
+                          account(),
+                          home(),
+                          benefitsGroup(),
+                          balancesGroup(),
+                          newsGroup(),
+                          ledger(),
+                          people(),
+                          group(
+                            'banks',
+                            'directory',
+                            Icons.account_balance_outlined,
+                            [
+                              OutlinedButton.icon(
+                                key: const Key('bank-names'),
+                                onPressed: useBankNames,
+                                icon: const Icon(Icons.grid_view),
+                                label: Text(t('bankNames')),
                               ),
-                          ],
-                        ),
-                        OutlinedButton.icon(
-                          key: const Key('empty-preset'),
-                          onPressed: () => useBankNames(emptyAccount: true),
-                          icon: const Icon(Icons.dashboard_customize_outlined),
-                          label: Text(t('emptyPreset')),
-                        ),
-                        TextButton(
-                          onPressed: () => save(reset: true),
-                          child: Text(t('resetData')),
-                        ),
+                              for (final (i, b) in banks.indexed)
+                                ListTile(
+                                  key: Key('directory-$i'),
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(b['name']),
+                                  subtitle: Text(
+                                    "${b['code']}　·　${t('branchCount').replaceFirst('{n}', b['branches'].length.toString())}",
+                                  ),
+                                  trailing: const Icon(Icons.chevron_right),
+                                  onTap: () => editBank(i),
+                                ),
+                            ],
+                          ),
+                          OutlinedButton.icon(
+                            key: const Key('empty-preset'),
+                            onPressed: () => useBankNames(emptyAccount: true),
+                            icon: const Icon(
+                              Icons.dashboard_customize_outlined,
+                            ),
+                            label: Text(t('emptyPreset')),
+                          ),
+                          TextButton(
+                            onPressed: () => save(reset: true),
+                            child: Text(t('resetData')),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -854,19 +884,27 @@ class _EditorFormState extends State<_EditorForm> {
                   ),
                   child: Row(
                     children: [
-                      Expanded(
-                        child: ActionButton(
-                          t('preview'),
-                          preview,
-                          outline: true,
-                          key: const Key('preview-settings'),
+                      if (!widget.historyOnly) ...[
+                        Expanded(
+                          child: ActionButton(
+                            t('preview'),
+                            preview,
+                            outline: true,
+                            key: const Key('preview-settings'),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
+                        const SizedBox(width: 10),
+                      ],
                       Expanded(
                         flex: 2,
                         child: ActionButton(
-                          t(writing ? 'saving' : 'save'),
+                          t(
+                            writing
+                                ? 'saving'
+                                : widget.historyOnly
+                                ? 'saveHistory'
+                                : 'save',
+                          ),
                           writing ? null : save,
                           key: const Key('save-settings'),
                         ),
