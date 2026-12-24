@@ -16,21 +16,32 @@ final class StoreUITests: XCTestCase {
     add(shot)
   }
 
+  private func checkStoreTitle() {
+    let title = app.staticTexts["storeTitle"]
+    XCTAssertTrue(title.waitForExistence(timeout: 3))
+    XCTAssertEqual(title.label, "App Store Demo")
+    XCTAssertFalse(app.staticTexts["DEMO"].exists)
+  }
+
   func testSearchAndCancel() {
     let field = app.textFields["search"]
     XCTAssertTrue(field.waitForExistence(timeout: 5))
+    checkStoreTitle()
     capture("home")
     field.tap()
     field.typeText("pay")
     let suggestion = app.buttons["PayPay銀行"]
     XCTAssertTrue(suggestion.waitForExistence(timeout: 3))
+    checkStoreTitle()
     capture("suggestions")
     suggestion.tap()
     let detail = app.buttons["bankDetail"]
     XCTAssertTrue(detail.waitForExistence(timeout: 5))
+    checkStoreTitle()
     capture("results")
     detail.tap()
     XCTAssertTrue(app.staticTexts["Hướng dẫn"].waitForExistence(timeout: 3))
+    checkStoreTitle()
     capture("details")
     app.navigationBars.buttons.firstMatch.tap()
     app.buttons["cancelSearch"].tap()

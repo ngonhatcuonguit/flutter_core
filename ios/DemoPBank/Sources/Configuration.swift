@@ -113,7 +113,7 @@ struct Configuration: View {
                       .allowsHitTesting(false)
                   }
                 }
-                .navigationTitle("Xem trước · DEMO")
+                .navigationTitle("Xem trước kết quả")
                 .navigationBarTitleDisplayMode(.inline)
               }
               Section {

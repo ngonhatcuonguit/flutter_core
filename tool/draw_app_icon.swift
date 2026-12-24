@@ -20,16 +20,21 @@ func render(_ size: Int, to file: String) throws {
     bounds.fill()
     artwork.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: 1)
     if store {
-        let edge = CGFloat(size)
-        let tag = NSRect(x: 0, y: 0, width: edge, height: edge * 0.29)
-        NSColor(srgbRed: 0.03, green: 0.15, blue: 0.41, alpha: 1).setFill()
-        tag.fill()
-        let title = NSAttributedString(string: "DEMO", attributes: [
-            .font: NSFont.systemFont(ofSize: edge * 0.20, weight: .heavy),
-            .foregroundColor: NSColor.white
-        ])
-        title.draw(at: NSPoint(x: (edge - title.size().width) / 2,
-                               y: (tag.height - title.size().height) / 2))
+        // A play symbol identifies the presentation app even at Home Screen size.
+        surface.saveGState()
+        let unit = CGFloat(size) / 100
+        surface.scaleBy(x: unit, y: unit)
+        NSColor.white.setFill()
+        surface.fillEllipse(in: CGRect(x: 57, y: 8, width: 36, height: 36))
+        NSColor(srgbRed: 0.03, green: 0.22, blue: 0.63, alpha: 1).setFill()
+        surface.fillEllipse(in: CGRect(x: 60, y: 11, width: 30, height: 30))
+        NSColor.white.setFill()
+        surface.move(to: CGPoint(x: 71, y: 18))
+        surface.addLine(to: CGPoint(x: 83, y: 26))
+        surface.addLine(to: CGPoint(x: 71, y: 34))
+        surface.closePath()
+        surface.fillPath()
+        surface.restoreGState()
     }
     NSGraphicsContext.restoreGraphicsState()
     let bitmap = NSBitmapImageRep(cgImage: surface.makeImage()!)

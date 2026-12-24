@@ -101,14 +101,18 @@ enum StoreSection: Int, CaseIterable {
   }.withRenderingMode(.alwaysTemplate)
 }
 
-struct DemoMark: View {
+struct StoreName: View {
+  static let displayName =
+    Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
+    ?? ProcessInfo.processInfo.processName
+
   var body: some View {
-    Text("DEMO")
-      .font(.caption2.bold())
-      .foregroundStyle(.blue)
-      .padding(.horizontal, 8).padding(.vertical, 4)
-      .background(.blue.opacity(0.12), in: Capsule())
-      .fixedSize()
+    Text(Self.displayName)
+      .font(.footnote.weight(.semibold))
+      .foregroundStyle(Color(uiColor: .secondaryLabel))
+      .lineLimit(1)
+      .minimumScaleFactor(0.85)
+      .accessibilityIdentifier("storeTitle")
   }
 }
 
@@ -123,16 +127,23 @@ private struct StoreScreen: View {
   @State private var loading = false
   @State private var showingDetails = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.dynamicTypeSize) private var textSize
+
+  private var separateTitle: Bool { compact || textSize > .large }
 
   var body: some View {
     NavigationStack {
       VStack(spacing: 0) {
         VStack(spacing: 10) {
+          if separateTitle { StoreName() }
           if !compact {
             HStack(spacing: 10) {
-              Text(section.title).font(.largeTitle.bold()).minimumScaleFactor(0.75)
-              Spacer()
-              DemoMark()
+              Text(section.title)
+                .font(.largeTitle.weight(.bold))
+                .foregroundStyle(Color(uiColor: .label))
+                .minimumScaleFactor(0.8)
+              Spacer(minLength: 0)
+              if !separateTitle { StoreName().fixedSize() }
               Button {
                 configuring = true
               } label: {
@@ -153,7 +164,15 @@ private struct StoreScreen: View {
           if section == .search { searchBar }
         }
         .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 14)
-        .background(.ultraThinMaterial)
+        .background(
+          LinearGradient(
+            colors: [
+              Color(uiColor: .systemBackground), Color(uiColor: .secondarySystemBackground),
+            ],
+            startPoint: .top, endPoint: .bottom
+          )
+          .ignoresSafeArea(edges: .top)
+        )
         .zIndex(1)
         ScrollView {
           LazyVStack(alignment: .leading, spacing: 0) {
@@ -200,11 +219,23 @@ private struct StoreScreen: View {
     HStack(spacing: 10) {
       HStack(spacing: 8) {
         Image(systemName: "magnifyingglass").font(.body.weight(.medium))
-        TextField("", text: $query, prompt: Text("ゲーム、アプリ、ストーリーなど").foregroundStyle(.secondary))
-          .textInputAutocapitalization(.never).autocorrectionDisabled()
-          .submitLabel(.search).focused($focused)
-          .onSubmit { submit(query) }
-          .accessibilityIdentifier("search")
+        // SwiftUI dims a native prompt again, which made Japanese text hard to read.
+        ZStack(alignment: .leading) {
+          if query.isEmpty {
+            Text("ゲーム、アプリ、ストーリーなど")
+              .font(.callout.weight(.medium))
+              .foregroundStyle(Color(uiColor: .secondaryLabel))
+              .lineLimit(1)
+              .allowsHitTesting(false).accessibilityHidden(true)
+          }
+          TextField("", text: $query)
+            .font(.body)
+            .textInputAutocapitalization(.never).autocorrectionDisabled()
+            .submitLabel(.search).focused($focused)
+            .onSubmit { submit(query) }
+            .accessibilityLabel("Tìm kiếm")
+            .accessibilityIdentifier("search")
+        }
         if query.isEmpty {
           Image(systemName: "mic").accessibilityHidden(true)
         } else {
@@ -217,7 +248,6 @@ private struct StoreScreen: View {
           }
           .accessibilityLabel("Xóa từ khóa")
         }
-        if compact { DemoMark() }
       }
       .padding(.horizontal, 14).frame(minHeight: 44).storeGlass()
       if compact {
@@ -242,10 +272,10 @@ private struct StoreScreen: View {
         submit(label)
       } label: {
         HStack(spacing: 10) {
-          Image(systemName: "magnifyingglass")
-          Text(label).frame(maxWidth: .infinity, alignment: .leading)
+          Image(systemName: "magnifyingglass").font(.callout.weight(.medium))
+          Text(label).font(.body).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Color(uiColor: .secondaryLabel))
         .frame(minHeight: 44).contentShape(Rectangle())
       }.buttonStyle(.plain)
       Divider()

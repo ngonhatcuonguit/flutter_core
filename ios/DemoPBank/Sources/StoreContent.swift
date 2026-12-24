@@ -38,6 +38,54 @@ struct PhotoView: View {
   }
 }
 
+private struct SectionHeading: View {
+  let title: String
+
+  var body: some View {
+    HStack(spacing: 5) {
+      Text(title).font(.callout.weight(.semibold))
+      Image(systemName: "chevron.forward")
+        .font(.footnote.weight(.bold))
+        .foregroundStyle(Color(uiColor: .secondaryLabel))
+        .accessibilityHidden(true)
+    }
+  }
+}
+
+private struct StoreActionLabel: View {
+  let title: String
+
+  var body: some View {
+    Text(title)
+      .font(.subheadline.weight(.semibold))
+      .foregroundStyle(Color(uiColor: .systemBlue))
+      .fixedSize()
+      .padding(.horizontal, 16).padding(.vertical, 6)
+      .frame(minWidth: 76, minHeight: 32)
+      .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
+  }
+}
+
+private struct ListingTitle: View {
+  let title: String
+  let subtitle: String
+  @Environment(\.dynamicTypeSize) private var textSize
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 3) {
+      Text(title)
+        .font(.callout.weight(.medium))
+        .foregroundStyle(Color(uiColor: .label))
+        .lineLimit(textSize.isAccessibilitySize ? nil : 2)
+      Text(subtitle)
+        .font(.footnote)
+        .foregroundStyle(Color(uiColor: .secondaryLabel))
+        .lineLimit(textSize.isAccessibilitySize ? nil : 1)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
 struct Browse: View {
   let section: StoreSection
   let settings: Settings
@@ -68,28 +116,25 @@ struct Browse: View {
           Gallery()
           Divider()
         }
-        Text("おすすめ 〉").font(.headline)
-        ForEach(0..<3) { index in
-          HStack(spacing: 12) {
-            sharedImage(["games", "garage_band", "spotify"][index]).resizable()
-              .frame(width: 60, height: 60)
-              .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            VStack(alignment: .leading, spacing: 4) {
-              Text(["Apple Games", "GarageBand", "Spotify：音楽とポッドキャスト"][index])
-                .font(.body.weight(.medium)).lineLimit(2)
-              Text(["ゲームをもっと楽しく", "ミュージック", "お気に入りの音楽を聴こう"][index])
-                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-            }
-            Spacer(minLength: 0)
-            VStack(spacing: 4) {
-              Text("入手").font(.subheadline.bold()).foregroundStyle(.blue)
-                .frame(width: 74, height: 32)
-                .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
-              Text("アプリ内購入").font(.system(size: 8)).foregroundStyle(.secondary)
+        SectionHeading(title: "おすすめ")
+        VStack(spacing: 8) {
+          ForEach(0..<3) { index in
+            if index > 0 { Divider().padding(.leading, 72) }
+            HStack(spacing: 10) {
+              sharedImage(["games", "garage_band", "spotify"][index]).resizable()
+                .frame(width: 62, height: 62)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+              ListingTitle(
+                title: ["Apple Games", "GarageBand", "Spotify：音楽とポッドキャスト"][index],
+                subtitle: ["ゲームをもっと楽しく", "ミュージック", "お気に入りの音楽を聴こう"][index])
+              VStack(spacing: 3) {
+                StoreActionLabel(title: "入手")
+                Text("アプリ内購入").font(.caption2).foregroundStyle(Color(uiColor: .secondaryLabel))
+              }
             }
           }
         }
-        Text("閲覧 〉").font(.headline).padding(.top, 20)
+        SectionHeading(title: "閲覧").padding(.top, 20)
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
           ForEach(categories.indices, id: \.self) { index in
             let item = categories[index]
@@ -97,16 +142,22 @@ struct Browse: View {
               RoundedRectangle(cornerRadius: 12)
                 .fill(
                   LinearGradient(
-                    colors: [item.2.opacity(0.48), item.2],
+                    colors: [item.2.opacity(0.4), item.2.opacity(0.92)],
                     startPoint: .top, endPoint: .bottom)
                 )
                 .aspectRatio(1.78, contentMode: .fit)
                 .overlay(alignment: .topTrailing) {
                   Text(item.1).font(.system(size: 40)).padding(.trailing, 15).padding(.top, 6)
                 }
-              Text(item.0).font(.subheadline.bold()).foregroundStyle(.white)
-                .lineLimit(2).minimumScaleFactor(0.75).padding(12)
+              Text(item.0).font(.callout.weight(.semibold)).foregroundStyle(.white)
+                .lineLimit(2).minimumScaleFactor(0.8).padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                  LinearGradient(
+                    colors: [.clear, .black.opacity(0.24)],
+                    startPoint: .top, endPoint: .bottom))
             }
+            .clipShape(RoundedRectangle(cornerRadius: 12))
           }
         }
       }
@@ -143,8 +194,8 @@ struct Results: View {
         HStack {
           Label("ファイナンス", systemImage: "folder.fill")
           Spacer()
-          Label("PayPay銀行 デモ", systemImage: "person.text.rectangle")
-        }.font(.caption.weight(.medium)).foregroundStyle(.secondary)
+          Label("日本語", systemImage: "globe")
+        }.font(.footnote.weight(.medium)).foregroundStyle(Color(uiColor: .secondaryLabel))
         Button(action: showDetails) { Gallery() }.buttonStyle(.plain)
         Divider()
       }
@@ -174,13 +225,13 @@ private struct BankRow: View {
           missing = !accepted
         }
       } label: {
-        Text("Mở").font(.subheadline.bold())
-          .frame(width: 76, height: 34)
-          .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+        StoreActionLabel(title: "Mở")
+          .frame(minHeight: 44).contentShape(Rectangle())
       }
+      .buttonStyle(.plain)
       .accessibilityIdentifier("openBank")
-      .accessibilityLabel("Mở PayPay ngân hàng demo")
-      .alert("Không mở được PayPay demo", isPresented: $missing) {
+      .accessibilityLabel("Mở PayPay ngân hàng mô phỏng")
+      .alert("Không mở được ứng dụng luyện tập", isPresented: $missing) {
         Button("Đóng", role: .cancel) {}
       } message: {
         Text("Hãy kiểm tra xem PayPay銀行 デモ đã được cài trên iPhone này chưa.")
@@ -193,12 +244,7 @@ private struct BankRow: View {
       sharedImage("Icon-App-1024x1024@1x").resizable().frame(width: 62, height: 62)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(.quaternary, lineWidth: 0.5))
-      VStack(alignment: .leading, spacing: 4) {
-        Text("PayPay銀行 デモ").font(.headline).lineLimit(2)
-        Text("残高照会・明細・振込の練習").font(.caption)
-          .foregroundStyle(.secondary).lineLimit(1)
-      }
-      Spacer(minLength: 0)
+      ListingTitle(title: "PayPay銀行 デモ", subtitle: "残高照会・明細・振込の練習")
     }.contentShape(Rectangle())
   }
 }
@@ -228,16 +274,17 @@ struct DetailScreen: View {
           ForEach(settings.details) { picture in PhotoView(picture: picture) }
         }
         VStack(alignment: .leading, spacing: 12) {
-          Text(settings.description)
+          Text(settings.description).font(.callout).lineSpacing(3)
           if !settings.instructions.isEmpty {
             Divider()
             Text("Hướng dẫn").font(.title3.bold())
-            Text(settings.instructions).foregroundStyle(.secondary)
+            Text(settings.instructions).font(.callout).lineSpacing(3)
+              .foregroundStyle(Color(uiColor: .secondaryLabel))
           }
         }.padding(.horizontal, 20)
       }
     }
     .navigationBarTitleDisplayMode(.inline)
-    .toolbar { ToolbarItem(placement: .principal) { DemoMark() } }
+    .toolbar { ToolbarItem(placement: .principal) { StoreName() } }
   }
 }
