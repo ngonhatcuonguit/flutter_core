@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter/material.dart';
 import 'inputs.dart';
@@ -9,15 +10,23 @@ import '../../core/ui.dart';
 import '../../core/localization.dart';
 
 class EditorPage extends StatefulWidget {
+  // Returning via a Home Screen quick action must preserve any pending edits.
+  static final _editing = Expando<bool>();
+
   /// End the current exercise so that a changed scenario cannot leave an
   /// open form pointing at a bank or recipient that no longer exists.
   static void open(BuildContext context) {
+    final navigator = Navigator.of(context);
+    if (_editing[navigator] == true) return;
+    _editing[navigator] = true;
     FocusManager.instance.primaryFocus?.unfocus();
     ScaffoldMessenger.of(context).clearSnackBars();
-    Navigator.of(context).pushAndRemoveUntil<void>(
-      MaterialPageRoute<void>(builder: (_) => const EditorPage()),
-      (route) => route.isFirst,
-    );
+    navigator
+        .pushAndRemoveUntil<void>(
+          MaterialPageRoute<void>(builder: (_) => const EditorPage()),
+          (route) => route.isFirst,
+        )
+        .whenComplete(() => _editing[navigator] = false);
   }
 
   const EditorPage({super.key});
@@ -431,20 +440,23 @@ class _EditorFormState extends State<_EditorForm> {
   );
 
   Widget home() => group('home', 'homeGroup', Icons.home_outlined, [
-    input(
-      draft['launcher'],
-      'displayName',
-      'appTitle',
-      name: 'launcher-title',
-      limit: 18,
-    ),
-    input(
-      draft['launcher'],
-      'aliases',
-      'keywords',
-      kind: InputKind.aliases,
-      multiline: true,
-    ),
+    // On iOS the icon name belongs to SpringBoard and search to DemoPBank.
+    if (!Platform.isIOS) ...[
+      input(
+        draft['launcher'],
+        'displayName',
+        'appTitle',
+        name: 'launcher-title',
+        limit: 18,
+      ),
+      input(
+        draft['launcher'],
+        'aliases',
+        'keywords',
+        kind: InputKind.aliases,
+        multiline: true,
+      ),
+    ],
     input(draft['home'], 'banner', 'banner', multiline: true, limit: 80),
     input(draft['home'], 'points', 'points', kind: InputKind.amount),
     input(

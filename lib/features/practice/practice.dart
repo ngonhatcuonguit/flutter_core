@@ -46,48 +46,58 @@ class _PracticePageState extends State<PracticePage> {
     if (busy) return;
     setState(() => busy = true);
     timer = Timer(motion(context, 570), () {
-      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-      Navigator.pushReplacement(
-        context,
-        PageRouteBuilder<void>(
-          transitionDuration: motion(context, 1210),
-          reverseTransitionDuration: motion(context, 240),
-          pageBuilder: (_, _, _) => const Overview(),
-          transitionsBuilder: (_, animation, _, child) {
-            if (animation.isCompleted) return child;
-            // The practice view gives way to the dashboard before the
-            // indicator ends. Ignore taps until the veil clears.
-            return AbsorbPointer(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (animation.value < .89)
-                    const ExcludeSemantics(child: Overview(loading: true))
-                  else
-                    child,
-                  FadeTransition(
-                    opacity: ReverseAnimation(
-                      animation.drive(
-                        CurveTween(
-                          curve: const Interval(.89, 1, curve: Curves.easeOut),
-                        ),
-                      ),
-                    ),
-                    child: const ColoredBox(
-                      key: Key('overview-wait'),
-                      color: Color(0xc0ffffff),
-                      child: Padding(
-                        padding: EdgeInsets.only(top: 18),
-                        child: Center(child: Dots()),
+      if (!mounted) return;
+      final route = ModalRoute.of(context);
+      if (route == null || !route.isCurrent) {
+        setState(() => busy = false);
+        return;
+      }
+      final dashboard = PageRouteBuilder<void>(
+        transitionDuration: motion(context, 1210),
+        reverseTransitionDuration: motion(context, 240),
+        pageBuilder: (_, _, _) => const Overview(),
+        transitionsBuilder: (_, animation, _, child) {
+          if (animation.isCompleted) return child;
+          // The practice view gives way to the dashboard before the
+          // indicator ends. Ignore taps until the veil clears.
+          return AbsorbPointer(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (animation.value < .89)
+                  const ExcludeSemantics(child: Overview(loading: true))
+                else
+                  child,
+                FadeTransition(
+                  opacity: ReverseAnimation(
+                    animation.drive(
+                      CurveTween(
+                        curve: const Interval(.89, 1, curve: Curves.easeOut),
                       ),
                     ),
                   ),
-                ],
-              ),
-            );
-          },
-        ),
+                  child: const ColoredBox(
+                    key: Key('overview-wait'),
+                    color: Color(0xc0ffffff),
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 18),
+                      child: Center(child: Dots()),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       );
+      if (route.isFirst) {
+        // Keep the native shortcut listener alive through login and logout.
+        Navigator.push(context, dashboard).then((_) {
+          if (mounted) setState(() => busy = false);
+        });
+      } else {
+        Navigator.pushReplacement(context, dashboard);
+      }
     });
   }
 

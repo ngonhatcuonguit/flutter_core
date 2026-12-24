@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +11,7 @@ import 'core/localization.dart';
 import 'core/ui.dart';
 import 'data/scenario.dart';
 import 'features/launcher/launcher.dart';
+import 'features/practice/bank_home.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -82,7 +85,9 @@ class TrainingApp extends StatelessWidget {
         ),
         child: child!,
       ),
-      home: Launcher(needsRecovery: needsRecovery),
+      home: Platform.isIOS
+          ? BankHome(needsRecovery: needsRecovery)
+          : Launcher(needsRecovery: needsRecovery),
     ),
   );
 }

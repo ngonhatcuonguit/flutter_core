@@ -1,0 +1,273 @@
+import SwiftUI
+
+@main
+struct StoreApp: App {
+  @State private var settings = Settings()
+  @State private var failed = false
+  @State private var preserveFiles = false
+  @State private var tab = 4
+  @State private var configuring = false
+
+  init() {
+    do {
+      _settings = State(initialValue: try Settings.load())
+    } catch {
+      _failed = State(initialValue: true)
+      _preserveFiles = State(initialValue: true)
+    }
+  }
+
+  var body: some Scene {
+    WindowGroup {
+      TabView(selection: $tab) {
+        ForEach(StoreSection.allCases, id: \.self) { section in
+          StoreScreen(section: section, settings: settings, configuring: $configuring)
+            .tabItem {
+              section.symbol
+              Text(section.title)
+            }
+            .tag(section.rawValue)
+        }
+      }
+      .fullScreenCover(
+        isPresented: $configuring,
+        onDismiss: {
+          if !preserveFiles { settings.discardUnusedImages() }
+        }
+      ) {
+        Configuration(draft: settings) { updated in
+          settings = updated
+          preserveFiles = false
+        }
+      }
+      .alert("Không đọc được cấu hình", isPresented: $failed) {
+        Button("Đóng", role: .cancel) {}
+      } message: {
+        Text("Đang dùng mẫu mặc định. Khi bạn lưu, cấu hình mới sẽ thay dữ liệu cũ.")
+      }
+    }
+  }
+}
+
+enum StoreSection: Int, CaseIterable {
+  case today, games, apps, arcade, search
+  var title: String { ["Today", "ゲーム", "アプリ", "Arcade", "Tìm kiếm"][rawValue] }
+  var symbol: Image {
+    switch self {
+    case .today: Image(systemName: "newspaper.fill")
+    case .games: Image(uiImage: Self.rocket)
+    case .apps: Image(systemName: "square.stack.3d.up.fill")
+    case .arcade: Image(uiImage: Self.joystick)
+    case .search: Image(systemName: "magnifyingglass")
+    }
+  }
+
+  private static let rocket = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image {
+    output in
+    let ctx = output.cgContext
+    ctx.translateBy(x: 12, y: 12)
+    ctx.rotate(by: .pi / 4)
+    ctx.move(to: CGPoint(x: 0, y: -14))
+    ctx.addQuadCurve(to: CGPoint(x: 5, y: 1), control: CGPoint(x: 6, y: -10))
+    for point in [(9, 5), (9, 10), (4, 7), (-4, 7), (-9, 10), (-9, 5), (-5, 1)] {
+      ctx.addLine(to: CGPoint(x: point.0, y: point.1))
+    }
+    ctx.addQuadCurve(to: CGPoint(x: 0, y: -14), control: CGPoint(x: -6, y: -10))
+    ctx.fillPath()
+    ctx.fillEllipse(in: CGRect(x: -2, y: 9, width: 4, height: 5))
+    ctx.setBlendMode(.clear)
+    ctx.fillEllipse(in: CGRect(x: -2, y: -6, width: 4, height: 4))
+  }.withRenderingMode(.alwaysTemplate)
+
+  private static let joystick = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image {
+    output in
+    let ctx = output.cgContext
+    for offset in [0, 4] {
+      ctx.move(to: CGPoint(x: 0, y: 14 + offset))
+      ctx.addLine(to: CGPoint(x: 12, y: 9 + offset))
+      ctx.addLine(to: CGPoint(x: 24, y: 14 + offset))
+      ctx.addLine(to: CGPoint(x: 12, y: 19 + offset))
+      ctx.closePath()
+      if offset == 0 {
+        ctx.fillPath()
+      } else {
+        ctx.setLineWidth(2)
+        ctx.strokePath()
+      }
+    }
+    ctx.clear(CGRect(x: 9, y: 7, width: 6, height: 7))
+    ctx.fill(CGRect(x: 11, y: 6, width: 2, height: 7))
+    ctx.fillEllipse(in: CGRect(x: 8, y: 0, width: 8, height: 8))
+  }.withRenderingMode(.alwaysTemplate)
+}
+
+struct DemoMark: View {
+  var body: some View {
+    Text("DEMO")
+      .font(.caption2.bold())
+      .foregroundStyle(.blue)
+      .padding(.horizontal, 8).padding(.vertical, 4)
+      .background(.blue.opacity(0.12), in: Capsule())
+      .fixedSize()
+  }
+}
+
+private struct StoreScreen: View {
+  let section: StoreSection
+  let settings: Settings
+  @Binding var configuring: Bool
+  @FocusState private var focused: Bool
+  @State private var query = ""
+  @State private var compact = false
+  @State private var submitted: String?
+  @State private var loading = false
+  @State private var showingDetails = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    NavigationStack {
+      VStack(spacing: 0) {
+        VStack(spacing: 10) {
+          if !compact {
+            HStack(spacing: 10) {
+              Text(section.title).font(.largeTitle.bold()).minimumScaleFactor(0.75)
+              Spacer()
+              DemoMark()
+              Button {
+                configuring = true
+              } label: {
+                if let avatar = settings.avatar {
+                  PhotoView(picture: avatar, fill: true)
+                    .frame(width: 46, height: 46).clipShape(Circle())
+                } else {
+                  Image(systemName: "person.fill").font(.title)
+                    .foregroundStyle(Color(uiColor: .systemGray2))
+                    .frame(width: 46, height: 46)
+                    .background(Color(uiColor: .systemGray6), in: Circle())
+                }
+              }
+              .accessibilityLabel("Cấu hình")
+              .accessibilityIdentifier("settings")
+            }
+          }
+          if section == .search { searchBar }
+        }
+        .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 14)
+        .background(.ultraThinMaterial)
+        .zIndex(1)
+        ScrollView {
+          LazyVStack(alignment: .leading, spacing: 0) {
+            if let submitted {
+              if !loading {
+                if let group = settings.result(for: submitted) {
+                  Results(group: group) { showingDetails = true }
+                } else {
+                  ContentUnavailableView.search(text: submitted).padding(.top, 80)
+                }
+              }
+            } else if compact {
+              suggestions
+            } else {
+              Browse(section: section, settings: settings) { showingDetails = true }
+            }
+          }
+          .padding(.bottom, 18)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .id(submitted ?? (compact ? "suggestions" : "home"))
+        .task(id: submitted) {
+          guard submitted != nil else { return }
+          try? await Task.sleep(for: .milliseconds(settings.searchDelay))
+          if !Task.isCancelled { loading = false }
+        }
+      }
+      .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: compact)
+      .toolbar(.hidden, for: .navigationBar)
+      .toolbar(focused ? .hidden : .visible, for: .tabBar)
+      .navigationDestination(isPresented: $showingDetails) {
+        DetailScreen(settings: settings)
+      }
+      .onChange(of: focused) { _, active in
+        if active {
+          compact = true
+          submitted = nil
+        }
+      }
+    }
+  }
+
+  private var searchBar: some View {
+    HStack(spacing: 10) {
+      HStack(spacing: 8) {
+        Image(systemName: "magnifyingglass").font(.body.weight(.medium))
+        TextField("", text: $query, prompt: Text("ゲーム、アプリ、ストーリーなど").foregroundStyle(.secondary))
+          .textInputAutocapitalization(.never).autocorrectionDisabled()
+          .submitLabel(.search).focused($focused)
+          .onSubmit { submit(query) }
+          .accessibilityIdentifier("search")
+        if query.isEmpty {
+          Image(systemName: "mic").accessibilityHidden(true)
+        } else {
+          Button {
+            query = ""
+            submitted = nil
+            focused = true
+          } label: {
+            Image(systemName: "xmark.circle.fill")
+          }
+          .accessibilityLabel("Xóa từ khóa")
+        }
+        if compact { DemoMark() }
+      }
+      .padding(.horizontal, 14).frame(minHeight: 44).storeGlass()
+      if compact {
+        Button {
+          focused = false
+          compact = false
+          submitted = nil
+          query = ""
+        } label: {
+          Image(systemName: "xmark").font(.title3)
+            .frame(width: 44, height: 44).storeGlass()
+        }
+        .accessibilityLabel("Đóng tìm kiếm").accessibilityIdentifier("cancelSearch")
+      }
+    }
+    .foregroundStyle(.primary)
+  }
+
+  @ViewBuilder private var suggestions: some View {
+    ForEach(settings.suggestions(for: query), id: \.self) { label in
+      Button {
+        submit(label)
+      } label: {
+        HStack(spacing: 10) {
+          Image(systemName: "magnifyingglass")
+          Text(label).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .foregroundStyle(.secondary)
+        .frame(minHeight: 44).contentShape(Rectangle())
+      }.buttonStyle(.plain)
+      Divider()
+    }.padding(.horizontal, 20)
+  }
+
+  private func submit(_ text: String) {
+    guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+    focused = false
+    query = text
+    loading = true
+    submitted = text
+  }
+}
+
+extension View {
+  @ViewBuilder fileprivate func storeGlass() -> some View {
+    if #available(iOS 26, *) {
+      glassEffect(.regular, in: Capsule())
+    } else {
+      background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+        .overlay(Capsule().stroke(.quaternary, lineWidth: 0.5))
+    }
+  }
+}

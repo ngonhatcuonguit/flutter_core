@@ -1,18 +1,24 @@
 # 振込デモ · Hướng dẫn chuyển khoản bằng tiếng Nhật
 
-Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7.1+10** chạy một kịch bản huấn luyện trên máy. Dữ liệu tài khoản và giao dịch đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
+Flutter cho Android và iPhone dọc, nhánh `feature/ios-pbank-store-demo`. Bản **0.7.1+16** chạy một kịch bản huấn luyện trên máy. Dữ liệu tài khoản và giao dịch đều hư cấu. Ứng dụng không kết nối ngân hàng, không lưu hình vẽ mở khóa và không phát hành chứng từ.
 
 [Ảnh giao diện Flutter](docs/jp-bank-demo/previews/README.md) · [Đặc tả và kế hoạch](docs/jp-bank-demo/README.md) · [Đối chiếu video cục bộ](docs/jp-bank-demo/doi-chieu.html) · [Phân phối cho nhân viên](docs/jp-bank-demo/05-phan-phoi.md)
 
 ## Thử nhanh với bộ dữ liệu mặc định
 
-1. Chạm **PayPay銀行 デモ** ở hàng 5 cột 3 trên trang đầu hoặc mở **App Store → 検索 → PayPay銀行 → 開く**. Có thể vuốt xuống và gõ `bank`, `jp`, `銀行` hoặc `振込`. Hai ứng dụng này mở được trong bản mô phỏng.
+1. Trên iPhone, chạm **PayPay銀行 デモ** hoặc vào **App Store Demo → Tìm kiếm → PayPay → Mở**. Trên Android, chạm biểu tượng ngân hàng trong màn hình chính mô phỏng.
 2. Nối ít nhất bốn điểm khác nhau trong lưới luyện tập hoặc chọn **パターン再登録** để bỏ qua. Nút này mở Home trong bản demo. Chỉ dùng mẫu giả. Ứng dụng không lưu nét vẽ.
 3. Kiểm tra số dư **371円**, biểu tượng con mắt, tab **アカウント**, **すべて**, **ホーム** và sao kê **取引明細**.
 4. Từ **ホーム** mở **振り込み** → **新しい振込先** → **みずほ銀行** (ô giữa). Gõ `012`, chọn **あおば支店 (012)**, giữ loại **普通**, nhập `0000123`. Chọn **受取人名確認**, bấm **次へ** qua hai bước kiểm tra người nhận.
 5. Nhập `100`, đóng bàn phím bằng **完了** nếu hiện, bấm **確認へ進む**. Ứng dụng hiện thông báo hạn chế giao dịch như cuối video. Bấm **閉じる** để xem lại lịch sử, số dư và sao kê không đổi.
 
-## Màn hình chính và cửa hàng mô phỏng
+## Hai ứng dụng trên iPhone
+
+PayPay mở thẳng vào bài tập. Nhấn giữ biểu tượng trên màn hình chính iOS và chọn **Chỉnh sửa** để vào cấu hình. App Store Demo có bundle ID riêng và mở PayPay đã cài trên máy. Chạm ảnh đại diện trong cửa hàng rồi chọn **Tìm kiếm & kết quả** để thay ảnh.
+
+Xem [cách cài, thay ảnh và build App Store Demo](ios/DemoPBank/README.md).
+
+## Màn hình chính và cửa hàng mô phỏng trên Android
 
 - Hai lưới dùng biểu tượng cỡ thường. Vuốt qua trang thứ hai để vào thư viện. Nhấn giữ một app để sửa, ẩn, xoá hoặc chia sẻ tên. Trong chế độ sửa, chạm **＋** để thêm lại hoặc kéo app vào dock, giữ ở mép để chuyển trang. Bố cục tự lưu trên máy.
 - Home, tìm kiếm và cửa hàng theo ngôn ngữ thiết bị trong ba ngôn ngữ Nhật, Việt và Anh. Bài tập ngân hàng bằng tiếng Nhật. Tên mặc định có chữ デモ (mô phỏng). Cửa hàng không kết nối Apple ID và không cài hay gỡ ứng dụng trên thiết bị.
@@ -45,14 +51,14 @@ Flutter cho Android và iPhone dọc, nhánh `feature/jp-bank-demo`. Bản **0.7
 
 ## Lưu ý khi sử dụng
 
-- **Home và tìm kiếm.** Vuốt xuống từ giữa màn hình hoặc chạm 検索 hay cụm hai chấm trên máy nhỏ. Kết quả thay đổi khi nhập, hỗ trợ hiragana, katakana và chữ số toàn chiều rộng. Ô tìm kiếm lọc các ứng dụng trong thư viện mô phỏng. Chạm biểu tượng sẽ mở trang từ vị trí đã chạm. [Thao tác tham khảo trên iOS 27](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27).
+- **Home và tìm kiếm trên Android.** Vuốt xuống từ giữa màn hình hoặc chạm 検索 hay cụm hai chấm trên máy nhỏ. Kết quả thay đổi khi nhập, hỗ trợ hiragana, katakana và chữ số toàn chiều rộng. Ô tìm kiếm lọc các ứng dụng trong thư viện mô phỏng. Chạm biểu tượng sẽ mở trang từ vị trí đã chạm. [Thao tác tham khảo trên iOS 27](https://support.apple.com/ja-jp/guide/iphone/iph3c511548/27/ios/27).
 - **Trên điện thoại.** Thanh trạng thái và bàn phím do hệ điều hành hiển thị. Trên iPhone, dùng bộ gõ Nhật đã chọn trên máy. Không vẽ thêm đồng hồ, trạng thái sóng, bàn phím hoặc nút AssistiveTouch. iOS chọn font hệ thống qua Cupertino. Bố cục tính theo vùng an toàn và cỡ chữ mà thiết bị cung cấp. [Cách đổi bàn phím](https://support.apple.com/ja-jp/guide/iphone/iph73b71eb/27/ios/27) và [cài đặt hiển thị](https://support.apple.com/ja-jp/guide/iphone/iphd6804774e/27/ios/27).
 - **Ngân hàng.** Thay đổi bố cục số dư, tiện ích, sao kê và chọn chi nhánh. Bảng hạn chế trượt từ đáy và phần tối dừng dưới thanh điều hướng. **アカウント → プライバシー設定** ẩn nét vẽ khi mở lại bài tập trong cùng phiên. Không lưu đường vẽ ở bất kỳ chế độ nào.
 - **Nâng cấp.** Giữ dữ liệu đã lưu của bản cũ. Kỳ sao kê mặc định mới là 14/09–14/12/2026, số dư 371円, phí 145円 và bài tập 100円. Nếu cần dùng đúng bộ mẫu mới, chọn **初期データに戻す** rồi xác nhận. Thao tác này thay toàn bộ dữ liệu đang lưu trên máy.
 
 ## Mở cấu hình và thử lưu
 
-**Nhấn giữ icon ngân hàng trong Home mô phỏng** rồi chọn **デモ設定** hoặc **nhấn giữ tab アカウント** để vào **デモ設定**. Chọn **Tiếng Việt** ở góc trên nếu muốn chỉnh bằng tiếng Việt. Chuyển ngôn ngữ sẽ giữ nội dung đang soạn. Lượt thao tác đang dở sẽ kết thúc. Đây là lối tắt ẩn cho người trình bày, ai biết thao tác đều mở được. Chỉ nhập dữ liệu giả.
+Trên iOS, nhấn giữ biểu tượng PayPay rồi chọn **Chỉnh sửa**. Trên Android, **nhấn giữ icon ngân hàng trong Home mô phỏng** rồi chọn **デモ設定** hoặc **nhấn giữ tab アカウント** để vào **デモ設定**. Chọn **Tiếng Việt** ở góc trên nếu muốn chỉnh bằng tiếng Việt. Chuyển ngôn ngữ sẽ giữ nội dung đang soạn. Lượt thao tác đang dở sẽ kết thúc. Đây là lối tắt ẩn cho người trình bày, ai biết thao tác đều mở được. Chỉ nhập dữ liệu giả.
 
 - Đổi tên, tài khoản mẫu, chi nhánh, ngày giờ Nhật, số dư cuối kỳ, banner, điểm, lãi suất, tên dưới icon mô phỏng, từ khóa, các dòng sao kê, ngân hàng, người nhận, gợi ý số tiền và cảnh báo. Tên ứng dụng trên máy là **PayPay銀行 デモ**, trùng tên mặc định trong mô phỏng. Đổi tên trong cấu hình chỉ áp dụng cho bài tập.
 - Ví dụ, đổi số dư từ `371` sang `871`, chọn **保存して開始** (Lưu và bắt đầu), mở lại app. Số dư đầu kỳ tự đổi từ 16 thành 516 để khớp ba dòng tiền. Nếu số dư đầu kỳ bị âm, chỉnh lại tiền vào, tiền ra hoặc phí. Đóng hẳn app và mở lại để thử độ bền trên máy thật.
@@ -66,11 +72,11 @@ Lần đầu đưa nhánh local lên đúng kho riêng của nhóm, kiểm tra q
 
 ```sh
 # Máy đang viết mã, khi đã sẵn sàng đồng bộ lên origin
-git push -u origin feature/jp-bank-demo
+git push -u origin feature/ios-pbank-store-demo
 
 # MacBook thứ hai, trong bản clone của cùng kho
 git fetch origin
-git switch feature/jp-bank-demo
+git switch feature/ios-pbank-store-demo
 git pull --ff-only
 ```
 

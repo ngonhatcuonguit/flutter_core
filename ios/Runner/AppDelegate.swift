@@ -7,6 +7,7 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    BankSceneDelegate.bind(engineBridge.applicationRegistrar.messenger())
     // The scene owns the window. Register storage with the engine before Dart reads it.
     let channel = FlutterMethodChannel(
       name: "training/scenario",
@@ -87,5 +88,49 @@ import UIKit
         }
       }
     }
+  }
+}
+
+// With a single scene, a cold quick action can arrive before the first
+// Flutter frame. Hand it off once when the root navigator is ready.
+final class BankSceneDelegate: FlutterSceneDelegate {
+  private static var channel: FlutterMethodChannel?
+  private static var ready = false
+  private static var pending = false
+
+  static func bind(_ messenger: FlutterBinaryMessenger) {
+    ready = false
+    channel = FlutterMethodChannel(name: "training/shortcuts", binaryMessenger: messenger)
+    channel?.setMethodCallHandler { call, reply in
+      guard call.method == "ready" else {
+        reply(FlutterMethodNotImplemented)
+        return
+      }
+      ready = true
+      reply(pending)
+      pending = false
+    }
+  }
+
+  private func handle(_ item: UIApplicationShortcutItem) -> Bool {
+    guard item.type == Bundle.main.bundleIdentifier! + ".edit" else { return false }
+    if Self.ready {
+      Self.channel?.invokeMethod("edit", arguments: nil)
+    } else {
+      Self.pending = true
+    }
+    return true
+  }
+
+  override func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+                      options connectionOptions: UIScene.ConnectionOptions) {
+    super.scene(scene, willConnectTo: session, options: connectionOptions)
+    if let item = connectionOptions.shortcutItem { _ = handle(item) }
+  }
+
+  override func windowScene(_ windowScene: UIWindowScene,
+                            performActionFor shortcutItem: UIApplicationShortcutItem,
+                            completionHandler: @escaping (Bool) -> Void) {
+    completionHandler(handle(shortcutItem))
   }
 }
