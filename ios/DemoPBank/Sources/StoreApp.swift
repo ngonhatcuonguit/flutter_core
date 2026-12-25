@@ -7,6 +7,8 @@ struct StoreApp: App {
   @State private var preserveFiles = false
   @State private var tab = 4
   @State private var configuring = false
+  @State private var unfinished: Settings?
+  @State private var applied: ArtworkDestination?
   @ObservedObject private var inbox = ScreenshotInbox.shared
 
   init() {
@@ -22,26 +24,42 @@ struct StoreApp: App {
     WindowGroup {
       TabView(selection: $tab) {
         ForEach(StoreSection.allCases, id: \.self) { section in
-          StoreScreen(section: section, settings: settings, configuring: $configuring)
-            .tabItem {
-              section.symbol
-              Text(section.title)
-            }
-            .tag(section.rawValue)
+          StoreScreen(
+            section: section, settings: settings, configuring: $configuring,
+            applied: section == .search ? applied : nil
+          )
+          .tabItem {
+            section.symbol
+            Text(section.title)
+          }
+          .tag(section.rawValue)
         }
       }
       .onChange(of: inbox.pending?.id, initial: true) { _, id in
         if id != nil { configuring = true }
       }
+      .accessibilityHidden(configuring)
       .fullScreenCover(
         isPresented: $configuring,
         onDismiss: {
-          if !preserveFiles { settings.discardUnusedImages() }
+          if !preserveFiles { settings.discardUnusedImages(keeping: unfinished) }
         }
       ) {
-        Configuration(draft: settings) { updated in
-          settings = updated
-          preserveFiles = false
+        Configuration(
+          draft: unfinished ?? settings,
+          saved: Binding(
+            get: { settings },
+            set: {
+              settings = $0
+              preserveFiles = false
+            })
+        ) { remaining, screen in
+          unfinished = remaining
+          if let screen {
+            tab = StoreSection.search.rawValue
+            applied = screen
+          }
+          configuring = false
         }
       }
       .alert("Không đọc được cấu hình", isPresented: $failed) {
@@ -124,6 +142,9 @@ private struct StoreScreen: View {
   let section: StoreSection
   let settings: Settings
   @Binding var configuring: Bool
+  let applied: ArtworkDestination?
+  @State private var immediate = false
+  @State private var lastAppliedID: UUID?
   @FocusState private var focused: Bool
   @State private var query = ""
   @State private var compact = false
@@ -201,15 +222,20 @@ private struct StoreScreen: View {
             } else if compact {
               suggestions
             } else {
-              Browse(section: section, settings: settings) { showingDetails = true }
+              Browse(section: section, settings: settings, immediate: immediate) {
+                showingDetails = true
+              }
             }
           }
           .padding(.bottom, 18)
         }
         .scrollDismissesKeyboard(.interactively)
-        .id(submitted ?? (compact ? "suggestions" : "home"))
+        .id(
+          submitted
+            ?? (compact ? "suggestions" : (immediate ? applied?.id.uuidString : nil) ?? "home")
+        )
         .task(id: submitted) {
-          guard submitted != nil else { return }
+          guard submitted != nil, loading else { return }
           try? await Task.sleep(for: .milliseconds(settings.searchDelay))
           if !Task.isCancelled { loading = false }
         }
@@ -220,8 +246,22 @@ private struct StoreScreen: View {
       .navigationDestination(isPresented: $showingDetails) {
         DetailScreen(settings: settings)
       }
+      .onChange(of: applied?.id, initial: true) { _, _ in
+        guard let applied, lastAppliedID != applied.id else { return }
+        lastAppliedID = applied.id
+        focused = false
+        loading = false
+        immediate = true
+        let group = settings.groups.first { $0.id == applied.groupID }
+        let term = applied.slot.isResult ? group?.suggestions.first : nil
+        query = term ?? ""
+        compact = term != nil
+        submitted = term
+        showingDetails = applied.slot == .detail
+      }
       .onChange(of: focused) { _, active in
         if active {
+          immediate = false
           compact = true
           submitted = nil
         }
@@ -322,6 +362,7 @@ private struct StoreScreen: View {
     guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
     focused = false
     query = text
+    immediate = false
     loading = true
     submitted = text
   }

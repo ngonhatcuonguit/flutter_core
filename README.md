@@ -6,7 +6,7 @@ Flutter cho Android và iPhone dọc, nhánh `feature/ios-pbank-store-demo`. B�
 
 ## Thử nhanh với bộ dữ liệu mặc định
 
-1. Trên iPhone, chạm **PayPay銀行 デモ** hoặc vào **App Store Demo → Tìm kiếm → PayPay → Mở**. Trên Android, chạm biểu tượng ngân hàng trong màn hình chính mô phỏng.
+1. Trên iPhone, chạm **PayPay銀行 デモ** hoặc vào **🟠 App Store → Tìm kiếm → PayPay → Mở**. Trên Android, chạm biểu tượng ngân hàng trong màn hình chính mô phỏng.
 2. Nối ít nhất bốn điểm khác nhau trong lưới luyện tập hoặc chọn **パターン再登録** để bỏ qua. Nút này mở Home trong bản demo. Chỉ dùng mẫu giả. Ứng dụng không lưu nét vẽ.
 3. Kiểm tra số dư **371円**, biểu tượng con mắt, tab **アカウント**, **すべて**, **ホーム** và sao kê **取引明細**.
 4. Từ **ホーム** mở **振り込み** → **新しい振込先** → **みずほ銀行** (ô giữa). Gõ `012`, chọn **あおば支店 (012)**, giữ loại **普通**, nhập `0000123`. Chọn **受取人名確認**, bấm **次へ** qua hai bước kiểm tra người nhận.
@@ -14,9 +14,9 @@ Flutter cho Android và iPhone dọc, nhánh `feature/ios-pbank-store-demo`. B�
 
 ## Hai ứng dụng trên iPhone
 
-PayPay mở thẳng vào bài tập. Nhấn giữ biểu tượng trên màn hình chính iOS và chọn **Chỉnh sửa** để vào cấu hình. App Store Demo có bundle ID riêng và mở PayPay đã cài trên máy. Chạm ảnh đại diện trong cửa hàng rồi chọn **Tìm kiếm & kết quả** để thay ảnh.
+PayPay mở thẳng vào bài tập. Nhấn giữ biểu tượng trên màn hình chính iOS và chọn **Chỉnh sửa** để vào cấu hình. 🟠 App Store có bundle ID riêng và mở PayPay đã cài trên máy. Chạm ảnh đại diện → **Thay ảnh theo khung** → chọn vùng và ảnh → kiểm tra bản xem trước → **Lưu ảnh**. Dùng **Nạp ảnh chụp màn hình** để tách hai vùng từ cùng một ảnh.
 
-Xem [cách cài, thay ảnh và build App Store Demo](ios/DemoPBank/README.md).
+[Hướng dẫn sử dụng PDF](docs/app-store/Huong-dan-App-Store.pdf) · [Tài liệu kỹ thuật Word](docs/app-store/Bao-tri-App-Store.docx) · [Hướng dẫn bảo trì và kiểm thử](ios/DemoPBank/README.md)
 
 ## Màn hình chính và cửa hàng mô phỏng trên Android
 

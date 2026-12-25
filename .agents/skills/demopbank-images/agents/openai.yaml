@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ảnh chụp và cấu hình DemoPBank"
+  short_description: "Chỉnh quy trình cắt, ghép, lưu và kiểm thử ảnh"
+  default_prompt: "Dùng $demopbank-images để chỉnh luồng nạp ảnh và kiểm tra trạng thái sau khi xem trước, hủy hoặc bấm Lưu ảnh."

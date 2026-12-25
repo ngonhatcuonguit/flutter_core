@@ -20,7 +20,37 @@ enum Slice: String, CaseIterable, Identifiable {
   var inset: CGFloat { self == .before || self == .after ? 0 : 20 }
 }
 
+struct ArtworkDestination: Identifiable {
+  let id = UUID()
+  let slot: Slice
+  let groupID: UUID
+}
+
 extension Settings {
+  // Copy just the changed artwork into the persisted snapshot. "Before" and
+  // "after" share one array and a divider, so publish those together.
+  func applying(_ targets: [Slice], groupID: UUID, from draft: Settings) -> Settings {
+    var next = self
+    if targets.contains(where: { $0.isResult }),
+      let group = draft.groups.first(where: { $0.id == groupID })
+    {
+      if let index = groups.firstIndex(where: { $0.id == groupID }) {
+        if targets.contains(.before) || targets.contains(.after) {
+          next.groups[index].pictures = group.pictures
+          next.groups[index].rowIndex = group.rowIndex
+        }
+        if targets.contains(.payPay) { next.groups[index].payPay = group.payPay }
+      } else {
+        // A newly created group needs its own keywords to be searchable.
+        next.groups.append(group)
+      }
+    }
+    for target in targets where !target.isResult {
+      next[target, groupID] = draft[target, groupID]
+    }
+    return next
+  }
+
   // Keep the insertion point from v1 when changing either side of the live row.
   subscript(_ slot: Slice, groupID: UUID) -> [Picture] {
     get {
@@ -64,6 +94,7 @@ struct ImportRequest: Identifiable {
   var picture: Picture?
   var slot: Slice?
   var groupID: UUID?
+  var frame: FrameTarget?
 }
 
 @MainActor final class ScreenshotInbox: ObservableObject {
@@ -73,7 +104,7 @@ struct ImportRequest: Identifiable {
 
 // Shortcuts supplies only the image the user passes to this action.
 struct ImportStoreScreenshot: AppIntent {
-  static var title: LocalizedStringResource = "Nạp ảnh vào App Store Demo"
+  static var title: LocalizedStringResource = "Nạp ảnh vào 🟠 App Store"
   static var openAppWhenRun: Bool = true
   @Parameter(
     title: "Ảnh chụp", supportedTypeIdentifiers: ["public.image"],
@@ -120,16 +151,18 @@ struct Screenshot {
       (request.isNewSource ? nil : request.picture) ?? Picture(id: UUID(), sourceID: UUID())
     picture.width = image.width
     picture.height = image.height
-    if request.isNewSource {
-      try Settings.prepareFolder()
-      guard let png = UIImage(cgImage: image).pngData() else { throw CocoaError(.fileWriteUnknown) }
-      try png.write(to: picture.url, options: .atomic)
-    }
     original = picture
     let layout = StoreLayout(image: image)
     suggestions = layout.rects
     foundHome = layout.foundHome
     foundPayPay = layout.foundPayPay
+  }
+
+  // Preview uses the decoded image in memory. Only a confirmed edit creates a file.
+  func writeSource() throws {
+    try Settings.prepareFolder()
+    guard let png = UIImage(cgImage: image).pngData() else { throw CocoaError(.fileWriteUnknown) }
+    try png.write(to: original.url, options: .atomic)
   }
 
   func picture(for rect: CGRect, id: UUID) -> Picture {
@@ -158,25 +191,33 @@ private struct StoreLayout {
     let top = safe + 120
     let compact = safe + 67
     let bottom = h - (h < 2 * w ? 50 : 84)
-    func region(_ start: Int, _ end: Int, inset: Int = 20) -> CGRect {
+    func region(_ start: Int, _ end: Int, inset: Double = 20) -> CGRect {
       let y = min(max(0, start), h - 16)
       return CGRect(
-        x: Double(inset) / Double(w), y: Double(y) / Double(h),
-        width: 1 - Double(2 * inset) / Double(w),
+        x: inset / Double(w), y: Double(y) / Double(h),
+        width: 1 - 2 * inset / Double(w),
         height: Double(max(16, min(h, end) - y)) / Double(h))
     }
     let (bands, contentEnd) = Self.bands(image, width: w, height: h, range: (compact + 4)..<bottom)
     let apps = bands.filter { (48...78).contains($0.count) }
-    let first = apps.first { abs($0.lowerBound - (top + 52)) < 26 }
     let tiles = bands.filter { $0.count > 78 && $0.lowerBound > top }
     let grid = tiles.first?.lowerBound ?? (top + 347)
-    let list = apps.filter { $0.lowerBound >= (first?.lowerBound ?? top) && $0.upperBound < grid }
-    foundHome = first != nil && !tiles.isEmpty && list.count >= 2
-    rects[.recommended] = region(
-      first?.lowerBound ?? top + 52,
-      min(bottom, list.last?.upperBound ?? top + 270))
-    // Include the visible part of the last row but never bake in the tab bar.
-    rects[.categories] = region(tiles.isEmpty && first == nil ? compact : grid, bottom)
+    let rows = apps.filter { $0.lowerBound >= top && $0.upperBound < grid }
+
+    // A forwarded screenshot may have been downsampled to the pixel width
+    // of a different phone. Check the relative positions of rows and tiles
+    // before using the nominal screen scale. A dark icon can disappear entirely.
+    let matched = tiles.isEmpty ? nil : Self.threeRowList(rows, grid: grid)
+    let first =
+      matched?.start ?? rows.first(where: { abs($0.lowerBound - (top + 52)) < 26 })?.lowerBound
+    let scale = matched?.scale ?? 1
+    let bottomOfList = matched?.end ?? rows.last?.upperBound ?? (top + 270)
+    foundHome = first != nil && !tiles.isEmpty && rows.count >= 2
+    rects[.recommended] = region(first ?? top + 52, min(bottom, bottomOfList), inset: 20 * scale)
+    // Keep the partial last row, stopping above the system tab bar.
+    let homeBottom = h - Int((Double(h - bottom) * scale).rounded())
+    rects[.categories] = region(
+      tiles.isEmpty && first == nil ? compact : grid, homeBottom, inset: 20 * scale)
 
     let title = foundHome ? nil : Self.bankTitle(image, width: w, height: h, top: compact)
     let icon = title.flatMap { y in apps.first { ($0.lowerBound - 4...$0.upperBound).contains(y) } }
@@ -192,6 +233,28 @@ private struct StoreLayout {
     rects[.payPay] = region(min(rowEnd + 11, bottom - 24), limit)
     rects[.after] = region(next.map { $0.lowerBound - 20 } ?? compact, bottom, inset: 0)
     rects[.detail] = region(safe + 175, bottom)
+  }
+
+  private static func threeRowList(_ rows: [Range<Int>], grid: Int)
+    -> (start: Int, end: Int, scale: Double)?
+  {
+    guard rows.count >= 2, let first = rows.first else { return nil }
+    // In points, the list spans 218 and the heading below it takes 77.
+    // Require at least two icon matches at the same row pitch.
+    let start = first.lowerBound
+    let ratio = Double(grid - start) / 295
+    guard (0.8...1.23).contains(ratio) else { return nil }
+    let scale = abs(ratio - 1) < 0.025 ? 1 : ratio
+    func icon(at index: Int) -> Range<Int>? {
+      let y = Double(start) + 78 * scale * Double(index)
+      return rows.first {
+        abs(Double($0.lowerBound) - y) <= 5 && abs(Double($0.count) - 62 * scale) <= 6
+      }
+    }
+    let last = icon(at: 2)
+    guard icon(at: 0) != nil, icon(at: 1) != nil || last != nil else { return nil }
+    let end = last?.upperBound ?? (start + Int((218 * scale).rounded()))
+    return (start, end, scale)
   }
 
   // Icon and category backgrounds form solid vertical runs near the left

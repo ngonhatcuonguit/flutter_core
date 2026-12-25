@@ -2,7 +2,13 @@ import SwiftUI
 
 struct CropEditor: View {
   let request: ImportRequest
-  @Binding var draft: Settings
+  let draft: Settings
+  var apply: (Settings, [Slice], ArtworkDestination) -> String?
+  @State private var saveError: String?
+  @State private var previewing = false
+  @State private var aligning = false
+  @State private var saving = false
+  @State private var initialCut: CGRect?
   @Environment(\.dismiss) private var dismiss
   @Environment(\.displayScale) private var scale
   @State private var screenshot: Screenshot?
@@ -57,18 +63,18 @@ struct CropEditor: View {
               }.font(.subheadline)
               if overlap {
                 Label(
-                  "Hai vùng chồng lên nhau. Chỉnh lại mép trên hoặc dưới trước khi áp dụng.",
+                  "Hai vùng chồng lên nhau. Hãy chỉnh lại mép trên hoặc dưới.",
                   systemImage: "exclamationmark.triangle"
                 )
                 .font(.footnote).foregroundStyle(.orange)
               }
-              NavigationLink {
-                preview(updated(screenshot))
+              Button {
+                previewing = true
               } label: {
                 Label("Xem trước khi ghép", systemImage: "rectangle.on.rectangle")
                   .frame(maxWidth: .infinity)
-              }.buttonStyle(.bordered).disabled(overlap).accessibilityIdentifier("previewCrop")
-              Text("Ảnh chỉ thay đổi trong bản nháp. Bấm Lưu ở màn hình Cấu hình để giữ thay đổi.")
+              }.buttonStyle(.bordered).disabled(overlap)
+              Text("Ảnh chỉ được lưu khi bạn bấm Lưu ảnh trên màn hình xem trước.")
                 .font(.footnote).foregroundStyle(.secondary)
             }.padding(.horizontal, 20).padding(.vertical, 12)
           }
@@ -83,20 +89,15 @@ struct CropEditor: View {
       .navigationTitle("Cắt ảnh").navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Hủy") {
-            if request.isNewSource, let url = screenshot?.original.url {
-              try? FileManager.default.removeItem(at: url)
-            }
-            dismiss()
-          }
+          Button("Hủy") { dismiss() }.accessibilityIdentifier("cancelCrop")
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button("Áp dụng") {
-            guard let screenshot else { return }
-            draft = updated(screenshot)
-            dismiss()
-          }.disabled(screenshot == nil || overlap).accessibilityIdentifier("applyCrop")
+          Button("Xem trước") { previewing = true }
+            .disabled(screenshot == nil || overlap).accessibilityIdentifier("previewCrop")
         }
+      }
+      .navigationDestination(isPresented: $previewing) {
+        if let screenshot { preview(screenshot) }
       }
       .task {
         guard screenshot == nil else { return }
@@ -105,10 +106,7 @@ struct CropEditor: View {
           let shot = try await Task.detached(priority: .userInitiated) {
             try await Screenshot(input)
           }.value
-          guard !Task.isCancelled else {
-            if input.isNewSource { try? FileManager.default.removeItem(at: shot.original.url) }
-            return
-          }
+          guard !Task.isCancelled else { return }
           let fallback: Slice = resultBatch ? .after : .recommended
           slot = input.slot ?? (shot.foundPayPay ? .payPay : fallback)
           groupID =
@@ -125,8 +123,11 @@ struct CropEditor: View {
           paired =
             input.slot == nil
             && ((!resultBatch && shot.foundHome) || (shot.foundPayPay && hasPrefix))
-          append = (resultBatch || input.slot != nil) && input.picture == nil
+          append = input.frame == nil && (resultBatch || input.slot != nil) && input.picture == nil
           screenshot = shot
+          if input.frame != nil {
+            previewing = true
+          }
         } catch { failed = true }
       }
     }
@@ -170,7 +171,9 @@ struct CropEditor: View {
         }
       }.pickerStyle(.segmented)
     }
-    if request.picture == nil && targets.contains(where: { !draft[$0, groupID].isEmpty }) {
+    if request.frame == nil && request.picture == nil
+      && targets.contains(where: { !draft[$0, groupID].isEmpty })
+    {
       Picker("Cách ghép", selection: $append) {
         Text("Thay cả vùng").tag(false)
         Text("Nối ở dưới").tag(true)
@@ -239,21 +242,127 @@ struct CropEditor: View {
     return next
   }
 
-  @ViewBuilder private func preview(_ settings: Settings) -> some View {
-    Group {
-      if slot == .detail {
-        DetailScreen(settings: settings)
-          .environment(\.openURL, OpenURLAction { _ in .discarded })
-      } else {
-        ScrollView {
-          VStack(spacing: 0) {
-            if slot.isResult, let group = settings.groups.first(where: { $0.id == groupID }) {
-              Results(group: group) {}
-            } else {
-              Browse(section: .search, settings: settings) {}
+  private func previewWarning(_ shot: Screenshot) -> String? {
+    if overlap { return "Hai vùng đang chồng nhau. Hãy chỉnh lại trước khi lưu." }
+    guard request.frame != nil else { return nil }
+    if shot.foundPayPay && (slot == .recommended || slot == .categories) {
+      return "Ảnh có hàng PayPay. Kiểm tra lại vùng đã chọn hoặc chọn ảnh khác."
+    }
+    if shot.foundHome && (slot.isResult || slot == .detail) {
+      return "Ảnh có danh sách Đề xuất và Danh mục. Hãy kiểm tra lại vùng PayPay."
+    }
+    if slot == .payPay && !shot.foundPayPay && shot.suggestions[slot]?.height != 1 {
+      return "Chưa nhận ra hàng PayPay. Chạm Cắt ảnh để kiểm tra mép."
+    }
+    return nil
+  }
+
+  private func preview(_ shot: Screenshot) -> some View {
+    FrameCanvas(slot: slot, groupID: groupID, settings: updated(shot))
+      .environment(
+        \.framePreview,
+        FramePreview(shot: shot, selected: ids[slot]!, rect: rect, aligning: aligning)
+      )
+      .navigationTitle("Xem trước").navigationBarTitleDisplayMode(.inline)
+      .navigationBarBackButtonHidden(saving)
+      .toolbar {
+        ToolbarItem(placement: .confirmationAction) {
+          Button("Lưu ảnh") { confirm(shot) }
+            .disabled(saving || overlap || aligning).accessibilityIdentifier("saveCrop")
+        }
+      }
+      .safeAreaInset(edge: .bottom, spacing: 0) {
+        VStack(spacing: 10) {
+          if aligning {
+            alignmentControls(shot)
+          } else {
+            Text(targets.map(\.title).joined(separator: " + "))
+              .font(.subheadline.weight(.semibold)).multilineTextAlignment(.center)
+            if let warning = previewWarning(shot) {
+              Label(warning, systemImage: "exclamationmark.triangle")
+                .font(.footnote).foregroundStyle(.orange).accessibilityIdentifier("frameWarning")
             }
-          }.allowsHitTesting(false)
-        }.navigationTitle("Xem trước").navigationBarTitleDisplayMode(.inline)
+            if request.frame != nil && !draft[slot, groupID].isEmpty {
+              Text("Lưu ảnh sẽ thay toàn bộ vùng này.").font(.footnote).foregroundStyle(.secondary)
+            }
+            HStack {
+              Button("Hủy", role: .cancel) { dismiss() }.accessibilityIdentifier("cancelPreview")
+              Spacer()
+              Button("Cắt ảnh") { previewing = false }.accessibilityIdentifier("editCrop")
+              Button("Căn ảnh", systemImage: "viewfinder") {
+                initialCut = rect.wrappedValue
+                aligning = true
+              }.buttonStyle(.borderedProminent).accessibilityIdentifier("alignCrop")
+            }
+          }
+        }.padding().background(.bar)
+      }
+      .onDisappear { aligning = false }
+      .disabled(saving)
+      .overlay {
+        if saving {
+          ProgressView("Đang lưu…").padding().background(
+            .regularMaterial, in: .rect(cornerRadius: 16))
+        }
+      }
+      .alert(
+        "Chưa lưu được",
+        isPresented: Binding(
+          get: { saveError != nil }, set: { if !$0 { saveError = nil } })
+      ) {
+        Button("Đóng", role: .cancel) {}
+      } message: {
+        Text(saveError ?? "")
+      }
+  }
+
+  @ViewBuilder private func alignmentControls(_ shot: Screenshot) -> some View {
+    let zoom = Binding<CGFloat>(
+      get: { 1 / max(rect.wrappedValue.width, rect.wrappedValue.height) },
+      set: { rect.wrappedValue = rect.wrappedValue.zoomed(to: $0) })
+    Text("Kéo ảnh bên trong viền xanh để căn vị trí.").font(.footnote).foregroundStyle(.secondary)
+    HStack {
+      Image(systemName: "minus.magnifyingglass")
+      Slider(value: zoom, in: 1...max(5, zoom.wrappedValue))
+        .accessibilityLabel("Thu phóng").accessibilityIdentifier("frameZoom")
+      Image(systemName: "plus.magnifyingglass")
+    }
+    HStack {
+      Button("Đặt lại") {
+        if let initialCut { rect.wrappedValue = initialCut }
+      }
+      Spacer()
+      if let aspect = request.frame?.aspect, aspect > 0 {
+        Button("Khớp khung") {
+          rect.wrappedValue = rect.wrappedValue.fitting(aspect: aspect, image: shot.image)
+        }.accessibilityIdentifier("fitFrame")
+        Spacer()
+      }
+      Button("Xong") { aligning = false }.buttonStyle(.borderedProminent)
+        .accessibilityIdentifier("finishAlignment")
+    }
+  }
+
+  private func confirm(_ shot: Screenshot) {
+    guard !saving, !aligning, !overlap else { return }
+    saving = true
+    let destination = ArtworkDestination(slot: slot, groupID: groupID)
+    let next = updated(shot)
+    Task {
+      defer { saving = false }
+      if request.isNewSource {
+        do {
+          try await Task.detached(priority: .userInitiated) { try shot.writeSource() }.value
+        } catch {
+          saveError = "Không thể lưu ảnh. Hãy kiểm tra dung lượng trống."
+          return
+        }
+      }
+      saveError = apply(next, targets, destination)
+      if saveError == nil {
+        dismiss()
+      } else if request.isNewSource {
+        try? FileManager.default.removeItem(at: shot.original.url)
       }
     }
   }

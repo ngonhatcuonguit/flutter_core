@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>App Store mô phỏng • Hướng dẫn sử dụng trên iPhone</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+:root{--navy:#0d2342;--text:#243d55;--blue:#0759b6;--sky:#edf5ff;--line:#d6e3ee;--accent:#ff8b2d}
+html,body{margin:0;background:#dce6ef;color:var(--text);font:11.4pt/1.46 -apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;background:white;position:relative;padding:14mm 16mm 18mm;overflow:hidden;break-after:page;margin:6mm auto}
+.page:last-of-type{break-after:auto}
+@media print{.page{margin:0}}
+header,footer,.brand{display:flex;align-items:center;justify-content:space-between}
+header,footer{color:#4c6882;font-size:9pt;font-weight:550}
+header{margin-bottom:9mm;border-bottom:1px solid var(--line);padding-bottom:4mm}
+footer{position:absolute;left:16mm;right:16mm;bottom:10mm;border-top:1px solid var(--line);padding-top:3mm}
+footer a{font-weight:600;text-decoration:none}
+.brand{color:var(--navy);font-size:11pt;gap:2mm}
+.brand:before,.dot{content:"";display:inline-block;width:3.2mm;height:3.2mm;border-radius:50%;background:var(--accent)}
+h1,h2,h3,p,ol,ul,figure{margin:0}
+h1,h2,h3,strong,b{color:var(--navy)}
+h1{font-size:38pt;line-height:1.1;letter-spacing:-1.6pt}
+h2{font-size:25.5pt;line-height:1.16;letter-spacing:-0.9pt;margin:2.2mm 0 3.5mm}
+h3{font-size:13pt;line-height:1.28;margin-bottom:1.3mm}
+.kicker{color:var(--blue);font-size:9.4pt;font-weight:750;text-transform:uppercase;letter-spacing:1.35pt}
+.lead{font-size:12pt;color:#435f79;line-height:1.43;margin-bottom:7mm}
+p+p{margin-top:2.3mm}
+a{color:var(--blue);text-underline-offset:2pt}
+.split{display:grid;grid-template-columns:67mm 1fr;align-items:start;gap:10mm}
+.phone{border:1.35mm solid var(--navy);border-radius:8mm;background:white;box-shadow:0 2mm 5mm #132c4a17;width:100%;overflow:hidden}
+.phone img{display:block;width:100%;height:auto}
+figcaption{font-size:9pt;color:#547089;line-height:1.33;text-align:center;margin-top:3.3mm}
+ol{list-style:none;counter-reset:step;padding:0}
+li{position:relative;counter-increment:step;padding-left:10mm;margin-bottom:4.6mm;line-height:1.4}
+li:last-child{margin-bottom:0}
+li:before{position:absolute;left:0;top:-0.3mm;content:counter(step);background:var(--sky);color:var(--blue);width:7mm;height:7mm;line-height:7mm;border-radius:50%;text-align:center;font-size:10.8pt;font-weight:700}
+li p{font-size:11.1pt}
+.note{background:var(--sky);border-left:1.1mm solid #2680dd;padding:4mm 5mm;margin-top:6.5mm;line-height:1.42;font-size:10.8pt;border-radius:0 3mm 3mm 0}
+.note.warm{border-color:var(--accent);background:#fff3e7}
+.note h3{font-size:11.6pt}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+.pair article{border-top:1px solid var(--line);padding-top:4mm}
+.cover{background:linear-gradient(150deg,#eef7ff 0%,#fff 67%);padding-top:16mm}
+.cover .hero{display:grid;grid-template-columns:1fr 73mm;gap:6mm;margin:14mm 0 9mm;align-items:center}
+.cover .dot{width:7mm;height:7mm;vertical-align:middle;margin-right:2.6mm;transform:translateY(-1.2mm)}
+.cover h1{margin:4mm 0}
+.cover .intro{font-size:13.1pt;color:#35516c;margin-top:6mm;line-height:1.5}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:0 9mm;margin-top:3mm}
+.guide a{padding:1.65mm 0;border-bottom:1px solid var(--line);font-weight:600;text-decoration:none;color:var(--navy);font-size:10.4pt}
+.guide b{color:var(--blue);display:inline-block;width:8mm;font-variant-numeric:tabular-nums}
+.crop{position:relative;border-radius:4mm;overflow:hidden;border:1px solid var(--line);margin:1mm 0 4mm;background:var(--sky)}
+.crop img{width:100%;display:block}
+.spring{height:34mm}
+.spring img{margin-top:-34mm}
+.result{height:21mm;margin-top:4mm}
+.result img{margin-top:-29mm} .detail img{margin-top:-20.5mm}
+.titleline{border-bottom:1px solid var(--line);margin:4mm 0}
+.small{font-size:10.7pt;line-height:1.45}
+.rows{display:grid;grid-template-columns:56mm 1fr;font-size:10.9pt}
+.rows>*{padding:3.5mm 1.5mm;border-top:1px solid var(--line);line-height:1.4}
+.rows b{padding-right:4mm}
+.tall li{margin-bottom:6mm}
+.stack h3{margin-top:4mm}
+.stack h3:first-child{margin-top:0}
+.flow{background:var(--sky);color:var(--blue);padding:5mm;margin:4mm 0 7mm;display:flex;gap:3mm;align-items:center;justify-content:center;border-radius:4mm;font-size:11pt;font-weight:650}
+.flow span{border-radius:2.5mm;background:white;padding:3mm 5mm}
+</style>
+<body>
+<section class="page cover" id="p1">
+<header><span class="brand">App Store · Bản mô phỏng</span><span>iPhone &nbsp; / &nbsp; iOS 17 trở lên</span></header>
+<div class="hero">
+<div>
+<div class="kicker">Hướng dẫn sử dụng</div>
+<h1><span class="dot"></span>App Store</h1>
+<h3>Thực hành trên iPhone</h3>
+<p class="intro">Tìm và mở PayPay, chọn khung, căn ảnh chụp và xem trước khi lưu.</p>
+<div class="note warm"><b>Nhận biết bản mô phỏng</b><p>Biểu tượng có dấu phát video. Tên ứng dụng bắt đầu bằng chấm cam. Ứng dụng dùng cho luyện tập và không cài phần mềm hay thực hiện giao dịch.</p></div>
+</div>
+<figure><div class="phone"><img src="anh/sections.png" alt="Trang Tìm kiếm với hai danh sách tiếng Nhật"></div></figure>
+</div>
+<div class="kicker">Chạm để đến nội dung</div>
+<nav class="guide">
+<a href="#p2"><b>02</b>Tìm và mở PayPay</a><a href="#p8"><b>08</b>Thay ảnh kết quả PayPay</a>
+<a href="#p3"><b>03</b>Chọn ảnh và cách lưu</a><a href="#p9"><b>09</b>Sắp xếp kết quả, sửa từ khóa</a>
+<a href="#p4"><b>04</b>Chọn khung và chụp ảnh</a><a href="#p10"><b>10</b>Đổi trang chi tiết</a>
+<a href="#p5"><b>05</b>Căn ảnh và xác nhận</a><a href="#p11"><b>11</b>Chụp nhanh qua Phím tắt</a>
+<a href="#p6"><b>06</b>Tách hai danh sách</a><a href="#p12"><b>12</b>Xử lý lỗi thường gặp</a>
+<a href="#p7"><b>07</b>Nối ảnh và cắt lại</a>
+</nav>
+</section>
+<section class="page" id="p2">
+<div class="kicker">Bắt đầu</div><h2>Tìm và mở PayPay</h2>
+<p class="lead">Để chuyển sang bài tập, iPhone cần cài cả <b>🟠 App Store</b> và <b>PayPay銀行 デモ</b>. Bạn vẫn có thể chỉnh giao diện cửa hàng khi chưa cài ứng dụng ngân hàng.</p>
+<div class="split">
+<figure><div class="phone"><img src="anh/suggestions.png" alt="Gợi ý hiện ra khi nhập pay"></div><figcaption>Chạm một gợi ý hoặc nhấn phím tìm kiếm trên bàn phím.</figcaption></figure>
+<div>
+<div class="crop spring"><img src="anh/spring.png" alt="Biểu tượng có dấu phát video trên màn hình chính"></div>
+<ol>
+<li><h3>Mở đúng ứng dụng</h3><p>Chọn biểu tượng xanh có dấu phát video ở góc dưới bên phải. Vào thẻ <b>Tìm kiếm</b> ở cuối màn hình.</p></li>
+<li><h3>Nhập PayPay</h3><p>Chạm ô tìm kiếm, gõ <b>pay</b>, rồi chọn <b>PayPay銀行</b>. Bạn cũng có thể nhập đầy đủ <b>PayPay Bank</b>.</p></li>
+<li><h3>Chọn thao tác</h3><p>Chạm tên, biểu tượng hoặc ảnh PayPay để xem chi tiết. Chạm <b>Mở</b> để chuyển sang ứng dụng luyện tập.</p></li>
+</ol>
+</div></div>
+<div class="note"><h3>Quay lại trang ban đầu</h3>Dấu × trong ô tìm kiếm xóa từ khóa. Dấu × ở bên ngoài ô đóng chế độ tìm kiếm. Nếu đang xem chi tiết, chạm mũi tên quay lại trước.</div>
+</section>
+<section class="page" id="p3">
+<div class="kicker">Cấu hình</div><h2>Chọn ảnh và cách lưu</h2>
+<p class="lead">Ở trang <b>Tìm kiếm</b>, chạm ảnh đại diện tròn phía trên bên phải. Nếu chưa thấy ảnh đại diện, hãy đóng chế độ tìm kiếm bằng dấu × bên ngoài ô nhập.</p>
+<div class="split">
+<figure><div class="phone"><img src="anh/configuration.png" alt="Cấu hình với nút Nạp ảnh chụp màn hình"></div><figcaption>Hai cách nhập ảnh nằm ở đầu Cấu hình.</figcaption></figure>
+<ol class="tall">
+<li><h3>Chuẩn bị ảnh chụp</h3><p>Chụp dọc, đóng bàn phím, tắt thông báo nổi và cuộn đến vùng cần lấy. Ưu tiên cùng cỡ chữ, chế độ sáng hoặc tối và chiều rộng màn hình.</p></li>
+<li><h3>Nạp ảnh nguyên màn hình</h3><p>Chọn <a href="#p4">Thay ảnh theo khung</a> để thay một vùng. Dùng <b>Nạp ảnh chụp màn hình</b> để tự tìm và tách hai vùng.</p></li>
+<li><h3>Kiểm tra trước khi ghi</h3><p>Từ trình cắt, chọn <b>Xem trước</b>. Dùng <b>Cắt ảnh</b> để chỉnh lại. Chỉ bấm <b>Lưu ảnh</b> khi đã kiểm tra bố cục.</p></li>
+<li><h3>Lưu các thay đổi khác</h3><p>Nếu đã đổi ảnh đại diện, văn bản hoặc thời gian chờ, mở lại <b>Cấu hình</b> trong cùng phiên và bấm <b>Lưu</b>.</p></li>
+</ol>
+</div>
+<div class="note warm"><h3>Hủy có xóa ảnh đã lưu không?</h3>Ảnh đã xác nhận vẫn được giữ. Trên bản xem trước hoặc trong trình cắt, <b>Hủy</b> bỏ ảnh đang chỉnh. Tại Cấu hình, <b>Hủy</b> bỏ phần nháp chưa lưu. Phần nháp cũng mất khi tắt hẳn ứng dụng.</div>
+</section>
+<section class="page" id="p4">
+<div class="kicker">Thay ảnh theo khung</div><h2>Chọn vùng trước khi chụp</h2>
+<p class="lead">Ví dụ, bạn chỉ muốn cập nhật ba ứng dụng dưới <b>おすすめ</b>. Vào <b>Cấu hình → Thay ảnh theo khung</b>. Vùng thay ảnh có viền xanh. Tiêu đề và mục 閲覧 vẫn ở vị trí cũ.</p>
+<div class="split">
+<figure><div class="phone"><img src="anh/frameGuide.png" alt="Khung trống dưới tiêu đề Đề xuất"></div><figcaption>Chạm tên vùng màu xanh để đổi mục.</figcaption></figure>
+<ol>
+<li><h3>Chọn đúng vùng</h3><p>Chọn <b>おすすめ · Đề xuất</b> hoặc <b>閲覧 · Danh mục</b>. Với PayPay, chọn phần trước, ảnh xem trước, phần sau hoặc trang chi tiết. Kiểm tra cụm từ khóa nếu có.</p></li>
+<li><h3>Chụp trong App Store</h3><p>Chạm <b>Mở App Store</b>. Nếu iPhone mở trang web, hãy tự chuyển sang App Store. Cuộn để thấy đủ phần cần thay. Khung xanh chỉ hiện trong bản mô phỏng.</p></li>
+<li><h3>Đưa ảnh vào khung</h3><p>Chụp và lưu ảnh trên iPhone. Quay lại màn hình này, chạm <b>Chọn từ thư viện</b>. Bạn cũng có thể <a href="#p11">chạy Phím tắt</a> trực tiếp khi đang xem nội dung.</p></li>
+<li><h3>Dùng ảnh từ máy khác</h3><p>Lưu ảnh gốc nhận được vào Ảnh. Chọn ảnh đó từ thư viện. Nếu ảnh đã cắt sẵn, kiểm tra lại bằng <b>Cắt ảnh → Toàn ảnh</b>.</p></li>
+</ol>
+</div>
+<div class="note warm"><b>Nếu vùng có nhiều dải ảnh</b><p>Lưu theo khung sẽ thay cả vùng. Để chỉ thay một dải, hãy dùng <b>Đổi ảnh</b> ở dòng tương ứng. Xem <a href="#p7">cách nối ảnh ở trang 7</a>.</p></div>
+</section>
+<section class="page" id="p5">
+<div class="kicker">Xem trước</div><h2>Căn ảnh và xác nhận</h2>
+<p class="lead">Ảnh được đặt thử trong bố cục đích. Nếu đã khớp, bạn có thể bấm <b>Lưu ảnh</b> ngay. Nếu còn lệch, chạm <b>Căn ảnh</b> để chỉnh vị trí như hình dưới đây.</p>
+<div class="split">
+<figure><div class="phone"><img src="anh/alignment.png" alt="Căn ảnh trong đường viền xanh và chỉnh thanh thu phóng"></div><figcaption>Nút Lưu ảnh tạm mờ trong lúc căn.</figcaption></figure>
+<ol>
+<li><h3>Kiểm tra lề và hàng cuối</h3><p>So hai bên với tiêu đề và danh sách bên dưới. Tránh để lọt thanh tab, tiêu đề lặp hay nửa hàng ứng dụng.</p></li>
+<li><h3>Căn trong viền xanh</h3><p>Kéo ảnh để dịch vị trí. Kéo thanh trượt để thu nhỏ hoặc phóng to. <b>Khớp khung</b> cắt phần thừa theo tỉ lệ khung, có thể mất nội dung sát mép. <b>Đặt lại</b> khôi phục lúc bắt đầu căn.</p></li>
+<li><h3>Kiểm tra lại</h3><p>Chạm <b>Xong</b> để xem ảnh khi bỏ viền. Cần chỉnh từng cạnh, chọn <b>Cắt ảnh</b> rồi bấm <b>Xem trước</b> để quay lại.</p></li>
+<li><h3>Quyết định lưu hay hủy</h3><p><b>Lưu ảnh</b> cập nhật ngay màn vừa sửa. <b>Hủy</b> bỏ ảnh đang chỉnh và giữ giao diện cũ. Với nhiều ảnh, kiểm tra và xác nhận từng ảnh.</p></li>
+</ol>
+</div>
+<div class="note"><b>Ảnh chụp khác kích thước</b><p>Ưu tiên ảnh gốc cùng chiều rộng và cỡ chữ. Ảnh được giữ đúng tỉ lệ. Nội dung bị khuất hoặc chữ đã mờ trong ảnh cần được chụp lại.</p></div>
+</section>
+<section class="page" id="p6">
+<div class="kicker">Trang tìm kiếm</div><h2>Tách hai danh sách từ một ảnh</h2>
+<p class="lead">Chụp phần đầu trang có cả <b>おすすめ</b> (đề xuất) và <b>閲覧</b> (danh mục). Ứng dụng giữ riêng tiêu đề, ô tìm kiếm và thanh tab. Chỉ chọn phần nội dung bên trong từng danh sách.</p>
+<div class="split">
+<figure><div class="phone"><img src="anh/crop.png" alt="Trình cắt đang chọn vùng おすすめ"></div><figcaption>Vùng sáng được giữ lại. Mép đang chỉnh có màu cam.</figcaption></figure>
+<ol>
+<li><h3>Bật tách hai vùng</h3><p>Trong trình cắt, bật <b>Tách cả おすすめ và 閲覧</b>. Muốn sửa riêng một danh sách, tắt công tắc và chọn đúng <b>Vùng ảnh</b>.</p></li>
+<li><h3>Chỉnh khung おすすめ</h3><p>Chọn thẻ đầu. Kéo mép trên sát đầu hàng ứng dụng thứ nhất và mép dưới hết hàng cuối. Bỏ dòng tiêu đề khỏi ảnh.</p></li>
+<li><h3>Chỉnh khung 閲覧</h3><p>Chọn thẻ thứ hai. Giữ các ô danh mục có màu. Dừng trước thanh tab ở dưới. Hai khung không được chồng lên nhau.</p></li>
+<li><h3>Căn chính xác</h3><p>Chọn <b>Trên, Dưới, Trái</b> hoặc <b>Phải</b>. Kéo thanh trượt hoặc dùng <b>−</b> và <b>+</b> để dịch từng pixel. Kiểm tra hai thẻ rồi bấm <b>Xem trước → Lưu ảnh</b>.</p></li>
+</ol>
+</div>
+<div class="note"><h3>Đọc kích thước dưới thanh trượt</h3>Ví dụ, 1164 × 654 px → 388 × 218 pt là kích thước ảnh cắt và khung hiển thị trên máy mẫu. App giữ tỉ lệ ảnh. Nếu có cảnh báo phóng lớn, hãy thử ảnh gốc rõ hơn.</div>
+</section>
+<section class="page" id="p7">
+<div class="kicker">Ảnh trang chủ</div><h2>Nối ảnh khi danh sách dài</h2>
+<p class="lead">Khi một ảnh không chứa hết nội dung, chụp thêm sau khi cuộn. Giữ lại một hàng trùng làm mốc để căn điểm nối, rồi bỏ hàng trùng khỏi ảnh thứ hai.</p>
+<div class="split">
+<figure><div class="phone"><img src="anh/homeSettings.png" alt="Thay ảnh, cắt lại, xóa và đổi thứ tự nội dung trang chủ"></div><figcaption>Cấu hình → Ảnh trang chủ</figcaption></figure>
+<ol>
+<li><h3>Giữ phần đầu</h3><p>Cắt, xem trước và lưu dải ảnh thứ nhất. Nên dừng ở cuối một hàng hoàn chỉnh để dễ nối.</p></li>
+<li><h3>Thêm phần tiếp theo</h3><p>Vào <b>Ảnh trang chủ</b>, tìm đúng mục rồi chọn <b>Thêm ảnh</b>. Chọn <b>Nối ở dưới</b> và chỉnh mép trên của ảnh mới.</p></li>
+<li><h3>Kiểm tra đường nối</h3><p>Xem trước và cuộn qua chỗ tiếp giáp. Mỗi hàng chỉ xuất hiện một lần, lề trái và phải thẳng nhau. Chạm <b>Lưu ảnh</b>.</p></li>
+<li><h3>Sửa một ảnh đã có</h3><p><b>Đổi ảnh</b> chọn nguồn khác. <b>Cắt ảnh</b> mở lại ảnh gốc. Dùng mũi tên lên hoặc xuống để đổi thứ tự. Sau khi sắp xếp hay xóa, quay lại Cấu hình và bấm <b>Lưu</b>.</p></li>
+</ol></div>
+<div class="note warm"><h3>Chú ý trước khi thay cả vùng</h3><b>Thay cả vùng</b> thay toàn bộ dải ảnh của mục đang chọn. Để thay một dải, dùng <b>Đổi ảnh</b> ngay dưới dải đó. Nút <b>Toàn ảnh</b> chỉ phù hợp nếu bạn đã cắt sẵn.</div>
+</section>
+<section class="page" id="p8">
+<div class="kicker">Kết quả tìm kiếm</div><h2>Thay đúng phần ảnh PayPay</h2>
+<p class="lead">Chụp màn hình kết quả sao cho nhìn rõ tên PayPay và phần ảnh minh họa phía dưới. Vào <b>Nạp ảnh chụp màn hình</b> để kiểm tra vùng app nhận diện.</p>
+<div class="split">
+<figure><div class="phone"><img src="anh/payPayCrop.png" alt="Khung cắt dưới hàng tên và nút mở"></div><figcaption>Chừa hàng tên, biểu tượng và nút Mở ở ngoài khung sáng.</figcaption></figure>
+<div class="stack">
+<h3>Trước hàng PayPay</h3><p>Chọn nếu muốn giữ nội dung hoặc quảng cáo nằm phía trên. Cắt từ dưới ô tìm kiếm đến ngay trước biểu tượng PayPay.</p>
+<h3>Ảnh xem trước PayPay</h3><p>Chọn phần thông tin và ảnh minh họa ngay dưới hàng PayPay. Dừng ở cuối thẻ, trước ứng dụng tiếp theo.</p>
+<h3>Sau phần PayPay</h3><p>Chọn các mục tiếp theo dưới thẻ PayPay. Bỏ thanh tab, ô tìm kiếm và phần đã xuất hiện ở ảnh trước.</p>
+<h3>Ghép hai vùng từ một ảnh</h3><p>Khi ảnh có cả nội dung phía trên và ảnh PayPay, bật <b>Ghép cả phần trước và ảnh PayPay</b>. Kiểm tra lần lượt hai thẻ, chọn cụm từ khóa nếu có, rồi bấm <b>Xem trước → Lưu ảnh</b>.</p>
+<div class="crop result"><img src="anh/payPayResult.png" alt="Một hàng PayPay duy nhất với nút Mở, trong danh sách kết quả"></div>
+</div></div>
+<div class="note"><h3>Cách kiểm tra nhanh</h3>Kết quả mở ngay. Bạn chỉ nên thấy một hàng PayPay với nút <b>Mở</b>. Nếu thấy hai hàng, chọn <b>Cắt ảnh</b> và đưa mép trên của vùng minh họa xuống dưới hàng tên.</div>
+</section>
+<section class="page" id="p9">
+<div class="kicker">Tìm kiếm &amp; kết quả</div><h2>Chỉnh từ khóa và thứ tự ảnh</h2>
+<p class="lead">Một cụm gồm các từ khóa dùng chung danh sách kết quả. Chạm ảnh đại diện → <b>Tìm kiếm &amp; kết quả</b> → chọn cụm <b>PayPay</b> hoặc tạo cụm mới.</p>
+<div class="split">
+<figure><div class="phone"><img src="anh/settings.png" alt="Cụm từ khóa và vị trí PayPay trong danh sách"></div><figcaption>Ví dụ trước khi thêm ảnh vào cụm.</figcaption></figure>
+<ol>
+<li><h3>Nhập từ khóa</h3><p>Tách bằng dấu phẩy hoặc xuống dòng. Ví dụ <b>PayPay, PayPay銀行, PayPay Bank</b>. Giữ từ khóa PayPay trong một cụm. Mỗi cụm phải có từ khóa riêng.</p></li>
+<li><h3>Thêm nhiều ảnh</h3><p>Chạm <b>Thêm ảnh kết quả</b> và chọn tối đa 20 ảnh theo thứ tự. Với từng ảnh, kiểm tra vùng và bấm <b>Xem trước → Lưu ảnh</b>. Bấm <b>Hủy</b> để bỏ qua một ảnh.</p></li>
+<li><h3>Đặt vị trí hàng PayPay</h3><p>Vào lại cụm. Ở dòng <b>Đặt PayPay sau … ảnh</b>, dùng − hoặc +. Chọn 0 để đưa PayPay lên đầu, chọn 1 nếu muốn có một dải ảnh ở phía trên.</p></li>
+<li><h3>Kiểm tra và lưu</h3><p>Chạm <b>Xem trước kết quả</b>, rồi quay lại Cấu hình và bấm <b>Lưu</b> để giữ thứ tự và từ khóa đã chỉnh.</p></li>
+</ol></div>
+<div class="note warm"><h3>Khi dùng nhiều cụm</h3>Từ khóa khớp dài hơn được ưu tiên. Hãy đặt tên cho cụm mới trước khi thêm ảnh. Để kiểm tra, gõ đầy đủ từ khóa của cụm đó ở trang tìm kiếm.</div>
+</section>
+<section class="page" id="p10">
+<div class="kicker">Trang chi tiết</div><h2>Đổi ảnh và nội dung chi tiết</h2>
+<p class="lead">Ảnh trên trang chi tiết được dùng chung cho các cụm. Thay ảnh ở đây sẽ giữ nguyên phần minh họa trong danh sách kết quả.</p>
+<div class="split">
+<figure><div class="phone"><img src="anh/detailSettings.png" alt="Màn chi tiết gồm ảnh minh họa, mô tả và hướng dẫn"></div><figcaption>Cấu hình → Màn chi tiết</figcaption></figure>
+<div>
+<ol>
+<li><h3>Thay hình minh họa</h3><p>Chọn <b>Thêm ảnh</b> hoặc <b>Đổi ảnh</b>. Chỉ giữ vùng minh họa. Bỏ hàng tên, nút Mở và đoạn mô tả nếu bạn muốn sửa chữ riêng. Bấm <b>Xem trước → Lưu ảnh</b>.</p></li>
+<li><h3>Sửa văn bản</h3><p>Quay lại <b>Màn chi tiết</b>. Sửa trường <b>Mô tả</b> và <b>Hướng dẫn</b>. Để trống Hướng dẫn nếu muốn ẩn phần này. Quay lại Cấu hình và bấm <b>Lưu</b>.</p></li>
+<li><h3>Kiểm tra từ kết quả</h3><p>Tìm PayPay và chạm tên hoặc vùng ảnh xem trước. Trang chi tiết sẽ hiện nội dung vừa lưu.</p></li>
+</ol>
+<div class="crop result detail"><img src="anh/details.png" alt="Nút Mở bên cạnh tên PayPay ở trang chi tiết"></div>
+<div class="note"><b>Muốn thử thời gian chờ?</b><p>Mở Ảnh trang chủ hoặc Tìm kiếm &amp; kết quả. Dùng − hoặc + để điều chỉnh. 1000 ms là một giây. Bấm <b>Lưu</b> để ghi thay đổi. Khi lưu ảnh, bạn xem kết quả ngay.</p></div>
+</div></div>
+<div class="note warm"><b>Chữ nằm trong ảnh</b> giữ nguyên kiểu chữ khi chụp. Nếu muốn chữ đó lớn hơn hoặc đổi ngôn ngữ, hãy chụp lại ở thiết lập mong muốn.</div>
+</section>
+<section class="page" id="p11">
+<div class="kicker">Tùy chọn trên iPhone</div><h2>Chụp nhanh bằng Phím tắt</h2>
+<p class="lead">Bạn có thể chuyển ảnh đang xem sang trình cắt bằng một phím tắt do bạn chạy. Thiết lập một lần trong ứng dụng <b>Phím tắt</b> của iPhone.</p>
+<div class="flow"><span>Chụp ảnh màn hình</span>→<span>Nạp ảnh vào 🟠 App Store</span></div>
+<ol class="tall">
+<li><h3>Tạo phím tắt</h3><p>Mở <b>Phím tắt</b>, chạm dấu <b>+</b> và thêm tác vụ <b>Chụp ảnh màn hình</b> (Take Screenshot). Đặt tên dễ nhận biết, chẳng hạn “Chụp để chỉnh giao diện”.</p></li>
+<li><h3>Thêm bước chuyển ảnh</h3><p>Tìm <b>Nạp ảnh vào 🟠 App Store</b>. Chọn đúng ứng dụng có dấu phát video. Kiểm tra trường <b>Ảnh chụp</b> lấy ảnh do tác vụ ngay trước tạo ra. Lưu phím tắt.</p></li>
+<li><h3>Gán thao tác chạm mặt sau</h3><p>Nếu iPhone có hỗ trợ, vào <b>Cài đặt → Trợ năng → Cảm ứng → Chạm vào mặt sau</b>. Chọn chạm hai lần hoặc ba lần, sau đó chọn phím tắt vừa tạo.</p></li>
+<li><h3>Chụp khi đang xem nội dung</h3><p>Mở màn hình muốn lấy ảnh và chờ ảnh tải xong. Chạm vào mặt sau theo cách đã chọn. Nếu iOS hỏi quyền, đọc nội dung và xác nhận khi bạn đồng ý. Nếu đã chọn khung, ảnh vào thẳng bản xem trước. Nếu trình cắt mở ra, chọn vùng và bấm <b>Xem trước</b>. Xác nhận bằng <b>Lưu ảnh</b>.</p></li>
+</ol>
+<div class="note warm"><h3>Trước khi chụp</h3>Che thông báo và thông tin riêng tư. App giữ ảnh nguồn trên máy để có thể cắt lại. Những phần bị loại khỏi khung vẫn có thể tồn tại trong ảnh nguồn.</div>
+<div class="note"><b>Phương án thủ công</b><p>Chụp ảnh như bình thường, rồi làm theo <a href="#p3">hướng dẫn nạp ảnh ở trang 3</a>. Xem thêm <a href="https://support.apple.com/vi-vn/guide/shortcuts/apd897693606/ios">hướng dẫn Chạm vào mặt sau của Apple</a>.</p></div>
+</section>
+<section class="page" id="p12">
+<div class="kicker">Tra cứu nhanh</div><h2>Khi kết quả chưa như mong muốn</h2>
+<p class="lead">Đối chiếu dấu hiệu đang thấy với bước xử lý. Bạn có thể dùng <b>Cắt ảnh</b> để chỉnh lại ảnh cũ trước khi chụp lại.</p>
+<div class="rows">
+<b>Không thấy ảnh đại diện</b><div>Về thẻ Tìm kiếm. Thoát trang chi tiết và bấm dấu × bên ngoài ô tìm kiếm.</div>
+<b>Thiếu vùng hoặc bị trùng tiêu đề</b><div>Chọn lại Vùng ảnh, bấm <b>Cắt tự động</b> và chỉnh bốn mép. Bỏ cả thanh tìm kiếm, thanh tab và tiêu đề cố định.</div>
+<b>Nút Xem trước hoặc Lưu ảnh bị mờ</b><div>Chờ ảnh xử lý xong. Khi đang căn, chọn Xong. Nếu đang tách đôi, kéo mép dưới khung đầu lên trên mép trên khung thứ hai, hoặc tắt chế độ tách đôi.</div>
+<b>Ảnh mờ, chữ nhỏ</b><div>Chọn ảnh chụp gốc, tránh ảnh đã gửi qua dịch vụ nén. Kiểm tra lề và cảnh báo phóng lớn trước khi lưu.</div>
+<b>Kết quả sai cụm</b><div>Kiểm tra từ khóa trong từng cụm, tránh trùng và giữ lại PayPay. Thử gõ đầy đủ tên sau khi bấm <b>Lưu</b>.</div>
+<b>Ảnh đã đổi nhưng văn bản vẫn cũ</b><div>Vào lại Cấu hình và bấm <b>Lưu</b> trong cùng phiên để ghi nốt bản nháp. Ảnh đã xác nhận được lưu riêng.</div>
+<b>Không mở được PayPay</b><div>Kiểm tra đã cài <b>PayPay銀行 デモ</b> trên cùng iPhone. Hãy dùng nút Mở ở hàng PayPay tương tác. Chữ hoặc nút trong ảnh tĩnh chỉ để minh họa.</div>
+<b>Không đọc hoặc lưu được ảnh</b><div>Kiểm tra dung lượng trống. Mở ảnh trong thư viện để tải bản gốc nếu cần, rồi chọn lại. Với lỗi từ khóa, sửa cụm theo thông báo trên màn hình.</div>
+</div>
+<div class="note warm"><b>Trước khi gỡ ứng dụng</b><p>Gỡ ứng dụng sẽ xóa dữ liệu cục bộ. Giữ các ảnh cần thiết trong thư viện và ghi lại cấu hình nếu bạn muốn dựng lại giao diện sau này.</p></div>
+</section>
+<script>
+const pages = [...document.querySelectorAll('.page')];
+pages.forEach((page,i) => {
+  if(i) page.insertAdjacentHTML('afterbegin','<header><span class="brand">App Store · Bản mô phỏng</span><span>Hướng dẫn sử dụng &nbsp; / &nbsp; iPhone</span></header>');
+  page.insertAdjacentHTML('beforeend','<footer>'+(i?'<a href="#p1">‹ &nbsp; Mục lục</a>':'<span>Phiên bản 0.7.1 &nbsp; · &nbsp; Bản dựng 17</span>')+'<span>'+String(i+1).padStart(2,'0')+' &nbsp; / &nbsp; '+pages.length+'</span></footer>');
+});
+</script>
+</body></html>

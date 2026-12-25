@@ -1,0 +1,4 @@
+interface:
+  display_name: "Giao diện 🟠 App Store"
+  short_description: "Chỉnh màn hình, điều hướng và kiểm thử DemoPBank"
+  default_prompt: "Dùng $demopbank-ui để cập nhật giao diện SwiftUI của DemoPBank và kiểm tra trên simulator."

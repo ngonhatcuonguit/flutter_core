@@ -121,12 +121,28 @@ struct Settings: Codable, Equatable {
     try JSONEncoder().encode(self).write(to: Self.file, options: .atomic)
   }
 
-  // Run only after save or dismissal. A cancelled draft must never delete
-  // images referenced by the last successful save.
-  func discardUnusedImages() {
+  var keywordError: String? {
+    var aliases = Set<String>()
+    for group in groups {
+      let keys = Set(group.suggestions.map(ResultGroup.key))
+      guard !keys.isEmpty else { return "Mỗi cụm kết quả cần ít nhất một từ khóa." }
+      guard aliases.isDisjoint(with: keys) else {
+        return "Một từ khóa đang nằm trong nhiều cụm. Hãy giữ mỗi từ khóa trong một cụm."
+      }
+      aliases.formUnion(keys)
+    }
+    return aliases.contains("paypay") ? nil : "Hãy giữ từ khóa PayPay trong một cụm kết quả."
+  }
+
+  private var imageFiles: Set<String> {
     let pictures = home + details + groups.flatMap(\.pictures) + [avatar].compactMap { $0 }
     let sections = (recommended ?? []) + (categories ?? []) + groups.flatMap { $0.payPay ?? [] }
-    let used = Set((pictures + sections).map { $0.url.lastPathComponent })
+    return Set((pictures + sections).map { $0.url.lastPathComponent })
+  }
+
+  // An unfinished configuration may still own an avatar or legacy image.
+  func discardUnusedImages(keeping draft: Settings? = nil) {
+    let used = imageFiles.union(draft?.imageFiles ?? [])
     let files = try? FileManager.default.contentsOfDirectory(
       at: Self.folder, includingPropertiesForKeys: nil)
     for file in files ?? []

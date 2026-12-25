@@ -3,10 +3,13 @@ import SwiftUI
 
 struct Configuration: View {
   @State var draft: Settings
-  var onSave: (Settings) -> Void
-  @Environment(\.dismiss) private var dismiss
+  @Binding var saved: Settings
+  var finish: (Settings?, ArtworkDestination?) -> Void
+  @State private var destination: ArtworkDestination?
   @State private var failure: String?
   @State private var importing = false
+  @State private var showingGuide = false
+  @State private var guide: FrameTarget?
   @State private var request: ImportRequest?
   @State private var queue = [ImportRequest]()
   @ObservedObject private var inbox = ScreenshotInbox.shared
@@ -14,12 +17,21 @@ struct Configuration: View {
   var body: some View {
     NavigationStack {
       List {
+        if draft != saved {
+          Text("Bạn còn thay đổi chưa lưu. Bấm Lưu để giữ lại. Hủy vẫn giữ ảnh đã xác nhận.")
+            .font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("pendingSettings")
+        }
         Section {
+          Button {
+            showingGuide = true
+          } label: {
+            Label("Thay ảnh theo khung", systemImage: "viewfinder")
+          }.accessibilityIdentifier("frameGuide")
           CaptureButton(title: "Nạp ảnh chụp màn hình", request: $request)
             .accessibilityIdentifier("importScreenshot")
         } footer: {
           Text(
-            "Chọn ảnh nguyên màn hình để tách danh sách hoặc ảnh PayPay. Trong Phím tắt, bạn cũng có thể nối “Chụp ảnh màn hình” với “Nạp ảnh vào App Store Demo”."
+            "Chọn khung để thay một vùng hoặc nạp ảnh để tự tìm các vùng. Kiểm tra bản xem trước rồi bấm Lưu ảnh để xác nhận."
           )
         }
         NavigationLink {
@@ -63,12 +75,25 @@ struct Configuration: View {
           }.navigationTitle("Màn chi tiết")
         } label: {
           menu("Màn chi tiết", "Ảnh, mô tả và hướng dẫn khi chạm vào PayPay.")
+        }.accessibilityIdentifier("detailSettings")
+        Section {
+          Label(
+            "Ứng dụng mô phỏng dùng để luyện tập. Không tải ứng dụng hoặc thực hiện giao dịch.",
+            systemImage: "play.circle"
+          )
+          .font(.footnote).foregroundStyle(.secondary)
         }
       }
       .navigationTitle("Cấu hình")
+      .navigationDestination(isPresented: $showingGuide) {
+        FrameGuide(settings: draft, guide: $guide, request: $request)
+      }
+      .onChange(of: showingGuide) { _, visible in
+        if !visible { guide = nil }
+      }
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Hủy") { dismiss() }
+          Button("Hủy") { finish(nil, nil) }.accessibilityIdentifier("cancelSettings")
         }
         ToolbarItem(placement: .confirmationAction) {
           Button("Lưu") { save() }.accessibilityIdentifier("saveSettings")
@@ -86,8 +111,9 @@ struct Configuration: View {
       }
     }
     .onChange(of: inbox.pending?.id, initial: true) { _, _ in receiveScreenshot() }
+    .accessibilityHidden(request != nil)
     .fullScreenCover(item: $request, onDismiss: receiveScreenshot) { input in
-      CropEditor(request: input, draft: $draft)
+      CropEditor(request: input, draft: draft, apply: applyArtwork)
     }
     .disabled(importing)
     .overlay {
@@ -102,9 +128,16 @@ struct Configuration: View {
     guard request == nil else { return }
     if !queue.isEmpty {
       request = queue.removeFirst()
-    } else if let incoming = inbox.pending {
+    } else if var incoming = inbox.pending {
+      if let guide {
+        incoming.slot = guide.slot
+        incoming.groupID = guide.groupID
+        incoming.frame = guide
+      }
       request = incoming
       inbox.pending = nil
+    } else if let destination {
+      finish(draft == saved ? nil : draft, destination)
     }
   }
 
@@ -198,31 +231,30 @@ struct Configuration: View {
     }.navigationTitle("Tìm kiếm & kết quả")
   }
 
-  private func save() {
-    guard draft.groups.allSatisfy({ !$0.suggestions.isEmpty }) else {
-      failure = "Mỗi cụm kết quả cần ít nhất một từ khóa."
-      return
-    }
-    var aliases = Set<String>()
-    for group in draft.groups {
-      let keys = Set(group.suggestions.map(ResultGroup.key))
-      guard aliases.isDisjoint(with: keys) else {
-        failure = "Một từ khóa đang nằm trong nhiều cụm. Hãy giữ mỗi từ khóa trong một cụm."
-        return
-      }
-      aliases.formUnion(keys)
-    }
-    guard aliases.contains("paypay") else {
-      failure = "Hãy giữ từ khóa PayPay trong một cụm kết quả."
-      return
-    }
+  private func persist(_ next: Settings) -> String? {
+    if let error = next.keywordError { return error }
     do {
-      try draft.save()
-      onSave(draft)
-      dismiss()
+      try next.save()
+      saved = next
+      return nil
     } catch {
-      failure = "Không thể ghi cấu hình trên thiết bị. Hãy kiểm tra dung lượng trống."
+      return "Không thể ghi cấu hình trên thiết bị. Hãy kiểm tra dung lượng trống."
     }
+  }
+
+  private func applyArtwork(_ updated: Settings, targets: [Slice], screen: ArtworkDestination)
+    -> String?
+  {
+    let next = saved.applying(targets, groupID: screen.groupID, from: updated)
+    if let error = persist(next) { return error }
+    draft = updated
+    destination = screen
+    return nil
+  }
+
+  private func save() {
+    failure = persist(draft)
+    if failure == nil { finish(nil, nil) }
   }
 }
 
