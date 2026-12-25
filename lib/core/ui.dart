@@ -149,9 +149,13 @@ class Money extends StatelessWidget {
     this.color = ink,
     this.size = 28,
     this.numberFont,
+    this.numberShadows,
+    this.separatorSize = 6,
     super.key,
   });
   final String? numberFont;
+  final List<Shadow>? numberShadows;
+  final double separatorSize;
   final String amount;
   final Color color;
   final double size;
@@ -168,8 +172,13 @@ class Money extends StatelessWidget {
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
         children: [
-          TextSpan(text: amount),
-          TextSpan(text: ' ', style: jp(6)),
+          TextSpan(
+            text: amount,
+            style: numberShadows == null
+                ? null
+                : TextStyle(shadows: numberShadows),
+          ),
+          TextSpan(text: ' ', style: jp(separatorSize)),
           TextSpan(
             text: '円',
             style: jp(

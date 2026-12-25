@@ -121,9 +121,49 @@ AppBar flowBar(
         ),
 );
 
-// Use the iOS system's tabular numerals for dates, amounts and references.
-String? get _numberFont =>
-    defaultTargetPlatform == TargetPlatform.iOS ? 'Helvetica Neue' : null;
+// The reference is 375 points wide. Keep text and row spacing in proportion
+// on wider iPhones. Dynamic Type still applies on top of these base sizes.
+class _StatementStyle {
+  _StatementStyle(BuildContext context)
+    : scale = defaultTargetPlatform == TargetPlatform.iOS
+          ? (MediaQuery.sizeOf(context).width / 375).clamp(1.0, 430 / 375)
+          : 1.0;
+
+  final double scale;
+
+  bool get ios => defaultTargetPlatform == TargetPlatform.iOS;
+
+  // Core Text gives partially covered pixels more contrast than Flutter.
+  // Reinforce glyph edges without changing advances or baselines.
+  List<Shadow>? _edges(Color color, double opacity) => ios
+      ? [Shadow(color: color.withValues(alpha: opacity), blurRadius: .1)]
+      : null;
+
+  String? get numberFont => ios ? 'Helvetica Neue' : null;
+
+  Widget money(String amount, Color color) => Money(
+    amount,
+    color: color,
+    size: 28 * scale,
+    numberFont: numberFont,
+    numberShadows: _edges(color, .6),
+    // The thin space before 円 scales with the numerals.
+    separatorSize: ios ? 28 * scale * .44 : 6,
+  );
+
+  TextStyle text(
+    double size, {
+    Color color = ink,
+    int weight = 400,
+    bool numeric = false,
+  }) => jp(size, weight: weight, color: color).copyWith(
+    fontSize: size * scale,
+    fontFamily: numeric ? numberFont : null,
+    // Keep Material's inherited tracking out of labels and mixed-script text.
+    letterSpacing: 0,
+    shadows: _edges(color, weight >= 600 || color == muted ? .5 : .68),
+  );
+}
 
 String _day(String raw) {
   final day = DateTime.parse(raw);
@@ -155,27 +195,32 @@ class _StatementPageState extends State<StatementPage> {
     setState(() => filter = range);
   }
 
-  Widget filterAction(Widget icon, String label, VoidCallback onPressed) =>
-      TextButton(
-        style: _filterStyle,
-        onPressed: onPressed,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [icon, const SizedBox(width: 4), Text(label)],
-        ),
-      );
-
-  final _filterStyle = TextButton.styleFrom(
-    foregroundColor: linkBlue,
-    textStyle: jp(14),
-    minimumSize: const Size(72, 38),
-    alignment: Alignment.center,
-    padding: const EdgeInsets.symmetric(horizontal: 7),
-    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-  );
   @override
   Widget build(BuildContext context) {
     final data = context.watch<ScenarioCubit>().state;
+    final style = _StatementStyle(context);
+    final scale = style.scale;
+    final filterStyle = TextButton.styleFrom(
+      foregroundColor: linkBlue,
+      textStyle: style.text(14, color: linkBlue),
+      minimumSize: Size(72 * scale, 38 * scale),
+      padding: EdgeInsets.symmetric(horizontal: 7 * scale),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+    Widget filterAction(Widget icon, String label, VoidCallback onPressed) =>
+        TextButton(
+          style: filterStyle,
+          onPressed: onPressed,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              icon,
+              SizedBox(width: 4 * scale),
+              Text(label),
+            ],
+          ),
+        );
+
     final period = data.statement;
     final from =
         filter?.start.toIso8601String().split('T').first ?? period['from'];
@@ -196,8 +241,11 @@ class _StatementPageState extends State<StatementPage> {
               child: Container(
                 color: panel,
                 alignment: Alignment.center,
-                constraints: const BoxConstraints(minHeight: 66),
-                child: Text('普通預金取引明細照会', style: jp(18, weight: 625)),
+                constraints: BoxConstraints(minHeight: 66 * scale),
+                child: Padding(
+                  padding: EdgeInsets.only(top: scale),
+                  child: Text('普通預金取引明細照会', style: style.text(18, weight: 625)),
+                ),
               ),
             ),
             PinnedHeaderSliver(
@@ -205,14 +253,12 @@ class _StatementPageState extends State<StatementPage> {
                 color: Colors.white,
                 child: Column(
                   children: [
-                    const SizedBox(height: 10),
+                    SizedBox(height: 9 * scale),
                     Transform.translate(
-                      offset: const Offset(0, 3),
+                      offset: Offset(0, 4 * scale),
                       child: Text(
                         "${_day(from)}〜${_day(to)}",
-                        style: jp(
-                          14,
-                        ).copyWith(fontFamily: _numberFont, letterSpacing: 0),
+                        style: style.text(14, numeric: true),
                       ),
                     ),
                     Wrap(
@@ -222,25 +268,25 @@ class _StatementPageState extends State<StatementPage> {
                           AnimatedRotation(
                             duration: motion(context, 180),
                             turns: newestFirst ? 0 : .5,
-                            child: const Art('sort', 17),
+                            child: Art('sort', 17 * scale),
                           ),
                           '表示順',
                           () => setState(() => newestFirst = !newestFirst),
                         ),
                         filterAction(
-                          const Art('calendar', 17),
+                          Art('calendar', 16 * scale),
                           '期間選択',
                           () => selectPeriod(period),
                         ),
                         if (filter != null)
                           TextButton(
-                            style: _filterStyle,
+                            style: filterStyle,
                             onPressed: () => setState(() => filter = null),
                             child: const Text('全期間'),
                           ),
                       ],
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 3 * scale),
                     const Divider(
                       height: 1,
                       thickness: 1,
@@ -251,20 +297,25 @@ class _StatementPageState extends State<StatementPage> {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16 * scale),
               sliver: SliverList.list(
                 children: [
                   if (rows.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 60),
-                      child: Center(child: Text('表示する明細はありません')),
+                    Padding(
+                      padding: EdgeInsets.only(top: 60 * scale),
+                      child: Center(
+                        child: Text(
+                          '表示する明細はありません',
+                          style: style.text(14, color: muted),
+                        ),
+                      ),
                     ),
                   for (final row in newestFirst ? rows.reversed : rows)
-                    _Entry(row),
-                  const SizedBox(height: 74),
+                    _Entry(row, style),
+                  SizedBox(height: 74 * scale),
                   Text(
                     '明細の「メモ」から、取引日時・摘要・取引番号と取引後の残高をご確認いただけます。\n\n入金は青色、出金と振込手数料は赤色で表示されます。同じ取引番号でも手数料は別の明細に表示されます。\n\n「期間選択」で日付を指定すると、開始日から終了日までの明細が表示されます。「全期間」で元の表示に戻ります。\n\n「表示順」を切り替えても、各明細の残高はお取引直後の金額です。指定した期間より前のお取引も含まれます。',
-                    style: jp(14, color: muted),
+                    style: style.text(14, color: muted),
                   ),
                   const SizedBox(height: 40),
                 ],
@@ -278,22 +329,24 @@ class _StatementPageState extends State<StatementPage> {
 }
 
 class _Entry extends StatelessWidget {
-  const _Entry(this.row);
+  const _Entry(this.row, this.style);
+  final _StatementStyle style;
   final AccountEntry row;
   @override
   Widget build(BuildContext context) {
+    final scale = style.scale;
     final f = row.fields;
     final color = row.credit
         ? const Color(0xff2455aa)
         : const Color(0xfffd5c5c);
     return Column(
       children: [
-        const SizedBox(height: 18),
+        SizedBox(height: 18 * scale),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CircleAvatar(
-              radius: 20,
+              radius: 20 * scale,
               backgroundColor: color,
               child: Padding(
                 padding: const EdgeInsets.all(4),
@@ -301,27 +354,24 @@ class _Entry extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     row.credit ? '入金' : '出金',
-                    style: jp(12, color: Colors.white, weight: 380),
+                    style: style.text(12, color: Colors.white),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8 * scale),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Transform.translate(
-                    offset: const Offset(0, -1),
+                    offset: Offset(0, -scale),
                     child: Text(
                       japanTime(f['at']),
-                      style: jp(
-                        14,
-                        color: muted,
-                      ).copyWith(fontFamily: _numberFont, letterSpacing: 0),
+                      style: style.text(14, color: muted, numeric: true),
                     ),
                   ),
-                  Text(f['label'], style: jp(14, weight: 600)),
+                  Text(f['label'], style: style.text(14, weight: 600)),
                 ],
               ),
             ),
@@ -329,7 +379,7 @@ class _Entry extends StatelessWidget {
               style: TextButton.styleFrom(
                 alignment: Alignment.topRight,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                minimumSize: const Size(44, 40),
+                minimumSize: Size(44 * scale, 40 * scale),
                 padding: EdgeInsets.zero,
               ),
               onPressed: () => showGuide(
@@ -337,7 +387,10 @@ class _Entry extends StatelessWidget {
                 f['label'],
                 "${japanTime(f['at'])}\n取引番号：${f['ref']}\n${row.credit ? '入金' : '出金'}：${yen(f['amountYen'])}円\n残高：${yen(row.balance)}円\n\nメモ\n${(f['memo'] as String).isEmpty ? 'メモはありません' : f['memo']}",
               ),
-              child: Text('メモ', style: jp(13, color: linkBlue)),
+              child: Transform.translate(
+                offset: Offset(0, -scale),
+                child: Text('メモ', style: style.text(13, color: linkBlue)),
+              ),
             ),
           ],
         ),
@@ -346,29 +399,27 @@ class _Entry extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               f['memo'],
-              style: jp(13, color: muted),
+              style: style.text(13, color: muted),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ),
-        const SizedBox(height: 4),
+        SizedBox(height: 4 * scale),
         Align(
           alignment: Alignment.centerRight,
-          child: Money(
-            yen(f['amountYen']),
-            color: color,
-            numberFont: _numberFont,
-          ),
+          child: style.money(yen(f['amountYen']), color),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: 14 * scale),
         Align(
           alignment: Alignment.centerRight,
           child: Text(
             "取引番号：${f['ref']}　 残高：${yen(row.balance)}円",
-            style: jp(12, color: muted).copyWith(fontFamily: _numberFont),
+            style: style
+                .text(12, color: muted, numeric: true)
+                .copyWith(letterSpacing: .25 * scale),
           ),
         ),
-        const SizedBox(height: 9),
+        SizedBox(height: 9 * scale),
         const Divider(height: 1, thickness: 1, color: Color(0xffbababa)),
       ],
     );
