@@ -1,10 +1,39 @@
+import CoreGraphics
 import Foundation
 
 struct Picture: Codable, Identifiable, Equatable {
   let id: UUID
   var top = 0.0
   var bottom = 0.0
-  var url: URL { Settings.folder.appendingPathComponent(id.uuidString + ".jpg") }
+  // A single capture can supply several independently editable regions.
+  // Optional keys also keep existing v1 JPEGs readable.
+  var sourceID: UUID?
+  var left: Double?
+  var right: Double?
+  var width: Int?
+  var height: Int?
+  var url: URL {
+    Settings.folder.appendingPathComponent(
+      sourceID.map { $0.uuidString + ".png" } ?? id.uuidString + ".jpg")
+  }
+
+  func cropRect(width: Int, height: Int) -> CGRect {
+    let w = CGFloat(width)
+    let h = CGFloat(height)
+    let x = (w * (left ?? 0)).rounded()
+    let y = (h * top).rounded()
+    return CGRect(
+      x: x, y: y, width: (w * (1 - (right ?? 0))).rounded() - x,
+      height: (h * (1 - bottom)).rounded() - y
+    )
+    .intersection(CGRect(x: 0, y: 0, width: w, height: h))
+  }
+
+  var pixelRect: CGRect? {
+    guard let width, let height else { return nil }
+    let rect = cropRect(width: width, height: height)
+    return rect.isEmpty ? nil : rect
+  }
 }
 
 struct ResultGroup: Identifiable, Codable, Equatable {
@@ -13,6 +42,7 @@ struct ResultGroup: Identifiable, Codable, Equatable {
   var pictures: [Picture] = []
   // Insert the live, labelled PayPay row between the static screenshots.
   var rowIndex = 0
+  var payPay: [Picture]?
 
   static let defaults = "PayPay, PayPay銀行, PayPay Bank, PayPay銀行 デモ, ペイペイ銀行, ぺいぺいぎんこう"
   var suggestions: [String] {
@@ -33,7 +63,12 @@ struct ResultGroup: Identifiable, Codable, Equatable {
 
 struct Settings: Codable, Equatable {
   var avatar: Picture?
-  var home: [Picture] = []
+  var home: [Picture] = []  // Legacy banners
+  var recommended: [Picture]?
+  var categories: [Picture]?
+  var usesSections: Bool {
+    !(recommended ?? []).isEmpty || !(categories ?? []).isEmpty
+  }
   var details: [Picture] = []
   var groups = [ResultGroup(keywords: ResultGroup.defaults)]
   var searchDelay = 520
@@ -90,11 +125,12 @@ struct Settings: Codable, Equatable {
   // images referenced by the last successful save.
   func discardUnusedImages() {
     let pictures = home + details + groups.flatMap(\.pictures) + [avatar].compactMap { $0 }
-    let used = Set(pictures.map { $0.url.lastPathComponent })
+    let sections = (recommended ?? []) + (categories ?? []) + groups.flatMap { $0.payPay ?? [] }
+    let used = Set((pictures + sections).map { $0.url.lastPathComponent })
     let files = try? FileManager.default.contentsOfDirectory(
       at: Self.folder, includingPropertiesForKeys: nil)
     for file in files ?? []
-    where file.pathExtension == "jpg" && !used.contains(file.lastPathComponent) {
+    where ["jpg", "png"].contains(file.pathExtension) && !used.contains(file.lastPathComponent) {
       try? FileManager.default.removeItem(at: file)
     }
   }

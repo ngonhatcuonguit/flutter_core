@@ -13,15 +13,27 @@
 2. Mở **App Store Demo**. Chạm ô tìm kiếm, gõ `PayPay`, `PayPay銀行` hoặc `PayPay Bank`. Chọn gợi ý hoặc bấm phím tìm kiếm.
 3. Chạm tên hoặc biểu tượng để xem chi tiết. Chạm **Mở** để chuyển sang ứng dụng PayPay銀行 デモ qua `jpbankdemo-training-vn://open`. Dấu **×** bên ngoài ô tìm kiếm đưa bạn về trang ban đầu.
 
-## Thay ảnh trên thiết bị
+## Ghép ảnh chụp vào giao diện
 
-Chạm ảnh đại diện ở phía trên bên phải trang tìm kiếm để vào **Cấu hình**.
+1. Chụp màn hình dọc trên iPhone. Với trang tìm kiếm, hãy đóng bàn phím và cuộn lên đầu để nhìn thấy cả **おすすめ** và **閲覧**. Với kết quả, cố gắng giữ trọn hàng tên ứng dụng và các ảnh xem trước. Dùng cùng cỡ chữ, giao diện sáng hoặc tối và kích thước màn hình để ảnh khớp nhất.
+2. Trong **App Store Demo**, chạm ảnh đại diện trên trang tìm kiếm → **Nạp ảnh chụp màn hình**. Chọn ảnh gốc từ ứng dụng Ảnh. App phân tích ảnh trên máy và gợi ý khung cắt.
+3. Chọn **Vùng ảnh**. Khi bật **Tách cả おすすめ và 閲覧**, chạm lần lượt từng mục để kiểm tra hai khung lấy từ cùng một ảnh. Tắt công tắc để chỉ cập nhật một danh sách. Tiêu đề, ô tìm kiếm, avatar và thanh tab được vẽ riêng.
+4. Với kết quả, chọn cụm từ khóa rồi chọn **Trước hàng PayPay**, **Ảnh xem trước PayPay** hoặc **Sau phần PayPay**. Khung ảnh xem trước bắt đầu dưới hàng tên và nút **Mở**. Nếu có quảng cáo phía trên, có thể lấy cả phần này và ảnh PayPay trong cùng lần nhập. Ảnh của trang **Chi tiết PayPay** được chỉnh riêng.
+5. Kéo bốn cạnh hoặc chọn cạnh và dùng nút **−** / **+** để dịch từng pixel. **Cắt tự động** khôi phục gợi ý của khung đang chọn. **Toàn ảnh** dùng cho dải ảnh đã cắt sẵn. Với ảnh cuộn nối tiếp, chọn **Nối ở dưới** và bỏ phần trùng ở đầu ảnh mới. **Thay cả vùng** sẽ thay tất cả dải ảnh của vùng đang chọn.
+6. Kiểm tra kích thước và cảnh báo phóng lớn. **Xem trước khi ghép** mở bố cục đúng chiều rộng thiết bị. Quay lại → **Áp dụng** → **Lưu** ở trang Cấu hình. **Hủy** ở trang Cấu hình bỏ toàn bộ bản nháp.
 
-- **Ảnh trang chủ** dùng để chọn ảnh đại diện và sắp xếp banner. Khi xóa hết banner, ứng dụng hiển thị danh mục mẫu.
-- **Tìm kiếm & kết quả** cho phép đặt thời gian chờ, tạo cụm từ khóa và chỉnh danh sách ảnh riêng cho mỗi cụm. Mỗi từ khóa cũng là một gợi ý. Giữ từ khóa `PayPay` trong một cụm. Khi các cụm có tiền tố chung, ứng dụng ưu tiên tiền tố dài nhất khớp với nội dung nhập.
-- Trong cụm **PayPay**, chọn **Thêm ảnh**. Dùng **Cắt ảnh** để bỏ thanh trạng thái, thanh tìm kiếm và các tab. Nếu có hàng PayPay trong ảnh, tách phần trên và dưới thành hai ảnh. Dùng các mũi tên để sắp xếp, chọn **Đặt PayPay sau 1 ảnh** để chèn hàng có nút **Mở** vào giữa, rồi **Xem trước kết quả**. Ảnh chỉ dùng để hiển thị. Đích mở luôn là PayPay銀行 デモ.
-- **Màn chi tiết** cho phép thay ảnh minh họa, mô tả và hướng dẫn.
-- Quay lại **Cấu hình** và bấm **Lưu**. Chọn **Hủy** để bỏ thay đổi. Ảnh và cấu hình được lưu riêng trong Application Support của ứng dụng trên iPhone. Gỡ ứng dụng sẽ xóa dữ liệu cục bộ.
+Nếu ảnh chụp bị cuộn, bàn phím che nội dung, icon quá sáng hoặc bố cục App Store thay đổi, khung tự động có thể lệch. Phần bị che cần thêm ảnh chụp. Ảnh giữ tỉ lệ gốc và kiểu chữ trong ảnh. Chữ bên ngoài ảnh dùng phông hệ thống.
+
+### Chụp nhanh qua Phím tắt
+
+Trong ứng dụng **Phím tắt** trên iPhone, tạo một phím tắt gồm **Chụp ảnh màn hình** (Take Screenshot) → **Nạp ảnh vào App Store Demo**. Kiểm tra đầu vào **Ảnh chụp** nhận kết quả của tác vụ trước. Có thể gán phím tắt cho Chạm vào mặt sau trong phần Trợ năng. Khi nội dung muốn chụp đang hiển thị, chạy phím tắt để vào trình cắt. Người dùng quyết định lúc chụp và lúc lưu. App không theo dõi màn hình nền hay quét thư viện ảnh.
+
+### Sửa lại sau khi lưu
+
+- Trong **Ảnh trang chủ**, chọn **Cắt ảnh** để chỉnh lại khung từ ảnh gốc. Mỗi vùng có nút đổi, xóa và sắp xếp. Banner từ bản cũ chỉ hiện khi hai danh sách đều trống.
+- **Tìm kiếm & kết quả** quản lý thời gian chờ, cụm từ khóa và danh sách ảnh tương ứng. Giữ từ khóa `PayPay` trong một cụm. Khi trùng tiền tố, ứng dụng ưu tiên tiền tố dài nhất. **Thêm ảnh kết quả** nhập nhiều ảnh theo thứ tự. Mỗi ảnh đi qua trình cắt. Điều chỉnh **Đặt PayPay sau … ảnh** để di chuyển hàng có nút **Mở**. Chạm ảnh xem trước PayPay để xem chi tiết. Các ảnh khác chỉ dùng để hiển thị.
+- **Màn chi tiết** quản lý ảnh minh họa, mô tả và hướng dẫn.
+- Ảnh nguồn của các khung được lưu riêng trong Application Support của ứng dụng dưới dạng PNG, chuẩn hóa chiều xoay và giới hạn cạnh dài ở 4096 px. Hai khung dùng cùng ảnh chỉ lưu một bản. Sau khi lưu hoặc hủy, ứng dụng dọn các ảnh không còn được tham chiếu. Gỡ ứng dụng sẽ xóa dữ liệu cục bộ.
 
 ## Build và kiểm thử
 
@@ -37,5 +49,7 @@ TEST_RUNNER_BANK_INSTALLED=1 TEST_RUNNER_SAMPLE_PHOTO=1 xcodebuild test \
   -project ios/DemoPBank/DemoPBank.xcodeproj -scheme DemoPBank \
   -destination "id=$SIM" -parallel-testing-enabled NO
 ```
+
+Hai bài kiểm tra ảnh chụp chạy riêng với ảnh mới nhất trong bộ chọn Ảnh. Dùng `TEST_RUNNER_STORE_SCREENSHOT=1` cho `testSectionImport` với ảnh trang tìm kiếm 1284 × 2778 px có ba ứng dụng và danh mục, trên iPhone 13 Pro Max. Dùng `TEST_RUNNER_STORE_RESULT=1` cho `testPayPayImport` với ảnh chụp kết quả PayPay. Nếu có cả hai ảnh trong thư viện, đặt thêm `TEST_RUNNER_STORE_HOME_INDEX=1` khi ảnh trang tìm kiếm đứng thứ hai. Thêm ảnh tương ứng bằng `xcrun simctl addmedia "$SIM" <đường-dẫn-ảnh>` trước mỗi lượt.
 
 Để tạo lại biểu tượng từ SVG trong kho, chạy `swift tool/draw_app_icon.swift --store` tại thư mục gốc.

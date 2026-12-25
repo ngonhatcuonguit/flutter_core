@@ -7,10 +7,21 @@ struct Configuration: View {
   @Environment(\.dismiss) private var dismiss
   @State private var failure: String?
   @State private var importing = false
+  @State private var request: ImportRequest?
+  @State private var queue = [ImportRequest]()
+  @ObservedObject private var inbox = ScreenshotInbox.shared
 
   var body: some View {
     NavigationStack {
       List {
+        Section {
+          CaptureButton(title: "Nạp ảnh chụp màn hình", request: $request)
+            .accessibilityIdentifier("importScreenshot")
+        } footer: {
+          Text(
+            "Chọn ảnh nguyên màn hình để tách danh sách hoặc ảnh PayPay. Trong Phím tắt, bạn cũng có thể nối “Chụp ảnh màn hình” với “Nạp ảnh vào App Store Demo”."
+          )
+        }
         NavigationLink {
           Form {
             Section("Ảnh đại diện") {
@@ -19,13 +30,21 @@ struct Configuration: View {
                   get: { draft.avatar.map { [$0] } ?? [] },
                   set: { draft.avatar = $0.first }), importing: $importing, avatar: true)
             }
-            Section("Banner") {
-              PictureList(pictures: $draft.home, importing: $importing)
-              delay("Thời gian chờ", value: $draft.homeDelay)
+            region(.recommended)
+            region(.categories)
+            if !draft.home.isEmpty {
+              Section {
+                PictureList(pictures: $draft.home, importing: $importing)
+              } header: {
+                Text("Banner cũ")
+              } footer: {
+                Text("Banner cũ chỉ hiển thị khi cả hai danh sách ở trên đều trống.")
+              }
             }
+            Section { delay("Thời gian chờ", value: $draft.homeDelay) }
           }.navigationTitle("Ảnh trang chủ")
         } label: {
-          menu("Ảnh trang chủ", "Thay ảnh đại diện và sắp xếp các banner.")
+          menu("Ảnh trang chủ", "Ảnh đại diện, おすすめ và 閲覧.")
         }.accessibilityIdentifier("homeSettings")
         NavigationLink {
           resultsEditor
@@ -34,9 +53,7 @@ struct Configuration: View {
         }.accessibilityIdentifier("resultSettings")
         NavigationLink {
           Form {
-            Section("Ảnh màn chi tiết") {
-              PictureList(pictures: $draft.details, importing: $importing)
-            }
+            region(.detail)
             Section("Mô tả") {
               TextField("Mô tả", text: $draft.description, axis: .vertical).lineLimit(3...10)
             }
@@ -68,12 +85,35 @@ struct Configuration: View {
         Text(failure ?? "")
       }
     }
+    .onChange(of: inbox.pending?.id, initial: true) { _, _ in receiveScreenshot() }
+    .fullScreenCover(item: $request, onDismiss: receiveScreenshot) { input in
+      CropEditor(request: input, draft: $draft)
+    }
     .disabled(importing)
     .overlay {
       if importing {
         ProgressView("Đang nhập ảnh…").padding().background(
           .regularMaterial, in: .rect(cornerRadius: 20))
       }
+    }
+  }
+
+  private func receiveScreenshot() {
+    guard request == nil else { return }
+    if !queue.isEmpty {
+      request = queue.removeFirst()
+    } else if let incoming = inbox.pending {
+      request = incoming
+      inbox.pending = nil
+    }
+  }
+
+  private func region(_ slot: Slice, group: UUID? = nil) -> some View {
+    let id = group ?? draft.groups.first?.id ?? UUID()
+    return Section(slot.title) {
+      PictureList(
+        pictures: $draft[slot, id], importing: $importing,
+        crop: $request, slot: { _ in slot }, groupID: id)
     }
   }
 
@@ -116,25 +156,35 @@ struct Configuration: View {
                 .navigationTitle("Xem trước kết quả")
                 .navigationBarTitleDisplayMode(.inline)
               }
+              region(.payPay, group: group.id)
               Section {
                 Stepper(
                   "Đặt PayPay sau \(group.rowIndex) ảnh", value: $group.rowIndex,
                   in: 0...group.pictures.count)
-                PictureList(pictures: $group.pictures, importing: $importing)
-                  .onChange(of: group.pictures.count) { _, count in
-                    group.rowIndex = min(count, group.rowIndex)
-                  }
+                PictureList(
+                  pictures: $group.pictures, importing: $importing, crop: $request,
+                  slot: { index in index < group.rowIndex ? .before : .after },
+                  groupID: group.id,
+                  enqueue: { items in
+                    queue = items.map { ImportRequest(item: $0, groupID: group.id) }
+                    receiveScreenshot()
+                  }, removedBefore: { group.rowIndex = max(0, group.rowIndex - 1) }
+                )
+                .onChange(of: group.pictures.count) { _, count in
+                  group.rowIndex = min(count, group.rowIndex)
+                }
               } header: {
-                Text("Ảnh kết quả")
+                Text("Trước và sau PayPay")
               } footer: {
                 Text(
-                  "Dùng Cắt ảnh để bỏ thanh tìm kiếm, các tab và hàng PayPay cũ. Chọn vị trí chèn hàng PayPay có nút Mở. Các ảnh khác chỉ dùng để hiển thị."
+                  "Chọn nhiều ảnh theo thứ tự, cắt từng ảnh rồi chỉnh vị trí hàng có nút Mở. Để tách cùng lúc phần trước và ảnh PayPay, dùng Nạp ảnh chụp màn hình ở trang Cấu hình."
                 )
               }
             }.navigationTitle("Cụm kết quả")
           } label: {
             LabeledContent(
-              group.suggestions.first ?? "Cụm mới", value: "\(group.pictures.count) ảnh")
+              group.suggestions.first ?? "Cụm mới",
+              value: "\(group.pictures.count + (group.payPay?.count ?? 0)) ảnh")
           }
           .accessibilityIdentifier("group-\(group.id)")
           .deleteDisabled(draft.groups.count == 1)
@@ -176,10 +226,35 @@ struct Configuration: View {
   }
 }
 
+private struct CaptureButton: View {
+  let title: String
+  @Binding var request: ImportRequest?
+  var slot: Slice?
+  var groupID: UUID?
+  var replace: Picture?
+  @State private var selection: PhotosPickerItem?
+
+  var body: some View {
+    PhotosPicker(selection: $selection, matching: .images, preferredItemEncoding: .current) {
+      Label(title, systemImage: "photo.badge.plus")
+    }
+    .onChange(of: selection) { _, item in
+      guard let item else { return }
+      selection = nil
+      request = ImportRequest(item: item, picture: replace, slot: slot, groupID: groupID)
+    }
+  }
+}
+
 private struct PictureList: View {
   @Binding var pictures: [Picture]
   @Binding var importing: Bool
   var avatar = false
+  var crop: Binding<ImportRequest?>?
+  var slot: ((Int) -> Slice)?
+  var groupID: UUID?
+  var enqueue: (([PhotosPickerItem]) -> Void)?
+  var removedBefore: (() -> Void)?
   @State private var picked = [PhotosPickerItem]()
   @State private var replace: UUID?
   @State private var selecting = false
@@ -206,16 +281,30 @@ private struct PictureList: View {
             .disabled(pictures.last == photo).accessibilityLabel("Xuống")
           }
           Spacer()
-          Button("Đổi ảnh") {
-            replace = photo.id
-            selecting = true
+          if let crop, let slot {
+            let target = slot(pictures.firstIndex(where: { $0.id == photo.id }) ?? 0)
+            CaptureButton(
+              title: "Đổi ảnh", request: crop, slot: target,
+              groupID: groupID, replace: photo
+            )
+            .labelStyle(.titleOnly)
+            Button("Cắt ảnh") {
+              crop.wrappedValue = ImportRequest(picture: photo, slot: target, groupID: groupID)
+            }.accessibilityIdentifier("recrop-" + target.rawValue)
+          } else {
+            Button("Đổi ảnh") {
+              replace = photo.id
+              selecting = true
+            }
           }
           Button("Xóa", role: .destructive) {
             let id = photo.id
+            let before = slot?(pictures.firstIndex(where: { $0.id == id }) ?? 0) == .before
             pictures.removeAll { $0.id == id }
+            if before { removedBefore?() }
           }
         }.buttonStyle(.borderless)
-        if !avatar {
+        if !avatar && crop == nil {
           DisclosureGroup("Cắt ảnh") {
             trim("Trên", $photo.top, opposite: photo.bottom)
             trim("Dưới", $photo.bottom, opposite: photo.top)
@@ -223,8 +312,11 @@ private struct PictureList: View {
         }
       }.padding(.vertical, 6)
     }
-    if !avatar || pictures.isEmpty {
-      Button("Thêm ảnh", systemImage: "photo.badge.plus") {
+    if let crop, let slot, enqueue == nil {
+      CaptureButton(title: "Thêm ảnh", request: crop, slot: slot(0), groupID: groupID)
+        .accessibilityIdentifier("add-" + slot(0).rawValue)
+    } else if (avatar && pictures.isEmpty) || enqueue != nil {
+      Button(enqueue != nil ? "Thêm ảnh kết quả" : "Thêm ảnh", systemImage: "photo.badge.plus") {
         replace = nil
         selecting = true
       }.accessibilityIdentifier("addPhoto")
@@ -234,10 +326,15 @@ private struct PictureList: View {
       .photosPicker(
         isPresented: $selecting, selection: $picked,
         maxSelectionCount: avatar || replace != nil ? 1 : 20,
-        selectionBehavior: .ordered, matching: .images
+        selectionBehavior: .ordered, matching: .images, preferredItemEncoding: .current
       )
       .onChange(of: picked) { _, selection in
         guard !selection.isEmpty else { return }
+        if let enqueue {
+          picked = []
+          enqueue(selection)
+          return
+        }
         importing = true
         Task {
           defer {

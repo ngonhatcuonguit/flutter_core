@@ -10,6 +10,8 @@
 		1A76F1AF3B5644C7E4C5D32F /* 07-statement.png in Resources */ = {isa = PBXBuildFile; fileRef = 17E543C0AC24095BC36C903A /* 07-statement.png */; };
 		1E06B96989C63ED1E3E9F32E /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F91BF9CBE585050D80809855 /* Foundation.framework */; };
 		4900691BC482DAB1021648AD /* Configuration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9DB2AFC599B51C49898627 /* Configuration.swift */; };
+		3D3EE13498B74C9CB10679D1 /* CropEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 257CC27DD72549C09A3FA844 /* CropEditor.swift */; };
+		1AD3821C9E1D4210A7231321 /* Screenshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58BECB4180E3413293AB99C6 /* Screenshot.swift */; };
 		61E8E41681909EAD0B99BBAB /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F91BF9CBE585050D80809855 /* Foundation.framework */; };
 		6B11FBB4BED2D51A102B6CB4 /* 08-transfer.png in Resources */ = {isa = PBXBuildFile; fileRef = B11421A18CB9887BABF56C03 /* 08-transfer.png */; };
 		906AC103D5AC2F623B95E3EB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 80C1DC474A0760E9DA99B480 /* Assets.xcassets */; };
@@ -48,6 +50,8 @@
 		80C1DC474A0760E9DA99B480 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		89A051C3910F1429E52E4572 /* Settings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		9B9DB2AFC599B51C49898627 /* Configuration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Configuration.swift; sourceTree = "<group>"; };
+		257CC27DD72549C09A3FA844 /* CropEditor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CropEditor.swift; sourceTree = "<group>"; };
+		58BECB4180E3413293AB99C6 /* Screenshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Screenshot.swift; sourceTree = "<group>"; };
 		B11421A18CB9887BABF56C03 /* 08-transfer.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "08-transfer.png"; path = "../../assets/store/08-transfer.png"; sourceTree = "<group>"; };
 		C115233477175AF6DA9AAACD /* StoreContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StoreContent.swift; sourceTree = "<group>"; };
 		F91BF9CBE585050D80809855 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
@@ -88,6 +92,8 @@
 			isa = PBXGroup;
 			children = (
 				9B9DB2AFC599B51C49898627 /* Configuration.swift */,
+				257CC27DD72549C09A3FA844 /* CropEditor.swift */,
+				58BECB4180E3413293AB99C6 /* Screenshot.swift */,
 				89A051C3910F1429E52E4572 /* Settings.swift */,
 				64FEC4B53DFDCB9966637E65 /* StoreApp.swift */,
 				C115233477175AF6DA9AAACD /* StoreContent.swift */,
@@ -252,6 +258,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				4900691BC482DAB1021648AD /* Configuration.swift in Sources */,
+				3D3EE13498B74C9CB10679D1 /* CropEditor.swift in Sources */,
+				1AD3821C9E1D4210A7231321 /* Screenshot.swift in Sources */,
 				FA3EF0C608D2E10788773485 /* Settings.swift in Sources */,
 				B2BF3B8A1329D24DA74AD88F /* StoreApp.swift in Sources */,
 				D774538DA35F4032C22DB09B /* StoreContent.swift in Sources */,
