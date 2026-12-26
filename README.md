@@ -14,6 +14,8 @@ Flutter cho Android và iPhone dọc, nhánh `feature/ios-pbank-store-demo`. B�
 
 ## Hai ứng dụng trên iPhone
 
+[Đổi icon và tên của 🟠 App Store trên iPhone (Word)](docs/app-store/Doi-icon-va-ten-iPhone.docx) · [Thư mục đặt AppIcon.png và AppName.txt](ios/DemoPBank/Branding/)
+
 PayPay mở thẳng vào bài tập. Nhấn giữ biểu tượng trên màn hình chính iOS và chọn **Chỉnh sửa** để vào cấu hình. 🟠 App Store có bundle ID riêng và mở PayPay đã cài trên máy. Chạm ảnh đại diện → **Thay ảnh theo khung** → chọn vùng và ảnh → kiểm tra bản xem trước → **Lưu ảnh**. Dùng **Nạp ảnh chụp màn hình** để tách hai vùng từ cùng một ảnh.
 
 [Hướng dẫn sử dụng PDF](docs/app-store/Huong-dan-App-Store.pdf) · [Tài liệu kỹ thuật Word](docs/app-store/Bao-tri-App-Store.docx) · [Hướng dẫn bảo trì và kiểm thử](ios/DemoPBank/README.md)

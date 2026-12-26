@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Khung thiết kế icon iOS 1024 × 1024</title>
+  <desc>Đổi màu nền, vẽ biểu tượng ở giữa, ẩn nhóm GUIDES trước khi xuất PNG.</desc>
+  <rect id="BACKGROUND" x="0" y="0" width="1024" height="1024" fill="#ffffff"/>
+  <!-- This inset is a design suggestion, not a system mask. -->
+  <g id="GUIDES" fill="none" stroke-width="3">
+    <rect x="112" y="112" width="800" height="800" stroke="#1475da" stroke-dasharray="14 10"/>
+    <circle cx="512" cy="512" r="400" stroke="#7cbaf7"/>
+    <path d="M0 512H1024M512 0V1024" stroke="#7cbaf7" stroke-dasharray="8 8"/>
+    <path d="M480 512H544M512 480V544" stroke="#f07727" stroke-width="6"/>
+  </g>
+</svg>

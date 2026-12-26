@@ -2,14 +2,33 @@
 
 [PDF dành cho người dùng](../../docs/app-store/Huong-dan-App-Store.pdf) · [Tài liệu kỹ thuật Word](../../docs/app-store/Bao-tri-App-Store.docx)
 
-Ứng dụng SwiftUI này chạy từ iOS 17. Biểu tượng màu xanh có dấu phát video. Thanh tiêu đề hiển thị tên **🟠 App Store** lấy từ cấu hình ứng dụng. Chữ, bàn phím, thẻ điều hướng và bộ chọn ảnh do iOS hiển thị. Ảnh chụp giữ nguyên kiểu chữ trong ảnh. Không có tài khoản, giao dịch hay chức năng tải ứng dụng từ Apple.
+Ứng dụng SwiftUI này chạy từ iOS 17. Biểu tượng màu xanh có dấu phát video. Tiêu đề trong ứng dụng luôn là **🟠 App Store**, độc lập với tên dưới icon của iOS. Chữ, bàn phím, thẻ điều hướng và bộ chọn ảnh do iOS hiển thị. Ảnh chụp giữ nguyên kiểu chữ trong ảnh. Không có tài khoản, giao dịch hay chức năng tải ứng dụng từ Apple.
 
 | Ứng dụng | Bundle ID | Dự án |
 | --- | --- | --- |
 | PayPay銀行 デモ | `vn.training.jpbankdemo` | `ios/Runner.xcworkspace` |
 | 🟠 App Store | `vn.training.demopbank` | `ios/DemoPBank/DemoPBank.xcodeproj` |
 
-Tên dưới biểu tượng là **🟠 App Store**. Dấu cam là ký tự của tên hiển thị, độc lập với [dấu beta do TestFlight cấp](https://testflight.apple.com/). Ứng dụng mô phỏng có dấu phát video trên biểu tượng và thông tin nhận diện ở Cấu hình.
+Tên mặc định dưới biểu tượng là **🟠 App Store**. Dấu cam là ký tự của tên hiển thị, độc lập với [dấu beta do TestFlight cấp](https://testflight.apple.com/). Ứng dụng mô phỏng có dấu phát video trên biểu tượng và thông tin nhận diện ở Cấu hình.
+
+## Đổi icon và tên ngoài Màn hình chính
+
+[Hướng dẫn chi tiết bằng Word](../../docs/app-store/Doi-icon-va-ten-iPhone.docx) · [Thư mục đặt thiết kế](Branding/) · [Khung SVG tùy chọn](Branding/Khung-thiet-ke.svg)
+
+1. Trong `ios/DemoPBank/Branding/`, đặt ảnh vuông tên `AppIcon.png` và sửa một dòng trong `AppName.txt` nếu muốn đổi tên. Ưu tiên 1024 × 1024 px, nền kín, sRGB. Ảnh lớn đến 4096 px sẽ được thu nhỏ. Ẩn nhóm GUIDES nếu dùng khung SVG. Không có PNG thì công cụ giữ icon đang chọn.
+2. Nhấp đúp `Cap-nhat.command` trên Mac. Đối chiếu bản xem trước rồi trở về Terminal. Gõ **1** và nhấn **Return** để áp dụng, hoặc chỉ nhấn **Return** để hủy.
+3. Mở `ios/DemoPBank/DemoPBank.xcodeproj` và build lại scheme **DemoPBank**. Tên và icon chỉ đổi trên máy sau khi cài bản mới. Giữ cùng bundle ID và team ký để cập nhật tại chỗ.
+
+Từ gốc kho, có thể chạy `xcrun swift tool/store_branding.swift` kèm một trong các lựa chọn sau.
+
+| Lựa chọn | Kết quả |
+| --- | --- |
+| `--preview` | Chỉ tạo `build/ios/store-branding/index.html`. Mở tệp HTML để đối chiếu. |
+| `--interactive` | Xem trước và xác nhận như khi nhấp đúp trên Mac. |
+| `--apply` | Áp dụng trực tiếp đầu vào đã kiểm tra. |
+| `--reset` | Chọn bộ AppIcon gốc và tên 🟠 App Store. Giữ nguyên các tệp thiết kế và bộ icon tùy chỉnh. |
+
+`Launcher.xcconfig` dùng chung cho Debug và Release của riêng target DemoPBank. Công cụ tạo `Assets.xcassets/CustomAppIcon.appiconset` từ ảnh mới theo [chế độ một kích thước của Xcode](https://developer.apple.com/documentation/xcode/configuring-your-app-icon). Khi chia sẻ qua Git, giữ đồng bộ tệp cấu hình, đầu vào và bộ icon tùy chỉnh đã tạo. Bộ `AppIcon.appiconset` gốc, ảnh PayPay lấy từ Runner, tên trong giao diện và tác vụ Phím tắt vẫn độc lập. Đổi tên ngoài màn hình có thể thay nhãn hệ thống ở nơi khác như Siri theo [CFBundleDisplayName](https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundledisplayname).
 
 ## Chạy thử
 
@@ -109,7 +128,7 @@ TEST_RUNNER_BANK_INSTALLED=1 TEST_RUNNER_SAMPLE_PHOTO=1 xcodebuild test \
 
 Các ca nhập ảnh mặc định chọn ảnh đầu tiên trong bộ chọn Ảnh. Dùng `TEST_RUNNER_STORE_SCREENSHOT=1` cho `testGuidedCancel`, `testGuidedSave`, `testSectionImport` và `testApplyKeepsUnrelatedDraft` với ảnh trang tìm kiếm 1284 × 2778 px có ba ứng dụng và danh mục, trên iPhone 13 Pro Max. Dùng `TEST_RUNNER_STORE_RESULT=1` cho `testGuidedPayPay` và `testPayPayImport` với ảnh chụp kết quả PayPay. Nếu có cả hai ảnh trong thư viện, đặt thêm `TEST_RUNNER_STORE_HOME_INDEX=1` khi ảnh trang tìm kiếm đứng thứ hai. Dùng `TEST_RUNNER_STORE_RESULT_INDEX` để chỉ định vị trí ảnh kết quả trong các ca PayPay, chi tiết và nhập nhiều ảnh. Vị trí đầu tiên là 0. Thêm ảnh tương ứng bằng `xcrun simctl addmedia "$SIM" <đường-dẫn-ảnh>` trước mỗi lượt.
 
-Để tạo lại biểu tượng từ SVG trong kho, chạy `swift tool/draw_app_icon.swift --store` tại thư mục gốc.
+Lệnh bảo trì `swift tool/draw_app_icon.swift --store` vẽ lại bộ icon **gốc** từ SVG dùng chung. Dùng quy trình Branding phía trên cho thiết kế mới.
 
 ### Kiểm tra ảnh từ máy khác
 

@@ -124,9 +124,8 @@ enum StoreSection: Int, CaseIterable {
 }
 
 struct StoreName: View {
-  static let displayName =
-    Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
-    ?? ProcessInfo.processInfo.processName
+  // The Home Screen label can change independently of the in-app title.
+  static let displayName = "🟠 App Store"
 
   var body: some View {
     Text(Self.displayName)

@@ -9,7 +9,7 @@ description: Bảo trì giao diện SwiftUI, nhãn iOS, điều hướng và ki�
 
 ## Chọn đúng lớp
 
-- `StoreApp.swift` quản lý tab, tiêu đề, bàn phím, từ khóa đang nhập và điều hướng sau khi người dùng xác nhận Lưu ảnh. Khi sửa tên, đối chiếu `CFBundleDisplayName` của Debug và Release, `StoreName`, tên tác vụ trong `Screenshot.swift`, nhãn trong `Configuration.swift` và kiểm thử VoiceOver. Dấu cam là một phần của tên hiển thị. Giữ ngữ cảnh ứng dụng mô phỏng và kiểm tra tính dễ phân biệt với cửa hàng hệ thống.
+- `StoreApp.swift` quản lý tab, tiêu đề, bàn phím, từ khóa đang nhập và điều hướng sau khi người dùng xác nhận Lưu ảnh. Tên ngoài Màn hình chính và icon do `Launcher.xcconfig` điều khiển. Dùng `Branding/` và `tool/store_branding.swift` theo README. Kiểm tra Debug và Release trên bản sao. Khi chỉ đổi nhận diện bên ngoài, giữ nguyên `StoreName`, tên tác vụ trong `Screenshot.swift`, nhãn trong `FrameGuide.swift` và kiểm thử VoiceOver. Dấu cam là một phần của tên mặc định. Giữ ngữ cảnh ứng dụng mô phỏng và kiểm tra tính dễ phân biệt với cửa hàng hệ thống.
 - `StoreContent.swift` vẽ danh sách mặc định, hàng PayPay, nút Mở và chi tiết. Dùng phông hệ thống, kiểm tra tiếng Nhật và tiếng Việt cùng cỡ chữ trợ năng. Khi căn theo ảnh, đổi px sang pt theo tỉ lệ thiết bị. Đo vùng nội dung riêng với thanh trạng thái, tab và bàn phím.
 - `FrameGuide.swift` dùng lại Browse, Results và DetailContent. Đối chiếu ảnh hướng dẫn, bản xem trước và màn đã lưu. Kiểm tra người dùng quay lại chỉnh hoặc hủy được, nút Mở ở bản xem trước không chuyển ứng dụng.
 - `Settings.swift` chuẩn hóa từ khóa và chọn cụm. Kiểm tra tiền tố khớp dài nhất, trùng giữa các cụm, sự hiện diện của PayPay và hai kiểu nhập gợi ý hoặc nhấn tìm kiếm.
