@@ -20,7 +20,8 @@ final class StoreUITests: XCTestCase {
     let title = app.staticTexts["storeTitle"]
     XCTAssertTrue(title.waitForExistence(timeout: 3))
     XCTAssertEqual(title.label, "🟠 App Store")
-    XCTAssertFalse(app.staticTexts["DEMO"].exists)
+    let oldLabel = NSPredicate(format: "label CONTAINS[c] 'demo' OR label CONTAINS 'デモ'")
+    XCTAssertFalse(app.descendants(matching: .any).matching(oldLabel).firstMatch.exists)
   }
 
   func testSearchAndCancel() {
@@ -37,6 +38,7 @@ final class StoreUITests: XCTestCase {
     suggestion.tap()
     let detail = app.buttons["bankDetail"]
     XCTAssertTrue(detail.waitForExistence(timeout: 5))
+    XCTAssertTrue(detail.label.contains("PayPay銀行"))
     checkStoreTitle()
     capture("results")
     detail.tap()
@@ -74,11 +76,34 @@ final class StoreUITests: XCTestCase {
 
   func testConfiguration() {
     openResultGroup()
-    XCTAssertTrue(app.textFields["keywords"].exists || app.textViews["keywords"].exists)
+    let keywords = app.descendants(matching: .any)["keywords"]
+    XCTAssertTrue(keywords.exists)
+    let value = keywords.value as? String ?? ""
+    XCTAssertTrue(value.contains("PayPay"))
+    XCTAssertFalse(value.contains("デモ"))
     capture("settings")
     showPhotoPicker("addPhoto")
     XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 4) || app.buttons["Hủy"].exists)
     capture("picker")
+  }
+
+  func testMissingBank() throws {
+    try XCTSkipUnless(ProcessInfo.processInfo.environment["BANK_INSTALLED"] == "0")
+    let field = app.textFields["search"]
+    field.tap()
+    field.typeText("PayPay\n")
+    let open = app.buttons["openBank"]
+    XCTAssertTrue(open.waitForExistence(timeout: 5))
+    open.tap()
+    let alert = app.alerts["Không mở được ứng dụng luyện tập"]
+    XCTAssertTrue(alert.waitForExistence(timeout: 5))
+    XCTAssertTrue(
+      alert.staticTexts[
+        "Hãy kiểm tra xem ứng dụng luyện tập PayPay銀行 đã được cài trên iPhone này chưa."
+      ]
+      .exists)
+    capture("missingBank")
+    alert.buttons["Đóng"].tap()
   }
 
   // Run the opt-in integration checks on a simulator with the bank app installed.

@@ -1,6 +1,6 @@
 import SwiftUI
 
-// These PNGs are shared with Flutter, outside the Xcode asset catalog.
+// The bank icon and store previews are bundled outside the Xcode asset catalog.
 private func sharedImage(_ name: String) -> Image {
   guard let path = Bundle.main.path(forResource: name, ofType: "png"),
     let image = UIImage(contentsOfFile: path)
@@ -286,7 +286,7 @@ private struct BankRow: View {
         StoreActionLabel(title: "Mở").frame(minHeight: 44)
       }
       .accessibilityElement(children: .ignore)
-      .accessibilityLabel("PayPay銀行 デモ · Hàng minh họa")
+      .accessibilityLabel("PayPay銀行 · Hàng minh họa")
       .accessibilityIdentifier(preview == nil ? "guideBankRow" : "previewBankRow")
     } else {
       interactive
@@ -315,7 +315,7 @@ private struct BankRow: View {
       .alert("Không mở được ứng dụng luyện tập", isPresented: $missing) {
         Button("Đóng", role: .cancel) {}
       } message: {
-        Text("Hãy kiểm tra xem PayPay銀行 デモ đã được cài trên iPhone này chưa.")
+        Text("Hãy kiểm tra xem ứng dụng luyện tập PayPay銀行 đã được cài trên iPhone này chưa.")
       }
     }
   }
@@ -325,7 +325,7 @@ private struct BankRow: View {
       sharedImage("Icon-App-1024x1024@1x").resizable().frame(width: 62, height: 62)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(.quaternary, lineWidth: 0.5))
-      ListingTitle(title: "PayPay銀行 デモ", subtitle: "残高照会・明細・振込の練習")
+      ListingTitle(title: "PayPay銀行", subtitle: "残高照会・明細・振込の練習")
     }.contentShape(Rectangle())
   }
 }

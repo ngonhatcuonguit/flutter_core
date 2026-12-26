@@ -39,10 +39,10 @@
 
 /* Begin PBXFileReference section */
 		D0141C04717A41C991C4D47B /* Launcher.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Launcher.xcconfig; sourceTree = "<group>"; };
-		17E543C0AC24095BC36C903A /* 07-statement.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "07-statement.png"; path = "../../assets/store/07-statement.png"; sourceTree = "<group>"; };
+		17E543C0AC24095BC36C903A /* 07-statement.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "07-statement.png"; path = "Previews/07-statement.png"; sourceTree = "<group>"; };
 		18B4B7C528EBBF9C23DEDE8A /* spotify.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = spotify.png; path = ../../assets/launcher/spotify.png; sourceTree = "<group>"; };
 		1BE5E81BF78A76EC91B8E758 /* games.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = games.png; path = ../../assets/launcher/games.png; sourceTree = "<group>"; };
-		3D0F21E5DB1B5C8C2DC2934A /* 04-overview.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "04-overview.png"; path = "../../assets/store/04-overview.png"; sourceTree = "<group>"; };
+		3D0F21E5DB1B5C8C2DC2934A /* 04-overview.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "04-overview.png"; path = "Previews/04-overview.png"; sourceTree = "<group>"; };
 		47CF32120485D9C1D6D0C91E /* StoreUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StoreUITests.swift; sourceTree = "<group>"; };
 		5AA7CF215EB752FAEA372A73 /* Icon-App-1024x1024@1x.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "Icon-App-1024x1024@1x.png"; path = "../Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png"; sourceTree = "<group>"; };
 		64FEC4B53DFDCB9966637E65 /* StoreApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StoreApp.swift; sourceTree = "<group>"; };
@@ -55,7 +55,7 @@
 		257CC27DD72549C09A3FA844 /* CropEditor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CropEditor.swift; sourceTree = "<group>"; };
 		7BFE396CC4C346C5B57AE259 /* FrameGuide.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FrameGuide.swift; sourceTree = "<group>"; };
 		58BECB4180E3413293AB99C6 /* Screenshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Screenshot.swift; sourceTree = "<group>"; };
-		B11421A18CB9887BABF56C03 /* 08-transfer.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "08-transfer.png"; path = "../../assets/store/08-transfer.png"; sourceTree = "<group>"; };
+		B11421A18CB9887BABF56C03 /* 08-transfer.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "08-transfer.png"; path = "Previews/08-transfer.png"; sourceTree = "<group>"; };
 		C115233477175AF6DA9AAACD /* StoreContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StoreContent.swift; sourceTree = "<group>"; };
 		F91BF9CBE585050D80809855 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */

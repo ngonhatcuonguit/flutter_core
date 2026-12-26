@@ -34,7 +34,7 @@ Từ gốc kho, có thể chạy `xcrun swift tool/store_branding.swift` kèm m�
 
 1. Cài cả hai ứng dụng. Trên màn hình chính iPhone, chạm **PayPay銀行 デモ** để vào bài tập. Nhấn giữ biểu tượng rồi chọn **Chỉnh sửa** để đổi dữ liệu mẫu. Khi đang sửa, mở lại bằng phím tắt sẽ giữ bản nháp.
 2. Mở **🟠 App Store**. Chạm ô tìm kiếm, gõ `PayPay`, `PayPay銀行` hoặc `PayPay Bank`. Chọn gợi ý hoặc bấm phím tìm kiếm.
-3. Chạm tên hoặc biểu tượng để xem chi tiết. Chạm **Mở** để chuyển sang ứng dụng PayPay銀行 デモ qua `jpbankdemo-training-vn://open`. Dấu **×** bên ngoài ô tìm kiếm đưa bạn về trang ban đầu.
+3. Chạm tên **PayPay銀行** hoặc biểu tượng để xem chi tiết. Chạm **Mở** để chuyển sang ứng dụng luyện tập **PayPay銀行 デモ** qua `jpbankdemo-training-vn://open`. Dấu **×** bên ngoài ô tìm kiếm đưa bạn về trang ban đầu.
 
 ## Ghép ảnh chụp vào giao diện
 
@@ -89,6 +89,8 @@ Trong ứng dụng **Phím tắt** trên iPhone, tạo một phím tắt gồm *
 
 ### Dữ liệu và trạng thái
 
+Ba ảnh mặc định của cửa hàng iOS nằm trong `ios/DemoPBank/Previews/`. Khi cập nhật bản cũ, `Settings.load()` chỉ đổi các trường còn khớp chính xác với bộ từ khóa, mô tả hoặc hướng dẫn mặc định trước đây. Văn bản tự nhập và ảnh đã lưu được giữ nguyên.
+
 Thư mục riêng `Application Support/StoreDemo` chứa `settings-v1.json`. Tệp ảnh mới dùng `sourceID.png`. Với ảnh JPEG cũ hoặc ảnh đại diện, đường dẫn dựa trên `id.jpg`. Hai khung độc lập có thể cùng tham chiếu một PNG. Tệp nguồn có thể chứa phần hình đã cắt khỏi giao diện. Dùng dữ liệu mẫu, kiểm tra ảnh trước khi nhập và trước khi ghi hình.
 
 | Đích | Trường dữ liệu | Vị trí hiển thị |
@@ -120,7 +122,7 @@ Từ thư mục gốc của kho, đặt `SIM` thành UDID của simulator thử 
 ```sh
 flutter build ios --simulator --debug
 xcrun simctl install "$SIM" build/ios/iphonesimulator/Runner.app
-xcrun simctl addmedia "$SIM" assets/store/04-overview.png
+xcrun simctl addmedia "$SIM" ios/DemoPBank/Previews/04-overview.png
 TEST_RUNNER_BANK_INSTALLED=1 TEST_RUNNER_SAMPLE_PHOTO=1 xcodebuild test \
   -project ios/DemoPBank/DemoPBank.xcodeproj -scheme DemoPBank \
   -destination "id=$SIM" -parallel-testing-enabled NO
@@ -157,6 +159,7 @@ Build Release phía trên kiểm tra biên dịch cho thiết bị. Để cài l
 | testPayPayImport | Nhận ra tiêu đề PayPay, vào thẳng kết quả và mở chi tiết được |
 | testImmediateDetail | Từ trình cắt vào thẳng trang chi tiết, thấy ảnh và nút Mở |
 | testPhotoPersistence | Ảnh nhập theo danh sách còn sau khi mở lại, đúng vị trí |
+| testMissingBank | Khi chưa cài app luyện tập, đặt `TEST_RUNNER_BANK_INSTALLED=0` để kiểm tra thông báo sau khi chạm Mở |
 | testOpenBank | Ứng dụng đích chuyển sang tiền cảnh |
 
 Khi chạy `testImmediateDetail`, đặt `TEST_RUNNER_STORE_RESULT=1`. Xem log để phân biệt ca đã chạy và ca bị bỏ qua vì thiếu dữ liệu. Kiểm tra thêm bằng tay khi có iPhone với Phím tắt, cỡ chữ trợ năng, ảnh cuộn và giao diện tối.

@@ -44,7 +44,7 @@ struct ResultGroup: Identifiable, Codable, Equatable {
   var rowIndex = 0
   var payPay: [Picture]?
 
-  static let defaults = "PayPay, PayPay銀行, PayPay Bank, PayPay銀行 デモ, ペイペイ銀行, ぺいぺいぎんこう"
+  static let defaults = "PayPay, PayPay銀行, PayPay Bank, ペイペイ銀行, ぺいぺいぎんこう"
   var suggestions: [String] {
     keywords.components(separatedBy: CharacterSet(charactersIn: ",、\n"))
       .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -73,8 +73,8 @@ struct Settings: Codable, Equatable {
   var groups = [ResultGroup(keywords: ResultGroup.defaults)]
   var searchDelay = 520
   var homeDelay = 320
-  var description = "PayPay銀行 デモの残高照会、入出金明細、振込を体験できます。実際の取引は行われません。"
-  var instructions = "「Mở」をタップすると、この端末の PayPay銀行 デモ が開きます。"
+  var description = "PayPay銀行の残高照会、入出金明細、振込を体験できます。実際の取引は行われません。"
+  var instructions = "「Mở」をタップすると、練習用のPayPay銀行アプリが開きます。"
 
   func suggestions(for text: String) -> [String] {
     let key = ResultGroup.key(text)
@@ -105,7 +105,20 @@ struct Settings: Codable, Equatable {
 
   static func load() throws -> Settings {
     guard FileManager.default.fileExists(atPath: file.path) else { return Settings() }
-    return try JSONDecoder().decode(Settings.self, from: Data(contentsOf: file))
+    var saved = try JSONDecoder().decode(Settings.self, from: Data(contentsOf: file))
+    // Older installs persisted the sample copy alongside user edits. Only replace exact defaults.
+    let defaults = Settings()
+    if saved.description == "PayPay銀行 デモの残高照会、入出金明細、振込を体験できます。実際の取引は行われません。" {
+      saved.description = defaults.description
+    }
+    if saved.instructions == "「Mở」をタップすると、この端末の PayPay銀行 デモ が開きます。" {
+      saved.instructions = defaults.instructions
+    }
+    let oldKeywords = "PayPay, PayPay銀行, PayPay Bank, PayPay銀行 デモ, ペイペイ銀行, ぺいぺいぎんこう"
+    for index in saved.groups.indices where saved.groups[index].keywords == oldKeywords {
+      saved.groups[index].keywords = ResultGroup.defaults
+    }
+    return saved
   }
 
   static func prepareFolder() throws {
